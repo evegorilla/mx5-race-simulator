@@ -314,6 +314,223 @@
   .set-slider output{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:22px; min-width:86px; text-align:right; }
   input[type="range"]{ accent-color:var(--red); flex:1; height:36px; margin:0; }
 
+  /* ---------- home (Mazda Connect main screen, virtual) ---------- */
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  #page-home{ padding:10px 18px 12px; }
+  #page-home.active{ display:flex; flex-direction:column; }
+  .home-status{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding-bottom:7px; border-bottom:1px solid var(--line);
+    font-size:13px; color:var(--muted); font-weight:700;
+  }
+  .home-status .hs-source{ display:flex; align-items:center; gap:7px; color:#dbe3ff; }
+  .home-status .hs-source svg{ width:17px; height:17px; flex:none; }
+  .home-status .spacer{ flex:1; }
+  .home-status .hs-icons{ display:flex; align-items:center; gap:11px; }
+  .home-status .hs-icons svg{ width:18px; height:18px; display:block; }
+  .home-status .hs-clock{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:25px; line-height:1; color:#fff; }
+  .home-menu{
+    flex:1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px;
+    align-items:center; padding:16px 2px 10px; min-height:0;
+  }
+  .home-item{
+    background:rgba(8,12,32,.5); border:1.5px solid var(--line); border-radius:16px;
+    padding:18px 6px 14px; text-align:center; min-height:148px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px;
+    transition:background .15s, border-color .15s, box-shadow .15s;
+  }
+  .home-item:nth-child(1), .home-item:nth-child(5){ transform:translateY(16px); }
+  .home-item:nth-child(2), .home-item:nth-child(4){ transform:translateY(5px); }
+  .home-item:nth-child(3){ transform:translateY(-7px); }
+  .home-item svg{ width:46px; height:46px; color:#cdd7ff; }
+  .home-item .hl{ font-size:15.5px; font-weight:900; letter-spacing:-.01em; word-break:keep-all; line-height:1.25; }
+  .home-item .hl.race-label{ font-family:"Barlow Condensed",sans-serif; font-style:italic; font-size:21px; letter-spacing:.02em; }
+  .home-item .he{ font-size:9.5px; font-weight:700; letter-spacing:.14em; color:var(--muted); }
+  .home-item:hover{ border-color:rgba(205,215,255,.65); }
+  .home-item.selected{
+    background:linear-gradient(180deg,#b81530,var(--red-dark));
+    border-color:#ff8fa0; color:#fff;
+    box-shadow:0 10px 28px rgba(224,30,55,.4), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .home-item.selected svg{ color:#fff; }
+  .home-item.selected .he{ color:#ffc9d1; }
+  .home-subpanel{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:12px;
+    padding:10px 16px; min-height:62px;
+  }
+  .home-subpanel .sp-title{ font-weight:900; font-size:16px; white-space:nowrap; }
+  .home-subpanel .sp-chips{ display:flex; gap:7px; flex-wrap:wrap; flex:1; }
+  .sp-chip{
+    font-size:13px; font-weight:700; color:#dbe3ff;
+    border:1px solid var(--line); background:rgba(19,26,54,.7);
+    padding:6px 13px; border-radius:999px; min-height:32px;
+    display:inline-flex; align-items:center;
+  }
+  button.sp-chip:hover{ border-color:#ff8fa0; color:#fff; }
+  .home-subpanel .sp-note{ color:var(--muted); font-size:11.5px; line-height:1.5; text-align:right; }
+  .home-bottom{
+    display:flex; align-items:center; gap:8px 22px; flex-wrap:wrap;
+    margin-top:10px; padding-top:9px; border-top:1px solid var(--line);
+    font-size:13px; color:var(--muted); font-weight:700;
+  }
+  .home-bottom .hb-track{ display:flex; align-items:center; gap:9px; color:#dbe3ff; min-width:0; }
+  .home-bottom .hb-track svg{ width:16px; height:16px; flex:none; }
+  .home-bottom .hb-bar{ width:110px; height:5px; border-radius:3px; background:rgba(255,255,255,.15); overflow:hidden; flex:none; }
+  .home-bottom .hb-bar .fill{ height:100%; width:0%; background:var(--cyan); }
+  .home-bottom .spacer{ flex:1; }
+  .home-bottom b{ color:#fff; font-size:15px; }
+
+  /* ---------- home inner screens ---------- */
+  #homeMain{ display:flex; flex-direction:column; flex:1; min-height:0; }
+  #homeInner{ display:flex; flex-direction:column; flex:1; min-height:0; }
+  #homeMain[hidden], #homeInner[hidden]{ display:none; }
+  .inner-head{
+    display:flex; align-items:center; gap:13px; padding-bottom:8px;
+    border-bottom:2px solid rgba(230,236,255,.75);
+  }
+  .inner-back{
+    border:1px solid var(--line); background:rgba(8,12,32,.6); border-radius:9px;
+    padding:7px 15px; font-weight:800; font-size:14px; min-height:38px;
+  }
+  .inner-back:hover{ border-color:#ff8fa0; }
+  .inner-head .ih-title{ font-size:21px; font-weight:900; letter-spacing:-.01em; }
+  .inner-head .ih-virt{
+    font-size:11px; font-weight:900; color:#fff; background:var(--red);
+    padding:3px 9px; border-radius:999px;
+  }
+  .inner-head .spacer{ flex:1; }
+  .inner-head .ih-clock{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:25px; line-height:1; }
+  .inner-body{ flex:1; display:grid; grid-template-columns:196px 1fr; gap:16px; min-height:0; padding-top:13px; }
+  .inner-nav{ display:flex; flex-direction:column; gap:7px; }
+  .inner-nav button{
+    text-align:left; background:rgba(8,12,32,.5); border:1px solid var(--line);
+    border-radius:10px; padding:11px 15px; font-weight:800; font-size:15px; min-height:46px;
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+  }
+  .inner-nav button .arr{ color:var(--muted); }
+  .inner-nav button[aria-pressed="true"]{
+    background:linear-gradient(90deg,#b81530,#6d0a1d); border-color:#ff8fa0; color:#fff;
+  }
+  .inner-nav button[aria-pressed="true"] .arr{ color:#ffc9d1; }
+  .inner-pane{
+    min-height:0; overflow-y:auto; scrollbar-width:thin; padding-right:5px;
+    background:rgba(8,12,32,.45); border:1px solid var(--line); border-radius:12px;
+    padding:15px 18px;
+  }
+  .inner-pane h3{ margin:0 0 4px; font-size:18px; font-weight:900; }
+  .inner-pane .pane-sub{ color:var(--muted); font-size:12.5px; margin-bottom:12px; }
+  .list-row{
+    display:flex; align-items:center; gap:13px; width:100%; text-align:left;
+    background:transparent; border:none; border-bottom:1px solid rgba(160,175,230,.18);
+    padding:10px 4px; min-height:48px; font-size:14.5px;
+  }
+  .list-row .grow{ flex:1; min-width:0; }
+  .list-row .nm{ font-weight:800; }
+  .list-row .ds{ color:var(--muted); font-size:12px; margin-top:1px; }
+  .list-row .rt{ color:var(--muted); font-size:12.5px; white-space:nowrap; }
+  .list-row.playing .nm{ color:var(--cyan); }
+  button.list-row:hover .nm{ color:#fff; text-decoration:underline; }
+  .avatar{
+    width:38px; height:38px; border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,#2a3568,#141b3d); border:1px solid var(--line);
+    font-weight:900; font-size:15px; color:#dbe3ff;
+  }
+  .keypad-wrap{ display:grid; grid-template-columns:1fr 1.15fr; gap:18px; align-items:start; }
+  .dial-display{
+    font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:38px;
+    letter-spacing:.06em; min-height:52px; word-break:break-all; line-height:1.15;
+  }
+  .dial-state{ color:var(--muted); font-size:13px; min-height:20px; margin-bottom:12px; }
+  .dial-state.calling{ color:var(--green); font-weight:800; }
+  .keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .keypad button{
+    background:rgba(19,26,54,.75); border:1px solid var(--line); border-radius:11px;
+    font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:25px;
+    min-height:52px; padding:5px 0 7px; line-height:1.05;
+  }
+  .keypad button small{ display:block; font-family:"Noto Sans KR",sans-serif; font-size:9px; color:var(--muted); letter-spacing:.18em; font-weight:700; }
+  .keypad button:hover{ border-color:rgba(205,215,255,.7); }
+  .call-btns{ display:flex; gap:9px; margin-top:14px; flex-wrap:wrap; }
+  .call-btn{
+    border-radius:999px; border:1px solid rgba(55,214,122,.6); min-height:46px;
+    background:linear-gradient(180deg,#1d9e57,#12703c); color:#fff;
+    font-weight:900; font-size:15px; padding:10px 26px;
+  }
+  .call-btn.end{ background:linear-gradient(180deg,#c21631,var(--red-dark)); border-color:#ff7286; }
+  .call-btn.ghost{ background:rgba(8,12,32,.6); border-color:var(--line); color:var(--muted); }
+  .freq-big{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:76px; line-height:1; }
+  .freq-big small{ font-size:21px; color:var(--muted); }
+  .freq-band{ position:relative; height:34px; margin:10px 2px 4px; }
+  .freq-band .rail{ position:absolute; left:0; right:0; top:15px; height:4px; border-radius:2px; background:rgba(255,255,255,.16); }
+  .freq-band .tick{ position:absolute; top:9px; width:2px; height:16px; background:rgba(205,215,255,.5); }
+  .freq-band .tick span{ position:absolute; top:18px; left:50%; transform:translateX(-50%); font-size:10.5px; color:var(--muted); font-family:"Barlow Condensed",sans-serif; font-weight:600; }
+  .freq-band .needle{ position:absolute; top:2px; width:4px; height:28px; margin-left:-2px; border-radius:2px; background:var(--red); box-shadow:0 0 10px rgba(224,30,55,.9); }
+  .preset-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:16px; }
+  .preset{
+    background:rgba(19,26,54,.7); border:1px solid var(--line); border-radius:11px;
+    padding:10px 8px; min-height:58px; text-align:center;
+  }
+  .preset .pf{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:24px; line-height:1.1; }
+  .preset .pn{ color:var(--muted); font-size:11.5px; font-weight:700; }
+  .preset[aria-pressed="true"]{ background:linear-gradient(180deg,#b81530,var(--red-dark)); border-color:#ff8fa0; }
+  .preset[aria-pressed="true"] .pn{ color:#ffc9d1; }
+  .seek-row{ display:flex; gap:9px; align-items:center; flex-wrap:wrap; margin-top:6px; }
+  .nowplaying{ display:flex; gap:20px; align-items:center; }
+  .disc{
+    width:128px; height:128px; border-radius:50%; flex:none; position:relative;
+    background:radial-gradient(circle, #0d1226 0 17%, #39406b 18% 20%, #171d3d 21% 62%, #232b57 63% 65%, #121833 66% 100%);
+    border:1px solid var(--line); box-shadow:0 14px 34px rgba(0,0,0,.55);
+  }
+  .disc::after{ content:""; position:absolute; inset:44%; border-radius:50%; background:var(--red); }
+  .disc.spin{ animation:discspin 5s linear infinite; }
+  @keyframes discspin{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce){ .disc.spin{ animation:none; } }
+  .np-title{ font-size:24px; font-weight:900; line-height:1.25; }
+  .np-artist{ color:var(--muted); font-size:14px; margin:3px 0 13px; }
+  .np-bar{ height:7px; border-radius:4px; background:rgba(255,255,255,.14); overflow:hidden; }
+  .np-bar .fill{ height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),#3b5bdb); }
+  .np-times{ display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:5px; font-family:"Barlow Condensed",sans-serif; font-weight:600; font-size:14px; }
+  .np-controls{ display:flex; gap:11px; align-items:center; margin-top:14px; }
+  .np-btn{
+    width:50px; height:50px; border-radius:50%; border:1px solid var(--line);
+    background:rgba(19,26,54,.8); font-size:17px; display:flex; align-items:center; justify-content:center;
+  }
+  .np-btn.main{ width:62px; height:62px; font-size:21px; background:linear-gradient(180deg,#c21631,var(--red-dark)); border-color:#ff7286; }
+  .set-row{
+    display:flex; align-items:center; gap:16px; padding:12px 2px;
+    border-bottom:1px solid rgba(160,175,230,.18); flex-wrap:wrap;
+  }
+  .set-row .grow{ flex:1; min-width:170px; }
+  .set-row .nm{ font-weight:800; font-size:15px; }
+  .set-row .ds{ color:var(--muted); font-size:12px; margin-top:1px; line-height:1.5; }
+  .set-row output{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:21px; min-width:64px; text-align:right; }
+  .set-row input[type="range"]{ flex:1 1 150px; max-width:240px; }
+  .switch{
+    width:58px; height:32px; border-radius:999px; border:1px solid var(--line);
+    background:rgba(255,255,255,.12); position:relative; flex:none; padding:0; min-height:32px;
+  }
+  .switch::after{
+    content:""; position:absolute; top:3px; left:3px; width:24px; height:24px;
+    border-radius:50%; background:#cdd7ff; transition:left .15s, background .15s;
+  }
+  .switch[aria-pressed="true"]{ background:linear-gradient(180deg,#1d9e57,#12703c); border-color:rgba(55,214,122,.7); }
+  .switch[aria-pressed="true"]::after{ left:29px; background:#fff; }
+  .stat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:11px; margin-bottom:13px; }
+  .stat-box{ background:rgba(19,26,54,.65); border:1px solid var(--line); border-radius:11px; padding:11px 14px; }
+  .stat-box .lb{ color:var(--muted); font-size:12px; font-weight:700; }
+  .stat-box .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:31px; line-height:1.15; }
+  .stat-box .vl small{ font-size:14px; color:var(--muted); }
+  .fuel-bars{ display:flex; align-items:flex-end; gap:3px; height:118px; padding-top:8px; }
+  .fuel-bars .bar{ flex:1; max-width:24px; border-radius:3px 3px 0 0; background:linear-gradient(180deg,#a9c6ff,#3b5bdb); min-height:4px; }
+  .warn-chip{
+    font-size:11px; font-weight:900; padding:3px 10px; border-radius:999px; white-space:nowrap;
+    border:1px solid var(--line); color:var(--muted);
+  }
+  .warn-chip.ok{ color:#8ff0b6; border-color:rgba(55,214,122,.55); }
+  .warn-chip.info{ color:#ffd98a; border-color:rgba(255,176,32,.55); }
+
   /* ---------- controls below screen ---------- */
   .controls{
     margin-top:16px; background:linear-gradient(180deg,var(--panel2),var(--panel));
@@ -371,6 +588,35 @@
     .sliders{ grid-template-columns:1fr; }
     .rpm-bar{ height:86px; }
     .rpm-read .speed-big{ font-size:68px; }
+    #page-home{ padding:10px 10px 12px; }
+    .home-status{ gap:8px 10px; font-size:12px; }
+    .home-status .hs-clock{ font-size:21px; }
+    .home-menu{ gap:6px; padding:12px 0 8px; }
+    .home-item{ min-height:118px; min-width:0; padding:12px 2px 10px; gap:6px; border-radius:12px; }
+    .home-item svg{ width:31px; height:31px; }
+    .home-item .hl{ font-size:10px; letter-spacing:-.04em; word-break:normal; overflow-wrap:anywhere; }
+    .home-item .hl.race-label{ font-size:17px; }
+    .home-item .he{ display:none; }
+    .home-subpanel{ gap:8px 10px; padding:9px 12px; }
+    .home-subpanel .sp-note{ text-align:left; }
+    .home-bottom{ gap:6px 14px; font-size:12.5px; }
+    .home-bottom .hb-bar{ width:70px; }
+    .inner-head{ gap:8px; flex-wrap:nowrap; }
+    .inner-back{ padding:7px 10px; white-space:nowrap; }
+    .inner-head .ih-title{ font-size:17px; white-space:nowrap; }
+    .inner-head .ih-virt{ white-space:nowrap; }
+    .inner-head .ih-clock{ font-size:21px; }
+    .inner-body{ grid-template-columns:1fr; gap:10px; }
+    .inner-nav{ flex-direction:row; flex-wrap:wrap; }
+    .inner-nav button{ padding:8px 13px; font-size:13.5px; min-height:40px; }
+    .inner-nav button .arr{ display:none; }
+    .inner-pane{ padding:13px 14px; max-height:430px; }
+    .keypad-wrap{ grid-template-columns:1fr; gap:10px; }
+    .nowplaying{ flex-direction:column; text-align:center; }
+    .np-controls{ justify-content:center; }
+    .stat-grid{ grid-template-columns:1fr 1fr; }
+    .preset-grid{ grid-template-columns:1fr 1fr; }
+    .freq-big{ font-size:58px; }
   }
 </style>
 </head>
@@ -399,7 +645,8 @@
       </header>
 
       <nav class="tabs" role="tablist" aria-label="Race 화면 탭">
-        <button class="tab" role="tab" aria-selected="true" data-page="gauge">게이지</button>
+        <button class="tab" role="tab" aria-selected="true" data-page="home">홈</button>
+        <button class="tab" role="tab" aria-selected="false" data-page="gauge">게이지</button>
         <button class="tab" role="tab" aria-selected="false" data-page="rpm">RPM 바</button>
         <button class="tab" role="tab" aria-selected="false" data-page="circuit">서킷 · 랩 기록</button>
         <button class="tab" role="tab" aria-selected="false" data-page="scanner">스캐너</button>
@@ -408,8 +655,71 @@
       </nav>
 
       <div class="pages">
+        <!-- ===== home: Mazda Connect main screen (virtual recreation) ===== -->
+        <section class="page active" id="page-home" aria-label="마즈다 메인화면 가상 재현">
+          <h2 class="sr-only">마즈다 메인화면 (가상)</h2>
+          <div id="homeMain">
+          <div class="home-status">
+            <span class="hs-source">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span>USB · Bluetooth 오디오</span>
+            </span>
+            <span class="spacer"></span>
+            <span class="hs-icons" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="3.4" height="6" rx="1"/><rect x="7.2" y="11.5" width="3.4" height="9.5" rx="1"/><rect x="12.4" y="8" width="3.4" height="13" rx="1"/><rect x="17.6" y="4.5" width="3.4" height="16.5" rx="1" opacity=".35"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </span>
+            <span class="hs-clock num" id="homeClock">--:--</span>
+          </div>
+
+          <div class="home-menu" id="homeMenu" role="listbox" aria-label="메인 메뉴">
+            <button class="home-item" data-home="comm" role="option" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M15.5 8.2c.5.2.8.7.7 1.2l-.2 1-1.6.7a7.6 7.6 0 0 1-3.5-3.5l.7-1.6 1-.2c.5-.1 1 .2 1.2.7l.4 1.2-.7.7a5.9 5.9 0 0 0 2 2l.7-.7 1.2.4z" fill="currentColor" stroke="none"/></svg>
+              <span class="hl">커뮤니케이션</span>
+              <span class="he">COMMUNICATION</span>
+            </button>
+            <button class="home-item selected" data-home="race" role="option" aria-selected="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V3"/><path d="M4 4c3-2 6 2 9 0 2.4-1.6 4.6-.8 7 .6v8.8c-2.4-1.4-4.6-2.2-7-.6-3 2-6-2-9 0" fill="currentColor" fill-opacity=".22"/><path d="M8.5 3.4v3.9M13 4v3.9M8.5 8.4v3.9M13 9v3.9M17.5 6.2v3.9"/></svg>
+              <span class="hl race-label">Race</span>
+              <span class="he">NAVIGATION → RACE</span>
+            </button>
+            <button class="home-item" data-home="ent" role="option" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span class="hl">엔터테인먼트</span>
+              <span class="he">ENTERTAINMENT</span>
+            </button>
+            <button class="home-item" data-home="apps" role="option" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>
+              <span class="hl">애플리케이션</span>
+              <span class="he">APPLICATIONS</span>
+            </button>
+            <button class="home-item" data-home="settings" role="option" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
+              <span class="hl">설정</span>
+              <span class="he">SETTINGS</span>
+            </button>
+          </div>
+
+          <div class="home-subpanel" id="homeSubpanel" aria-live="polite"></div>
+
+          <div class="home-bottom">
+            <span class="hb-track">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              <span>USB · 가상 플레이리스트 — Track 03</span>
+              <span class="hb-bar" aria-hidden="true"><span class="fill" id="homeTrackFill" style="display:block"></span></span>
+            </span>
+            <span class="spacer"></span>
+            <span>외기 <b class="num" id="homeTemp">--°C</b></span>
+            <span>연료 <b class="num" id="homeFuel">--%</b></span>
+            <span>평균 연비 <b class="num" id="homeAvg">--.- km/L</b></span>
+          </div>
+          </div>
+          <div id="homeInner" hidden></div>
+        </section>
+
         <!-- ===== gauge ===== -->
-        <section class="page active" id="page-gauge">
+        <section class="page" id="page-gauge">
           <h2>Race 게이지</h2>
           <div class="sub">가상 차량 데이터 · <span id="gaugeMode">자동주행 중</span></div>
           <div class="gauge-grid">
@@ -713,19 +1023,388 @@
 
   /* ---------------- tabs ---------------- */
   var tabs = document.querySelectorAll(".tab");
+  function showPage(name){
+    tabs.forEach(function(t){ t.setAttribute("aria-selected", t.dataset.page===name ? "true":"false"); });
+    document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
+    $("page-"+name).classList.add("active");
+    if(name==="fuel") drawFuel();
+  }
   tabs.forEach(function(tab){
-    tab.addEventListener("click", function(){
-      tabs.forEach(function(t){ t.setAttribute("aria-selected", t===tab ? "true":"false"); });
-      document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
-      $("page-"+tab.dataset.page).classList.add("active");
-      if(tab.dataset.page==="fuel") drawFuel();
+    tab.addEventListener("click", function(){ showPage(tab.dataset.page); });
+  });
+
+  /* ---------------- home main screen + inner screens (virtual) ---------------- */
+  var HOME = [
+    { id:"comm", label:"커뮤니케이션", subs:["전화","연락처","메시지","통화 기록"] },
+    { id:"race", label:"Race", subs:["게이지","RPM 바","서킷 · 랩 기록","스캐너","연비 정보"] },
+    { id:"ent", label:"엔터테인먼트", subs:["라디오","USB","Bluetooth 오디오"] },
+    { id:"apps", label:"애플리케이션", subs:["연비 정보","차량 상태 모니터","경고 안내"] },
+    { id:"settings", label:"설정", subs:["디스플레이","사운드","차량","기기","시스템"] }
+  ];
+  var homeIdx = 1; // Race selected by default
+  var homeItems = document.querySelectorAll(".home-item");
+
+  function renderSubpanel(){
+    var m = HOME[homeIdx];
+    var chips = m.subs.map(function(s){
+      if(m.id==="race"){
+        var page = {"게이지":"gauge","RPM 바":"rpm","서킷 · 랩 기록":"circuit","스캐너":"scanner","연비 정보":"fuel"}[s];
+        return '<button class="sp-chip" data-goto="'+page+'">'+s+'</button>';
+      }
+      return '<span class="sp-chip">'+s+'</span>';
+    }).join("");
+    var note = m.id==="race"
+      ? "Race를 누르면 게이지 화면으로 이동합니다<br>← → 이동 · Enter 선택"
+      : m.label+"를 누르면 안쪽 화면이 열립니다 (가상)<br>← → 이동 · Enter 선택";
+    $("homeSubpanel").innerHTML =
+      '<span class="sp-title">'+m.label+'</span><span class="sp-chips">'+chips+'</span>' +
+      '<span class="sp-note">'+note+'<br>가상 시뮬레이터 · Mazda 소프트웨어 아님</span>';
+    $("homeSubpanel").querySelectorAll("[data-goto]").forEach(function(b){
+      b.addEventListener("click", function(){ showPage(b.dataset.goto); });
     });
+  }
+  function selectHome(idx, focusIt){
+    homeIdx = (idx + HOME.length) % HOME.length;
+    homeItems.forEach(function(el, i){
+      el.classList.toggle("selected", i===homeIdx);
+      el.setAttribute("aria-selected", i===homeIdx ? "true":"false");
+    });
+    renderSubpanel();
+    if(focusIt) homeItems[homeIdx].focus();
+  }
+  function activateHome(){
+    var m = HOME[homeIdx];
+    if(m.id==="race"){ showPage("gauge"); return; }
+    openInner(m.id, 0);
+  }
+  homeItems.forEach(function(el, i){
+    el.addEventListener("click", function(){ selectHome(i, false); activateHome(); });
+    el.addEventListener("mouseenter", function(){ if(homeIdx!==i) selectHome(i, false); });
+  });
+  selectHome(1, false);
+
+  /* ----- inner screen state (all simulated) ----- */
+  var IN = {
+    menu:null, sub:0,
+    dial:"", calling:false, callStart:0, contactSel:0, msgSel:-1,
+    freq:95.9, preset:3, track:2, playing:true, source:"USB",
+    device:"iPhone (가상)",
+    set:{ brightness:70, contrast:50, night:"자동", volume:24, bass:2, treble:1, balance:0,
+          doorLock:true, autoLock:true, welcome:true, wiper:true,
+          bt:true, wifi:false, lang:"한국어 - KR" }
+  };
+  var CONTACTS = [
+    ["김민준","010-****-1234","최근 통화 어제"],
+    ["이서연","010-****-5678","즐겨찾기"],
+    ["박지훈","010-****-9012",""],
+    ["최유나","010-****-3456","즐겨찾기"],
+    ["정도현","010-****-7890","최근 통화 3일 전"],
+    ["한지민","010-****-2468",""]
+  ];
+  var MESSAGES = [
+    ["이서연","오늘 드라이브 코스 정했어?","오전 9:12","안 읽음"],
+    ["김민준","타이어 공기압 체크했어. 32psi 맞춰놨어.","어제","읽음"],
+    ["정비 예약 안내 (가상)","정기점검 예약이 확정되었습니다.","어제","읽음"],
+    ["박지훈","서킷 영상 보내줘!","월요일","읽음"]
+  ];
+  var CALLLOG = [
+    ["이서연","수신 · 4분 32초","오늘 오전 9:05"],
+    ["김민준","발신 · 1분 08초","어제 오후 6:41"],
+    ["박지훈","부재중","어제 오후 2:17"],
+    ["최유나","수신 · 12분 03초","월요일"]
+  ];
+  var PRESETS = [
+    [89.1,"음악"],[91.9,"음악 · 토크"],[93.1,"클래식"],[95.9,"뉴스 · 토크"],[99.1,"국악 · 문화"],[103.5,"음악"]
+  ];
+  var TRACKS_USB = [
+    ["Midnight Drive","Virtual Artist","3:42"],
+    ["Coastal Road","Sim Band","4:05"],
+    ["Apex","가상 플레이리스트","3:18"],
+    ["Night Circuit","Virtual Artist","5:01"],
+    ["Open Top","Sim Band","3:57"],
+    ["Downshift","가상 플레이리스트","2:49"]
+  ];
+
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function switchHtml(key, label, desc){
+    return '<div class="set-row"><div class="grow"><div class="nm">'+label+'</div>' +
+      (desc?'<div class="ds">'+desc+'</div>':"")+'</div>' +
+      '<button class="switch" data-act="toggle" data-k="'+key+'" aria-pressed="'+IN.set[key]+'" aria-label="'+label+'"></button></div>';
+  }
+  function sliderHtml(key, label, desc, min, max, unit){
+    return '<div class="set-row"><div class="grow"><div class="nm">'+label+'</div>' +
+      (desc?'<div class="ds">'+desc+'</div>':"")+'</div>' +
+      '<input type="range" data-set="'+key+'" data-unit="'+unit+'" min="'+min+'" max="'+max+'" value="'+IN.set[key]+'" aria-label="'+label+'">' +
+      '<output id="val-'+key+'">'+IN.set[key]+unit+'</output></div>';
+  }
+  function choiceHtml(key, label, options){
+    return '<div class="set-row"><div class="grow"><div class="nm">'+label+'</div></div>' +
+      '<span class="sp-chips" style="flex:none">' + options.map(function(o){
+        return '<button class="sp-chip" data-act="choice" data-k="'+key+'" data-v="'+o+'" ' +
+          'style="'+(IN.set[key]===o?"background:linear-gradient(180deg,#b81530,var(--red-dark));border-color:#ff8fa0;color:#fff":"")+'">'+o+'</button>';
+      }).join("") + '</span></div>';
+  }
+
+  function paneHtml(){
+    var menu = IN.menu, sub = HOME.filter(function(m){return m.id===menu;})[0].subs[IN.sub];
+    var h = "";
+    if(menu==="comm" && sub==="전화"){
+      var keys = [["1",""],["2","ABC"],["3","DEF"],["4","GHI"],["5","JKL"],["6","MNO"],["7","PQRS"],["8","TUV"],["9","WXYZ"],["*",""],["0","+"],["#",""]];
+      h = '<h3>전화</h3><div class="pane-sub">Bluetooth 핸즈프리 연결됨 · iPhone (가상) · 신호 양호</div>' +
+        '<div class="keypad-wrap"><div>' +
+        '<div class="dial-display" id="dialDisplay">'+(IN.dial ? esc(IN.dial) : '<span style="color:var(--muted);font-size:24px">번호 입력</span>')+'</div>' +
+        '<div class="dial-state'+(IN.calling?" calling":"")+'" id="dialState">' +
+          (IN.calling ? '통화 중 (가상) · <span id="callTimer">0:00</span>' : '키패드로 번호를 입력하세요 (가상 통화)') + '</div>' +
+        '<div class="call-btns">' +
+          (IN.calling
+            ? '<button class="call-btn end" data-act="endcall">통화 종료</button>'
+            : '<button class="call-btn" data-act="call">통화</button>') +
+          '<button class="call-btn ghost" data-act="backspace">⌫ 지우기</button>' +
+        '</div></div>' +
+        '<div class="keypad">' + keys.map(function(k){
+          return '<button data-act="key" data-k="'+k[0]+'">'+k[0]+(k[1]?'<small>'+k[1]+'</small>':"")+'</button>';
+        }).join("") + '</div></div>';
+    }
+    else if(menu==="comm" && sub==="연락처"){
+      var c = CONTACTS[IN.contactSel];
+      h = '<h3>연락처</h3><div class="pane-sub">가상 연락처 '+CONTACTS.length+'개 · 눌러서 선택</div>' +
+        CONTACTS.map(function(x,i){
+          return '<button class="list-row" data-act="contact" data-i="'+i+'">' +
+            '<span class="avatar">'+x[0][0]+'</span><span class="grow"><span class="nm">'+x[0]+'</span>' +
+            '<div class="ds">'+x[1]+(x[2]?' · '+x[2]:"")+'</div></span>' +
+            (i===IN.contactSel?'<span class="warn-chip ok">선택됨</span>':"") + '</button>';
+        }).join("") +
+        '<div class="call-btns"><button class="call-btn" data-act="call-contact">'+c[0]+'에게 전화 (가상)</button></div>';
+    }
+    else if(menu==="comm" && sub==="메시지"){
+      h = '<h3>메시지</h3><div class="pane-sub">가상 메시지 · 눌러서 내용 보기</div>' +
+        MESSAGES.map(function(x,i){
+          return '<button class="list-row" data-act="msg" data-i="'+i+'">' +
+            '<span class="avatar">'+x[0][0]+'</span><span class="grow"><span class="nm">'+x[0]+'</span>' +
+            '<div class="ds">'+(IN.msgSel===i ? esc(x[1]) : esc(x[1].slice(0,22))+"…")+'</div></span>' +
+            '<span class="rt">'+x[2]+'<br>'+x[3]+'</span></button>';
+        }).join("");
+    }
+    else if(menu==="comm" && sub==="통화 기록"){
+      h = '<h3>통화 기록</h3><div class="pane-sub">가상 통화 기록</div>' +
+        CALLLOG.map(function(x){
+          return '<div class="list-row"><span class="avatar">'+x[0][0]+'</span>' +
+            '<span class="grow"><span class="nm">'+x[0]+'</span><div class="ds">'+x[1]+'</div></span>' +
+            '<span class="rt">'+x[2]+'</span></div>';
+        }).join("");
+    }
+    else if(menu==="ent" && sub==="라디오"){
+      var pct = (IN.freq-87.5)/(108-87.5)*100;
+      var ticks = [88,92,96,100,104,108].map(function(f){
+        return '<span class="tick" style="left:'+((f-87.5)/20.5*100)+'%"><span>'+f+'</span></span>';
+      }).join("");
+      h = '<h3>라디오</h3><div class="pane-sub">FM · 스테레오 (가상 수신)</div>' +
+        '<div class="freq-big num">'+IN.freq.toFixed(1)+'<small> MHz</small></div>' +
+        '<div class="freq-band"><div class="rail"></div>'+ticks+'<div class="needle" style="left:'+pct+'%"></div></div>' +
+        '<div class="seek-row" style="margin-top:26px">' +
+        '<button class="pill-btn" data-act="seek" data-d="-0.2">◀◀ 탐색</button>' +
+        '<button class="pill-btn" data-act="seek" data-d="-0.1">− 0.1</button>' +
+        '<button class="pill-btn" data-act="seek" data-d="0.1">+ 0.1</button>' +
+        '<button class="pill-btn" data-act="seek" data-d="0.2">탐색 ▶▶</button>' +
+        '<span style="color:var(--muted);font-size:13px">볼륨 <b style="color:#fff" class="num">'+IN.set.volume+'</b></span></div>' +
+        '<div class="preset-grid">' + PRESETS.map(function(p,i){
+          return '<button class="preset" data-act="preset" data-i="'+i+'" aria-pressed="'+(IN.preset===i)+'">' +
+            '<div class="pf num">'+p[0].toFixed(1)+'</div><div class="pn">P'+(i+1)+' · '+p[1]+'</div></button>';
+        }).join("") + '</div>';
+    }
+    else if(menu==="ent" && sub==="USB"){
+      h = '<h3>USB</h3><div class="pane-sub">가상 플레이리스트 · '+TRACKS_USB.length+'곡 · 눌러서 재생</div>' +
+        TRACKS_USB.map(function(t,i){
+          return '<button class="list-row'+(IN.track===i&&IN.source==="USB"?" playing":"")+'" data-act="track" data-i="'+i+'">' +
+            '<span class="rt num" style="font-size:15px">'+(IN.track===i&&IN.playing?"▶":"♪")+'</span>' +
+            '<span class="grow"><span class="nm">'+t[0]+'</span><div class="ds">'+t[1]+'</div></span>' +
+            '<span class="rt num">'+t[2]+'</span></button>';
+        }).join("");
+    }
+    else if(menu==="ent" && sub==="Bluetooth 오디오"){
+      var t = TRACKS_USB[IN.track];
+      h = '<h3>Bluetooth 오디오</h3><div class="pane-sub">iPhone (가상) 연결됨 · A2DP</div>' +
+        '<div class="nowplaying"><div class="disc'+(IN.playing?" spin":"")+'" aria-hidden="true"></div>' +
+        '<div style="flex:1;min-width:210px"><div class="np-title">'+t[0]+'</div>' +
+        '<div class="np-artist">'+t[1]+' · '+IN.source+'</div>' +
+        '<div class="np-bar"><div class="fill" id="npFill"></div></div>' +
+        '<div class="np-times"><span id="npCur">0:00</span><span>'+t[2]+'</span></div>' +
+        '<div class="np-controls">' +
+        '<button class="np-btn" data-act="prev" aria-label="이전 곡">⏮</button>' +
+        '<button class="np-btn main" data-act="playpause" aria-label="재생/일시정지">'+(IN.playing?"⏸":"▶")+'</button>' +
+        '<button class="np-btn" data-act="next" aria-label="다음 곡">⏭</button>' +
+        '<span style="color:var(--muted);font-size:13px;margin-left:6px">볼륨 <b style="color:#fff" class="num">'+IN.set.volume+'</b></span>' +
+        '</div></div></div>';
+    }
+    else if(menu==="apps" && sub==="연비 정보"){
+      var hist = S.fuelHist.length ? S.fuelHist.slice(-36) :
+        [12,14,11,16,18,15,9,13,17,19,14,12,10,15,18,20,16,13,11,14,17,15,12,16];
+      var avg = (S.fuelUsed>0.001 && S.tripKm>0.05) ? (S.tripKm/S.fuelUsed).toFixed(1) : "14.8";
+      h = '<h3>연비 정보</h3><div class="pane-sub">이번 주행 순간 연비 (km/L) · 가상 계산값</div>' +
+        '<div class="stat-grid">' +
+        '<div class="stat-box"><div class="lb">평균 연비</div><div class="vl num" id="appFuelAvg">'+avg+' <small>km/L</small></div></div>' +
+        '<div class="stat-box"><div class="lb">주행거리 (가상)</div><div class="vl num" id="appTrip">'+S.tripKm.toFixed(2)+' <small>km</small></div></div>' +
+        '<div class="stat-box"><div class="lb">연료 잔량</div><div class="vl num" id="appFuelLevel">'+S.fuelLevel.toFixed(0)+' <small>%</small></div></div></div>' +
+        '<div class="fuel-bars" aria-hidden="true">' + hist.map(function(v){
+          return '<div class="bar" style="height:'+clamp(v/28*100,4,100)+'%"></div>';
+        }).join("") + '</div>' +
+        '<div class="call-btns"><button class="pill-btn" data-act="goto" data-page="fuel">Race 연비 정보 화면 열기</button></div>';
+    }
+    else if(menu==="apps" && sub==="차량 상태 모니터"){
+      h = '<h3>차량 상태 모니터</h3><div class="pane-sub">가상 차량 상태 · 실시간 시뮬레이션 값</div>' +
+        '<div class="stat-grid">' +
+        '<div class="stat-box"><div class="lb">타이어 공기압 FL/FR</div><div class="vl num" id="vsTireF">'+S.tires.FL.p.toFixed(1)+' / '+S.tires.FR.p.toFixed(1)+' <small>psi</small></div></div>' +
+        '<div class="stat-box"><div class="lb">타이어 공기압 RL/RR</div><div class="vl num" id="vsTireR">'+S.tires.RL.p.toFixed(1)+' / '+S.tires.RR.p.toFixed(1)+' <small>psi</small></div></div>' +
+        '<div class="stat-box"><div class="lb">배터리 전압</div><div class="vl num" id="vsVolt">'+S.voltage.toFixed(1)+' <small>V</small></div></div>' +
+        '<div class="stat-box"><div class="lb">냉각수 온도</div><div class="vl num" id="vsCool">'+Math.round(S.coolant)+' <small>°C</small></div></div>' +
+        '<div class="stat-box"><div class="lb">엔진오일 온도</div><div class="vl num" id="vsOil">'+Math.round(S.oil)+' <small>°C</small></div></div>' +
+        '<div class="stat-box"><div class="lb">엔진오일 수명 (가상)</div><div class="vl num">68 <small>%</small></div></div></div>' +
+        '<div class="list-row"><span class="grow"><span class="nm">다음 정기점검까지</span><div class="ds">가상 일정</div></span><span class="rt num" style="font-size:16px;color:#fff">4,200 km</span></div>' +
+        '<div class="list-row"><span class="grow"><span class="nm">총 주행거리 (가상)</span></span><span class="rt num" style="font-size:16px;color:#fff">32,480 km</span></div>';
+    }
+    else if(menu==="apps" && sub==="경고 안내"){
+      var warns = [
+        ["타이어 공기압","네 바퀴 모두 정상 범위입니다 (가상)","ok","정상"],
+        ["엔진오일","교환까지 약 4,200km 남았습니다 (가상)","info","안내"],
+        ["정기점검","다음 점검 일정을 확인하세요 (가상)","info","안내"],
+        ["경고등","현재 켜진 경고등이 없습니다 (가상)","ok","없음"]
+      ];
+      h = '<h3>경고 안내</h3><div class="pane-sub">가상 경고 · 실제 차량 상태가 아닙니다</div>' +
+        warns.map(function(w){
+          return '<div class="list-row"><span class="grow"><span class="nm">'+w[0]+'</span>' +
+            '<div class="ds">'+w[1]+'</div></span><span class="warn-chip '+w[2]+'">'+w[3]+'</span></div>';
+        }).join("");
+    }
+    else if(menu==="settings" && sub==="디스플레이"){
+      h = '<h3>디스플레이</h3><div class="pane-sub">가상 화면 설정 · 실제 CMU에는 적용되지 않습니다</div>' +
+        sliderHtml("brightness","밝기","",0,100,"%") +
+        sliderHtml("contrast","대비","",0,100,"%") +
+        choiceHtml("night","주간 / 야간 모드",["자동","주간","야간"]) +
+        '<div class="set-row"><div class="grow"><div class="nm">Race 배경 테마</div><div class="ds">Race 설정 화면에서 바꿀 수 있습니다</div></div>' +
+        '<button class="pill-btn" data-act="goto" data-page="settings">Race 설정 열기</button></div>';
+    }
+    else if(menu==="settings" && sub==="사운드"){
+      h = '<h3>사운드</h3><div class="pane-sub">가상 오디오 설정</div>' +
+        sliderHtml("volume","볼륨","",0,40,"") +
+        sliderHtml("bass","저음 (Bass)","",-6,6,"") +
+        sliderHtml("treble","고음 (Treble)","",-6,6,"") +
+        sliderHtml("balance","좌우 밸런스","음수 = 왼쪽, 양수 = 오른쪽",-7,7,"");
+    }
+    else if(menu==="settings" && sub==="차량"){
+      h = '<h3>차량</h3><div class="pane-sub">가상 차량 설정</div>' +
+        switchHtml("doorLock","도어 잠금 알림","잠금 시 방향지시등 점멸 (가상)") +
+        switchHtml("autoLock","주행 중 자동 잠금","속도가 오르면 도어가 잠깁니다 (가상)") +
+        switchHtml("welcome","웰컴 라이트","잠금 해제 시 라이트 점등 (가상)") +
+        switchHtml("wiper","자동 와이퍼","빗물 감지 시 자동 작동 (가상)");
+    }
+    else if(menu==="settings" && sub==="기기"){
+      var devices = ["iPhone (가상)","Galaxy (가상)","Bluetooth 스피커 (가상)"];
+      h = '<h3>기기</h3><div class="pane-sub">Bluetooth 페어링 기기 (가상)</div>' +
+        switchHtml("bt","Bluetooth","") +
+        switchHtml("wifi","Wi-Fi","") +
+        devices.map(function(d){
+          var on = IN.device===d;
+          return '<div class="list-row"><span class="grow"><span class="nm">'+d+'</span>' +
+            '<div class="ds">'+(on?"연결됨 · 전화 + 오디오":"페어링됨")+'</div></span>' +
+            (on ? '<span class="warn-chip ok">연결됨</span>'
+                : '<button class="pill-btn" data-act="device" data-v="'+d+'">연결</button>') + '</div>';
+        }).join("");
+    }
+    else if(menu==="settings" && sub==="시스템"){
+      h = '<h3>시스템</h3><div class="pane-sub">가상 시스템 정보</div>' +
+        '<div class="list-row"><span class="grow"><span class="nm">소프트웨어 버전</span><div class="ds">참고 버전 표기 · 실제 Mazda 소프트웨어 아님</div></span><span class="rt num" style="font-size:16px;color:#fff">74.00.324 (가상)</span></div>' +
+        choiceHtml("lang","언어",["한국어 - KR","English - US","Français - CN"]) +
+        '<div class="list-row"><span class="grow"><span class="nm">시계</span><div class="ds">기기 시간과 동기화 (가상)</div></span><span class="rt num" style="font-size:16px;color:#fff" id="sysClock">--:--</span></div>' +
+        '<div class="call-btns"><button class="pill-btn" data-act="reset-set">설정 초기화 (가상)</button></div>';
+    }
+    return h;
+  }
+
+  function renderInner(){
+    var m = HOME.filter(function(x){ return x.id===IN.menu; })[0];
+    if(!m) return;
+    $("homeInner").innerHTML =
+      '<div class="inner-head">' +
+      '<button class="inner-back" data-act="back">← 홈</button>' +
+      '<span class="ih-title">'+m.label+'</span><span class="ih-virt">가상</span>' +
+      '<span class="spacer"></span><span class="ih-clock num" id="innerClock">--:--</span></div>' +
+      '<div class="inner-body"><nav class="inner-nav" aria-label="'+m.label+' 하위 메뉴">' +
+      m.subs.map(function(s,i){
+        return '<button data-act="sub" data-i="'+i+'" aria-pressed="'+(i===IN.sub)+'">'+s+'<span class="arr">›</span></button>';
+      }).join("") +
+      '</nav><div class="inner-pane" id="innerPane">'+paneHtml()+'</div></div>';
+    tickClock();
+  }
+  function openInner(menuId, subIdx){
+    IN.menu = menuId; IN.sub = subIdx || 0;
+    $("homeMain").hidden = true;
+    $("homeInner").hidden = false;
+    renderInner();
+    var back = $("homeInner").querySelector(".inner-back");
+    if(back) back.focus();
+  }
+  function closeInner(){
+    IN.menu = null;
+    $("homeInner").hidden = true;
+    $("homeMain").hidden = false;
+    homeItems[homeIdx].focus();
+  }
+
+  $("homeInner").addEventListener("click", function(e){
+    var b = e.target.closest("[data-act]");
+    if(!b) return;
+    var act = b.dataset.act;
+    if(act==="back") closeInner();
+    else if(act==="sub"){ IN.sub = +b.dataset.i; renderInner(); }
+    else if(act==="key"){ if(!IN.calling && IN.dial.length<16){ IN.dial += b.dataset.k; renderInner(); } }
+    else if(act==="backspace"){ IN.dial = IN.dial.slice(0,-1); renderInner(); }
+    else if(act==="call"){
+      if(!IN.dial) IN.dial = "010-****-1234";
+      IN.calling = true; IN.callStart = performance.now(); renderInner();
+    }
+    else if(act==="call-contact"){
+      IN.dial = CONTACTS[IN.contactSel][1]; IN.sub = 0;
+      IN.calling = true; IN.callStart = performance.now(); renderInner();
+    }
+    else if(act==="endcall"){ IN.calling = false; renderInner(); }
+    else if(act==="contact"){ IN.contactSel = +b.dataset.i; renderInner(); }
+    else if(act==="msg"){ IN.msgSel = IN.msgSel===+b.dataset.i ? -1 : +b.dataset.i; renderInner(); }
+    else if(act==="preset"){ IN.preset = +b.dataset.i; IN.freq = PRESETS[IN.preset][0]; renderInner(); }
+    else if(act==="seek"){
+      IN.freq = clamp(Math.round((IN.freq + (+b.dataset.d))*10)/10, 87.5, 108);
+      IN.preset = PRESETS.findIndex(function(p){ return p[0]===IN.freq; });
+      renderInner();
+    }
+    else if(act==="track"){ IN.track = +b.dataset.i; IN.source = "USB"; IN.playing = true; renderInner(); }
+    else if(act==="playpause"){ IN.playing = !IN.playing; renderInner(); }
+    else if(act==="prev"){ IN.track = (IN.track + TRACKS_USB.length - 1) % TRACKS_USB.length; IN.playing = true; renderInner(); }
+    else if(act==="next"){ IN.track = (IN.track + 1) % TRACKS_USB.length; IN.playing = true; renderInner(); }
+    else if(act==="toggle"){ var k = b.dataset.k; IN.set[k] = !IN.set[k]; b.setAttribute("aria-pressed", IN.set[k]); }
+    else if(act==="choice"){ IN.set[b.dataset.k] = b.dataset.v; renderInner(); }
+    else if(act==="device"){ IN.device = b.dataset.v; renderInner(); }
+    else if(act==="goto"){ showPage(b.dataset.page); }
+    else if(act==="reset-set"){
+      IN.set = { brightness:70, contrast:50, night:"자동", volume:24, bass:2, treble:1, balance:0,
+                 doorLock:true, autoLock:true, welcome:true, wiper:true, bt:true, wifi:false, lang:"한국어 - KR" };
+      renderInner();
+    }
+  });
+  $("homeInner").addEventListener("input", function(e){
+    var el = e.target.closest("[data-set]");
+    if(!el) return;
+    IN.set[el.dataset.set] = +el.value;
+    var out = $("val-"+el.dataset.set);
+    if(out) out.textContent = el.value + (el.dataset.unit || "");
   });
 
   /* ---------------- clock ---------------- */
   function tickClock(){
     var d = new Date();
-    $("clock").textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2,"0");
+    var txt = d.getHours() + ":" + String(d.getMinutes()).padStart(2,"0");
+    $("clock").textContent = txt;
+    if($("homeClock")) $("homeClock").textContent = txt;
+    if($("innerClock")) $("innerClock").textContent = txt;
+    if($("sysClock")) $("sysClock").textContent = txt;
   }
   tickClock(); setInterval(tickClock, 10000);
 
@@ -950,6 +1629,17 @@
 
   var keys = {};
   window.addEventListener("keydown", function(e){
+    var homeActive = $("page-home").classList.contains("active");
+    if(homeActive && IN.menu && e.key==="Escape"){ closeInner(); return; }
+    if(homeActive && !IN.menu && (e.key==="ArrowLeft" || e.key==="ArrowRight")){
+      e.preventDefault();
+      selectHome(homeIdx + (e.key==="ArrowRight" ? 1 : -1), true);
+      return;
+    }
+    if(homeActive && !IN.menu && e.key==="Enter" && e.target===document.body){
+      activateHome();
+      return;
+    }
     if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.key) >= 0){
       e.preventDefault();
       if(!keys[e.key] && S.auto){ setAuto(false, true); setStatus("수동 조작 중 — 방향키로 운전하세요"); }
@@ -1194,6 +1884,36 @@
       ? (S.tripKm/S.fuelUsed).toFixed(1) : "--.-";
     $("tripDist").textContent = S.tripKm.toFixed(2);
     $("fuelLevel").textContent = S.fuelLevel.toFixed(0);
+
+    // home main bottom bar + inner live values
+    $("homeTemp").textContent = Math.round(S.intake - 9) + "°C";
+    $("homeFuel").textContent = S.fuelLevel.toFixed(0) + "%";
+    $("homeAvg").textContent = ((S.fuelUsed>0.001 && S.tripKm>0.05)
+      ? (S.tripKm/S.fuelUsed).toFixed(1) : "14.8") + " km/L";
+    $("homeTrackFill").style.width = ((S.simTime % 222) / 222 * 100) + "%";
+    var npFill = $("npFill");
+    if(npFill){
+      var npPct = IN.playing ? (S.simTime % 222) / 222 : 0.32;
+      npFill.style.width = (npPct*100) + "%";
+      var cur = Math.floor(npPct * 222);
+      $("npCur").textContent = Math.floor(cur/60) + ":" + String(cur%60).padStart(2,"0");
+    }
+    var callTimer = $("callTimer");
+    if(callTimer && IN.calling){
+      var cs = Math.floor((performance.now() - IN.callStart)/1000);
+      callTimer.textContent = Math.floor(cs/60) + ":" + String(cs%60).padStart(2,"0");
+    }
+    if($("vsTireF")){
+      $("vsTireF").innerHTML = S.tires.FL.p.toFixed(1)+" / "+S.tires.FR.p.toFixed(1)+" <small>psi</small>";
+      $("vsTireR").innerHTML = S.tires.RL.p.toFixed(1)+" / "+S.tires.RR.p.toFixed(1)+" <small>psi</small>";
+      $("vsVolt").innerHTML = S.voltage.toFixed(1)+" <small>V</small>";
+      $("vsCool").innerHTML = Math.round(S.coolant)+" <small>°C</small>";
+      $("vsOil").innerHTML = Math.round(S.oil)+" <small>°C</small>";
+    }
+    if($("appTrip")){
+      $("appTrip").innerHTML = S.tripKm.toFixed(2)+" <small>km</small>";
+      $("appFuelLevel").innerHTML = S.fuelLevel.toFixed(0)+" <small>%</small>";
+    }
 
     syncSliders();
   }
