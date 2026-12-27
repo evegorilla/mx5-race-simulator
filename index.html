@@ -192,7 +192,8 @@
   .temp-rows b.bad{ color:#ff5c72; }
 
   /* ---------- rpm page ---------- */
-  .rpm-page{ display:flex; flex-direction:column; justify-content:center; height:100%; gap:8px; }
+  .rpm-page{ display:flex; flex-direction:column; justify-content:flex-start; height:100%; gap:8px; }
+  .rpm-page .warn-strip{ margin-top:auto; }
   .rpm-scale{ display:flex; justify-content:space-between; font-family:"Barlow Condensed",sans-serif; font-size:22px; font-weight:600; padding:0 2px; }
   .rpm-scale span.hot{ color:#ff5c72; }
   .rpm-bar{ position:relative; display:flex; gap:3px; height:88px; align-items:stretch; }
@@ -791,12 +792,12 @@
               <div class="rpm-bar" id="rpmBar"><div class="shift-marker" id="shiftMarker"></div></div>
               <div class="rpm-line"><span>×1000 r/min</span><span><b class="num" id="rpmVal2">750</b> rpm</span></div>
             </div>
-            <div class="warn-strip" data-warn-strip aria-label="위험 경고 정보: 수온, 유온, 촉매온, 전압, 타이어 최저 압력"></div>
             <div class="rpm-read">
               <div class="speed-big num"><span id="speedVal2">0</span><small>km/h</small></div>
               <div class="shift-msg" id="shiftMsg" role="status"></div>
               <div class="gear-big num"><small>GEAR</small><span id="gearVal2">N</span></div>
             </div>
+            <div class="warn-strip" data-warn-strip aria-label="위험 경고 정보: 수온, 유온, 촉매온, 전압, 타이어 최저 압력"></div>
           </div>
         </section>
 
