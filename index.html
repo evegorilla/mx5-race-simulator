@@ -112,14 +112,22 @@
   .page .sub{ color:var(--muted); font-size:12.5px; margin-bottom:9px; }
 
   /* ---------- gauge page ---------- */
-  .gauge-grid{ display:grid; grid-template-columns:1fr 1.2fr 1.08fr; gap:14px; height:calc(100% - 58px); }
+  #page-gauge.active{ display:flex; flex-direction:column; }
+  .gauge-grid{ display:grid; grid-template-columns:1fr 1.2fr 1.08fr; gap:14px; flex:1; min-height:0; }
+  .gauge-grid .card{ min-height:0; overflow:hidden; }
+  .gauge-grid .speed-big{ font-size:52px; }
+  .gauge-grid .gear-big{ font-size:38px; }
+  .gauge-grid .rpm-line{ margin-top:5px; }
+  .gauge-grid .mini-rpm{ margin:3px 0 8px; }
+  .gauge-grid .temp-rows{ gap:5px 12px; }
+  .gauge-grid .temp-rows div{ padding-bottom:3px; }
   .card{
     background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:12px; padding:12px 14px;
     min-width:0;
   }
   .card h3{ margin:0 0 8px; font-size:13px; color:var(--muted); font-weight:700; letter-spacing:.05em; white-space:nowrap; }
   .gmeter{
-    position:relative; width:min(100%,190px); aspect-ratio:1; margin:2px auto 8px; border-radius:50%;
+    position:relative; width:min(100%,160px); aspect-ratio:1; margin:2px auto 8px; border-radius:50%;
     border:2px solid rgba(220,228,255,.55);
     background:
       radial-gradient(circle, transparent 0 31%, rgba(160,175,230,.28) 31.5%, transparent 32.5%),
@@ -138,7 +146,7 @@
   .gvals b{ color:#fff; font-size:16px; }
 
   .card.car-card{ display:flex; flex-direction:column; }
-  .carbox{ position:relative; flex:1; min-height:210px; }
+  .carbox{ position:relative; flex:1; min-height:180px; }
   .car-photo-wrap{ position:absolute; inset:0; margin:auto; height:100%; aspect-ratio:451/894; max-width:62%; }
   .car-photo{ width:100%; height:100%; object-fit:contain; display:block;
     filter:drop-shadow(0 14px 26px rgba(0,0,0,.6)); }
@@ -184,10 +192,10 @@
   .temp-rows b.bad{ color:#ff5c72; }
 
   /* ---------- rpm page ---------- */
-  .rpm-page{ display:flex; flex-direction:column; justify-content:center; height:100%; gap:10px; }
+  .rpm-page{ display:flex; flex-direction:column; justify-content:center; height:100%; gap:8px; }
   .rpm-scale{ display:flex; justify-content:space-between; font-family:"Barlow Condensed",sans-serif; font-size:22px; font-weight:600; padding:0 2px; }
   .rpm-scale span.hot{ color:#ff5c72; }
-  .rpm-bar{ position:relative; display:flex; gap:3px; height:118px; align-items:stretch; }
+  .rpm-bar{ position:relative; display:flex; gap:3px; height:88px; align-items:stretch; }
   .seg{ flex:1; border-radius:3px; background:rgba(255,255,255,.10); transform:skewX(-8deg); }
   .seg.on{ background:linear-gradient(180deg,#b8ffd2,#37d67a); box-shadow:0 0 9px rgba(55,214,122,.55); }
   .seg.on.mid{ background:linear-gradient(180deg,#fff3a6,#ffd60a); box-shadow:0 0 9px rgba(255,214,10,.55); }
@@ -199,12 +207,49 @@
     font-size:11px; font-weight:900; letter-spacing:.12em; color:#fff;
   }
   .rpm-read{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-  .rpm-read .speed-big{ font-size:92px; }
+  .rpm-read .speed-big{ font-size:86px; }
   .rpm-read .gear-big{ font-size:56px; min-width:66px; padding:2px 16px 6px; }
   .shift-msg{ font-weight:900; font-size:19px; color:#ff5c72; min-height:28px; letter-spacing:.02em; }
   .shift-msg.flash{ animation:blink .28s steps(2,start) infinite; }
   @keyframes blink{ to{ visibility:hidden; } }
   @media (prefers-reduced-motion: reduce){ .shift-msg.flash{ animation:none; } }
+
+  /* ---------- warning strip (수온·유온·촉매온·전압·타이어 최저압) ---------- */
+  .warn-strip{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; flex:none; }
+  .warn-cell{
+    background:rgba(8,12,32,.62); border:1.5px solid var(--line); border-radius:10px;
+    padding:6px 11px 7px; min-width:0; white-space:nowrap;
+  }
+  .warn-top{ display:flex; justify-content:space-between; align-items:center; gap:6px; }
+  .warn-label{ font-size:13px; font-weight:900; letter-spacing:.01em; }
+  .warn-label small{ color:var(--muted); font-size:11px; font-weight:700; margin-left:3px; }
+  .warn-state{
+    font-size:10.5px; font-weight:900; padding:2px 8px; border-radius:999px; flex:none;
+    color:#8ff0b6; border:1px solid rgba(55,214,122,.55); background:rgba(55,214,122,.10);
+  }
+  .warn-bottom{ display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin-top:1px; }
+  .warn-value{ font-family:"Barlow Condensed","Noto Sans KR",sans-serif; font-weight:700; font-size:30px; line-height:1.05; color:#fff; }
+  .warn-value small{ font-size:14px; color:var(--muted); font-weight:600; margin-left:2px; }
+  .warn-limit{ display:block; color:var(--muted); font-size:10.5px; font-weight:600; margin-top:1px; }
+  .warn-cell.caution{ border-color:rgba(255,176,32,.9); background:rgba(255,176,32,.10); }
+  .warn-cell.caution .warn-value{ color:var(--amber); }
+  .warn-cell.caution .warn-value small{ color:rgba(255,176,32,.75); }
+  .warn-cell.caution .warn-state{ color:#1c1200; background:var(--amber); border-color:var(--amber); }
+  .warn-cell.danger{ border-color:var(--red); background:rgba(224,30,55,.16); animation:warnflash .55s steps(2,start) infinite; }
+  .warn-cell.danger .warn-label{ color:#ff8fa0; }
+  .warn-cell.danger .warn-value{ color:#ff5c72; }
+  .warn-cell.danger .warn-value small{ color:rgba(255,92,114,.8); }
+  .warn-cell.danger .warn-state{ color:#fff; background:var(--red); border-color:#ff7286; }
+  @keyframes warnflash{ 50%{ border-color:#ff7286; background:rgba(224,30,55,.34); box-shadow:0 0 14px rgba(224,30,55,.55); } }
+  @media (prefers-reduced-motion: reduce){ .warn-cell.danger{ animation:none; box-shadow:0 0 0 2px rgba(224,30,55,.6); } }
+  /* gauge tab compact variant */
+  .warn-strip.compact{ margin-top:8px; }
+  .warn-strip.compact .warn-cell{ padding:4px 10px 5px; border-radius:9px; }
+  .warn-strip.compact .warn-label{ font-size:12px; }
+  .warn-strip.compact .warn-value{ font-size:23px; }
+  .warn-strip.compact .warn-limit{ display:none; }
+  .tire.low{ border-color:rgba(224,30,55,.9); }
+  .tire.low b{ color:#ff5c72; }
 
   /* ---------- circuit page ---------- */
   .circuit-grid{ display:grid; grid-template-columns:1fr 1.15fr; gap:16px; height:calc(100% - 58px); }
@@ -731,6 +776,7 @@
               </div>
             </div>
           </div>
+          <div class="warn-strip compact" data-warn-strip aria-label="위험 경고 정보: 수온, 유온, 촉매온, 전압, 타이어 최저 압력"></div>
         </section>
 
         <!-- ===== rpm bar ===== -->
@@ -740,11 +786,12 @@
               <h2>RPM 바 · 시프트 알림</h2>
               <div class="sub" style="margin-bottom:0">시프트 포인트 <b class="num" id="shiftPointLabel" style="color:#fff">7,200</b> rpm 도달 시 화면 테두리와 함께 점멸합니다 (가상)</div>
             </div>
-            <div style="margin-top:26px">
+            <div style="margin-top:20px">
               <div class="rpm-scale" id="rpmScale"></div>
               <div class="rpm-bar" id="rpmBar"><div class="shift-marker" id="shiftMarker"></div></div>
               <div class="rpm-line"><span>×1000 r/min</span><span><b class="num" id="rpmVal2">750</b> rpm</span></div>
             </div>
+            <div class="warn-strip" data-warn-strip aria-label="위험 경고 정보: 수온, 유온, 촉매온, 전압, 타이어 최저 압력"></div>
             <div class="rpm-read">
               <div class="speed-big num"><span id="speedVal2">0</span><small>km/h</small></div>
               <div class="shift-msg" id="shiftMsg" role="status"></div>
@@ -992,7 +1039,7 @@
     speed:0, rpm:750, gear:0,
     throttle:0, brake:0, steer:0,
     gLat:0, gLong:0, peakLat:0, peakLong:0, gSens:1,
-    coolant:64, oil:58, catalyst:320, intake:31, voltage:14.1,
+    coolant:64, oil:58, catalyst:320, intake:31, voltage:14.1, heat:0, // heat: 지속 고부하 열 축적 0..1
     tires:{ FL:{t:34,p:30.5}, FR:{t:34,p:30.5}, RL:{t:33,p:30.5}, RR:{t:33,p:30.5} }, // p: psi
     shiftPoint:7200, trackMode:true, trackIdx:1,
     lapTime:0, lapDist:0, lapCount:0, recent:[], best:{}, sfFlashUntil:0,
@@ -1000,6 +1047,74 @@
     simTime:0
   };
   var GEAR_MAX = [0, 52, 86, 122, 160, 202, 248]; // km/h at ~7500rpm per gear
+
+  /* ---- 위험 경고 스트립: 수온·유온·촉매온·전압·타이어 최저압 (RPM 바 + 게이지 공용) ---- */
+  function hiLevel(v, caution, danger){ return v>=danger ? 2 : v>=caution ? 1 : 0; }
+  var WARN_ITEMS = [
+    { key:"coolant", label:"수온", sub:"냉각수", unit:"°C", limit:"주의 105° · 위험 112°",
+      get:function(){ return S.coolant; }, fmt:function(v){ return Math.round(v); },
+      level:function(v){ return hiLevel(v,105,112); } },
+    { key:"oil", label:"유온", sub:"엔진오일", unit:"°C", limit:"주의 125° · 위험 135°",
+      get:function(){ return S.oil; }, fmt:function(v){ return Math.round(v); },
+      level:function(v){ return hiLevel(v,125,135); } },
+    { key:"catalyst", label:"촉매온", sub:"배기", unit:"°C", limit:"주의 850° · 위험 950°",
+      get:function(){ return S.catalyst; }, fmt:function(v){ return Math.round(v); },
+      level:function(v){ return hiLevel(v,850,950); } },
+    { key:"voltage", label:"전압", sub:"배터리", unit:"V", limit:"주의 <12.0 · >14.8",
+      get:function(){ return S.voltage; }, fmt:function(v){ return v.toFixed(1); },
+      level:function(v){ return (v<11.5||v>15.2) ? 2 : (v<12.0||v>14.8) ? 1 : 0; } },
+    { key:"tire", label:"타이어 최저압", sub:"", unit:"psi", limit:"주의 <28 · 위험 <25",
+      get:function(){
+        var m = null;
+        ["FL","FR","RL","RR"].forEach(function(k){
+          if(!m || S.tires[k].p < m.p) m = { pos:k, p:S.tires[k].p };
+        });
+        return m.p;
+      },
+      subText:function(){
+        var m = null;
+        ["FL","FR","RL","RR"].forEach(function(k){
+          if(!m || S.tires[k].p < m.p) m = { pos:k, p:S.tires[k].p };
+        });
+        return m.pos;
+      },
+      fmt:function(v){ return v.toFixed(1); },
+      level:function(v){ return v<25 ? 2 : v<28 ? 1 : 0; } }
+  ];
+  var warnCells = [];
+  document.querySelectorAll("[data-warn-strip]").forEach(function(strip){
+    WARN_ITEMS.forEach(function(item){
+      var cell = document.createElement("div");
+      cell.className = "warn-cell";
+      cell.title = item.label + " " + item.limit;
+      cell.innerHTML =
+        '<div class="warn-top"><span class="warn-label">' + item.label +
+        '<small></small></span><span class="warn-state">정상</span></div>' +
+        '<div class="warn-bottom"><span class="warn-value num">--<small>' + item.unit +
+        '</small></span></div><span class="warn-limit">' + item.limit + "</span>";
+      strip.appendChild(cell);
+      warnCells.push({ item:item, cell:cell,
+        subEl:cell.querySelector(".warn-label small"),
+        stateEl:cell.querySelector(".warn-state"),
+        valueEl:cell.querySelector(".warn-value") });
+    });
+  });
+  var WARN_STATE = ["정상","주의","위험"];
+  function renderWarnings(){
+    warnCells.forEach(function(w){
+      var v = w.item.get(), lv = w.item.level(v);
+      var txt = w.item.fmt(v);
+      if(w.valueEl.firstChild.nodeValue !== txt) w.valueEl.firstChild.nodeValue = txt;
+      var sub = w.item.subText ? w.item.subText() : w.item.sub;
+      if(w.subEl.textContent !== sub) w.subEl.textContent = sub;
+      if(w.cell.dataset.level !== String(lv)){
+        w.cell.dataset.level = lv;
+        w.cell.classList.toggle("caution", lv===1);
+        w.cell.classList.toggle("danger", lv===2);
+        w.stateEl.textContent = WARN_STATE[lv];
+      }
+    });
+  }
 
   /* ---------------- tabs ---------------- */
   var tabs = document.querySelectorAll(".tab");
@@ -1580,7 +1695,7 @@
   });
   $("resetBtn").addEventListener("click", function(){
     S.speed=0; S.rpm=750; S.gear=0; S.throttle=0; S.brake=0; S.steer=0;
-    S.coolant=64; S.oil=58; S.catalyst=320; S.peakLat=0; S.peakLong=0;
+    S.coolant=64; S.oil=58; S.catalyst=320; S.heat=0; S.voltage=14.1; S.peakLat=0; S.peakLong=0;
     S.lapTime=0; S.lapDist=0; S.tripKm=0; S.fuelUsed=0; S.fuelHist=[];
     Object.keys(S.tires).forEach(function(k){ S.tires[k].t = 34; });
     syncSliders(); setStatus("차량을 리셋했습니다 (가상)");
@@ -1720,13 +1835,20 @@
     S.peakLat  = Math.max(S.peakLat,  Math.abs(S.gLat));
     S.peakLong = Math.max(S.peakLong, Math.abs(S.gLong));
 
-    // temperatures drift toward load-based targets
+    // temperatures drift toward load-based targets; sustained hard driving
+    // soaks heat in (S.heat) so 수온/유온/촉매온 actually reach 주의·위험 on track,
+    // and cools back down when cruising
     var load = S.throttle/100, rev = clamp((S.rpm-750)/7000, 0, 1);
-    S.coolant  = lerp(S.coolant,  82 + load*16 + rev*6,   clamp(dt*0.05,0,1));
-    S.oil      = lerp(S.oil,      88 + load*34 + rev*14,  clamp(dt*0.035,0,1));
-    S.catalyst = lerp(S.catalyst, 380 + load*430 + rev*120, clamp(dt*0.12,0,1));
+    var heatTarget = clamp((load*0.7 + rev*0.6 - 0.42)/0.58, 0, 1);
+    S.heat = lerp(S.heat, heatTarget, clamp(dt*0.008,0,1));
+    S.coolant  = lerp(S.coolant,  84 + load*15 + rev*5  + S.heat*11, clamp(dt*0.05,0,1));
+    S.oil      = lerp(S.oil,      90 + load*32 + rev*13 + S.heat*9,  clamp(dt*0.035,0,1));
+    S.catalyst = lerp(S.catalyst, 400 + load*420 + rev*110 + S.heat*55, clamp(dt*0.12,0,1));
     S.intake   = lerp(S.intake,   27 + load*14 - S.speed*0.03, clamp(dt*0.08,0,1));
-    S.voltage  = 14.05 + Math.sin(S.simTime*2.3)*0.12 + (S.rpm>1200?0.18:-0.35);
+    // voltage sags under fan/pump load when heat-soaked, worst at idle after a hard run
+    var voltTarget = 14.05 + Math.sin(S.simTime*2.3)*0.12 + (S.rpm>1200?0.18:-0.35)
+                   - S.heat * (S.rpm>1500 ? 0.5 : 2.2);
+    S.voltage  = lerp(S.voltage, voltTarget, clamp(dt*2,0,1));
 
     // tires: outer side heats in corners, rears heat under power
     var lat = S.gLat;
@@ -1740,7 +1862,7 @@
     Object.keys(S.tires).forEach(function(k){
       var tire = S.tires[k];
       tire.t = lerp(tire.t, targets[k], clamp(dt*0.045,0,1));
-      tire.p = 30.17 + Math.max(0, tire.t-28) * 0.0609; // psi, rises with tire temperature
+      tire.p = 26.8 + Math.max(0, tire.t-28) * 0.082; // psi: cold track pressure ~27, rises as tires warm
     });
 
     // distance / fuel
@@ -1823,16 +1945,21 @@
     ["FL","FR","RL","RR"].forEach(function(k){
       var el = $("tire"+k), tire = S.tires[k];
       el.querySelector("b").innerHTML = Math.round(tire.t)+"°C<br><span>"+tire.p.toFixed(1)+" psi</span>";
-      el.classList.toggle("hot", tire.t >= 92);
+      el.classList.toggle("hot", tire.t >= 92 || (tire.p < 28 && tire.p >= 25));
+      el.classList.toggle("low", tire.p < 25);
     });
 
     // temps
     var tc = $("tCoolant"), to = $("tOil"), tk = $("tCatalyst");
-    tc.textContent = Math.round(S.coolant)+"°C"; tempClass(tc, S.coolant, 102, 112);
-    to.textContent = Math.round(S.oil)+"°C";     tempClass(to, S.oil, 128, 142);
-    tk.textContent = Math.round(S.catalyst)+"°C"; tempClass(tk, S.catalyst, 880, 950);
+    tc.textContent = Math.round(S.coolant)+"°C"; tempClass(tc, S.coolant, 105, 112);
+    to.textContent = Math.round(S.oil)+"°C";     tempClass(to, S.oil, 125, 135);
+    tk.textContent = Math.round(S.catalyst)+"°C"; tempClass(tk, S.catalyst, 850, 950);
     $("tIntake").textContent = Math.round(S.intake)+"°C";
-    $("tVoltage").textContent = S.voltage.toFixed(1)+" V";
+    var tv = $("tVoltage");
+    tv.textContent = S.voltage.toFixed(1)+" V";
+    var voltLv = WARN_ITEMS[3].level(S.voltage);
+    tv.classList.toggle("warn", voltLv===1); tv.classList.toggle("bad", voltLv===2);
+    renderWarnings();
     $("tThrottle").textContent = Math.round(S.throttle)+"%";
 
     // lap + virtual GPS
