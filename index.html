@@ -93,11 +93,10 @@
     padding:4px 9px; border-radius:999px; letter-spacing:.04em;
   }
 
-  .tabs{ display:flex; gap:6px; padding:9px 14px 0; position:relative; z-index:2; flex-wrap:wrap; }
+  .tabs{ display:flex; gap:6px; margin-top:14px; padding:0 2px; flex-wrap:wrap; }
   .tab{
     border:1px solid var(--line); background:rgba(10,15,39,.55); color:var(--muted);
-    padding:8px 15px; border-radius:9px 9px 0 0; font-weight:700; font-size:14px; min-height:40px;
-    border-bottom:none;
+    padding:8px 15px; border-radius:9px; font-weight:700; font-size:14px; min-height:40px;
   }
   .tab[aria-selected="true"]{ background:linear-gradient(180deg,#a3132b,var(--red-dark)); color:#fff; border-color:rgba(255,120,140,.6); }
   .tab:focus-visible, button:focus-visible, input:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
@@ -314,53 +313,71 @@
   .set-slider output{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:22px; min-width:86px; text-align:right; }
   input[type="range"]{ accent-color:var(--red); flex:1; height:36px; margin:0; }
 
-  /* ---------- home (Mazda Connect main screen, virtual) ---------- */
+  /* ---------- home: circular carousel main screen (virtual) ---------- */
   .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  #page-home{ padding:10px 18px 12px; }
+  .cmu.home-mode{ background:#000; }
+  .cmu.home-mode .cmu-head{ display:none; }
+  #page-home{ padding:16px 22px 20px; background:#000; }
   #page-home.active{ display:flex; flex-direction:column; }
   .home-status{
-    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
-    padding-bottom:7px; border-bottom:1px solid var(--line);
-    font-size:13px; color:var(--muted); font-weight:700;
+    display:flex; align-items:center; justify-content:flex-end; gap:13px;
+    padding:4px 2px 9px; border-bottom:1px solid rgba(255,255,255,.55);
+    color:#e8ecf1;
   }
-  .home-status .hs-source{ display:flex; align-items:center; gap:7px; color:#dbe3ff; }
-  .home-status .hs-source svg{ width:17px; height:17px; flex:none; }
-  .home-status .spacer{ flex:1; }
-  .home-status .hs-icons{ display:flex; align-items:center; gap:11px; }
-  .home-status .hs-icons svg{ width:18px; height:18px; display:block; }
-  .home-status .hs-clock{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:25px; line-height:1; color:#fff; }
-  .home-menu{
-    flex:1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px;
-    align-items:center; padding:16px 2px 10px; min-height:0;
+  .home-status .hs-icons{ display:flex; align-items:center; gap:12px; }
+  .home-status .hs-icons svg{ height:17px; width:auto; display:block; }
+  .home-status .hs-clock{ font-family:"Barlow Condensed",sans-serif; font-weight:600; font-size:26px; line-height:1; color:#fff; letter-spacing:.03em; }
+  .home-carousel{
+    position:relative; flex:1; min-height:250px; container-type:inline-size;
   }
+  .home-arc{ position:absolute; left:1%; right:1%; top:50%; width:98%; height:190px; transform:translateY(-58%); pointer-events:none; }
+  .home-arc path{ fill:none; stroke:rgba(255,255,255,.34); stroke-width:1.6; }
   .home-item{
-    background:rgba(8,12,32,.5); border:1.5px solid var(--line); border-radius:16px;
-    padding:18px 6px 14px; text-align:center; min-height:148px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px;
-    transition:background .15s, border-color .15s, box-shadow .15s;
+    --off:0; --y:0px; --s:.45; --disc:clamp(92px,18cqw,158px);
+    position:absolute; left:50%; top:46%; width:var(--disc); height:var(--disc);
+    margin:0; padding:0; border:none; border-radius:50%; background:transparent;
+    transform:translate(-50%,-50%) translateX(calc(var(--off) * 19.5cqw)) translateY(var(--y)) scale(var(--s));
+    transition:transform .48s cubic-bezier(.32,.72,.24,1);
+    -webkit-tap-highlight-color:transparent;
   }
-  .home-item:nth-child(1), .home-item:nth-child(5){ transform:translateY(16px); }
-  .home-item:nth-child(2), .home-item:nth-child(4){ transform:translateY(5px); }
-  .home-item:nth-child(3){ transform:translateY(-7px); }
-  .home-item svg{ width:46px; height:46px; color:#cdd7ff; }
-  .home-item .hl{ font-size:15.5px; font-weight:900; letter-spacing:-.01em; word-break:keep-all; line-height:1.25; }
-  .home-item .hl.race-label{ font-family:"Barlow Condensed",sans-serif; font-style:italic; font-size:21px; letter-spacing:.02em; }
-  .home-item .he{ font-size:9.5px; font-weight:700; letter-spacing:.14em; color:var(--muted); }
-  .home-item:hover{ border-color:rgba(205,215,255,.65); }
-  .home-item.selected{
-    background:linear-gradient(180deg,#b81530,var(--red-dark));
-    border-color:#ff8fa0; color:#fff;
-    box-shadow:0 10px 28px rgba(224,30,55,.4), inset 0 1px 0 rgba(255,255,255,.35);
+  .home-item .ring{
+    position:absolute; inset:0; border-radius:50%;
+    background:conic-gradient(from 215deg,#f7f9fc,#878f9a 14%,#eef1f5 30%,#4c535d 48%,#dde3ea 63%,#79828d 80%,#f7f9fc);
+    box-shadow:0 10px 26px rgba(0,0,0,.75), inset 0 2px 3px rgba(255,255,255,.85), inset 0 -3px 6px rgba(0,0,0,.55);
   }
+  .home-item .face{
+    position:absolute; inset:6.5%; border-radius:50%; overflow:hidden;
+    background:radial-gradient(circle at 36% 30%, #565e68 0%, #2b3038 58%, #171b21 100%);
+    box-shadow:inset 0 2px 7px rgba(255,255,255,.28), inset 0 -8px 16px rgba(0,0,0,.65);
+  }
+  .home-item .face::after{
+    content:""; position:absolute; inset:0; border-radius:50%; opacity:0;
+    background:radial-gradient(circle at 38% 30%, #ff7a66 0%, #e8112d 52%, #9e0018 100%);
+    transition:opacity .4s;
+  }
+  .home-item .halo{
+    position:absolute; inset:-30%; border-radius:50%; opacity:0; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,30,45,.85) 0%, rgba(220,0,30,.42) 42%, rgba(200,0,25,0) 70%);
+    filter:blur(6px); transition:opacity .45s;
+  }
+  .home-item svg{
+    position:absolute; left:50%; top:50%; width:47%; height:47%;
+    transform:translate(-50%,-50%); color:#dfe5ec; z-index:2;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));
+    transition:color .35s;
+  }
+  .home-item.selected .face::after{ opacity:1; }
+  .home-item.selected .halo{ opacity:1; }
   .home-item.selected svg{ color:#fff; }
-  .home-item.selected .he{ color:#ffc9d1; }
-  .home-subpanel{
-    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
-    background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:12px;
-    padding:10px 16px; min-height:62px;
+  .home-item .gear-hole{ fill:#23272e; transition:fill .35s; }
+  .home-item.selected .gear-hole{ fill:#c4001a; }
+  .home-item:focus-visible{ outline:2px solid #fff; outline-offset:5px; }
+  .home-label{
+    text-align:center; color:#fff; font-size:29px; font-weight:700; letter-spacing:.01em;
+    min-height:42px; line-height:1.3; padding-bottom:2px;
   }
-  .home-subpanel .sp-title{ font-weight:900; font-size:16px; white-space:nowrap; }
-  .home-subpanel .sp-chips{ display:flex; gap:7px; flex-wrap:wrap; flex:1; }
+  .home-label.race-label{ font-family:"Barlow Condensed",sans-serif; font-style:italic; font-size:34px; }
+
   .sp-chip{
     font-size:13px; font-weight:700; color:#dbe3ff;
     border:1px solid var(--line); background:rgba(19,26,54,.7);
@@ -368,19 +385,6 @@
     display:inline-flex; align-items:center;
   }
   button.sp-chip:hover{ border-color:#ff8fa0; color:#fff; }
-  .home-subpanel .sp-note{ color:var(--muted); font-size:11.5px; line-height:1.5; text-align:right; }
-  .home-bottom{
-    display:flex; align-items:center; gap:8px 22px; flex-wrap:wrap;
-    margin-top:10px; padding-top:9px; border-top:1px solid var(--line);
-    font-size:13px; color:var(--muted); font-weight:700;
-  }
-  .home-bottom .hb-track{ display:flex; align-items:center; gap:9px; color:#dbe3ff; min-width:0; }
-  .home-bottom .hb-track svg{ width:16px; height:16px; flex:none; }
-  .home-bottom .hb-bar{ width:110px; height:5px; border-radius:3px; background:rgba(255,255,255,.15); overflow:hidden; flex:none; }
-  .home-bottom .hb-bar .fill{ height:100%; width:0%; background:var(--cyan); }
-  .home-bottom .spacer{ flex:1; }
-  .home-bottom b{ color:#fff; font-size:15px; }
-
   /* ---------- home inner screens ---------- */
   #homeMain{ display:flex; flex-direction:column; flex:1; min-height:0; }
   #homeInner{ display:flex; flex-direction:column; flex:1; min-height:0; }
@@ -564,7 +568,7 @@
     .cmu-head .title{ font-size:22px; }
     .cmu-head .clock{ font-size:24px; }
     .cmu-head .virt{ display:none; }
-    .tabs{ padding:8px 8px 0; gap:4px; }
+    .tabs{ gap:4px; }
     .tab{ padding:8px 10px; font-size:13px; }
     .page{ padding:12px 12px 14px; }
     .gauge-grid{ grid-template-columns:1fr 1fr; height:auto; }
@@ -588,19 +592,14 @@
     .sliders{ grid-template-columns:1fr; }
     .rpm-bar{ height:86px; }
     .rpm-read .speed-big{ font-size:68px; }
-    #page-home{ padding:10px 10px 12px; }
-    .home-status{ gap:8px 10px; font-size:12px; }
-    .home-status .hs-clock{ font-size:21px; }
-    .home-menu{ gap:6px; padding:12px 0 8px; }
-    .home-item{ min-height:118px; min-width:0; padding:12px 2px 10px; gap:6px; border-radius:12px; }
-    .home-item svg{ width:31px; height:31px; }
-    .home-item .hl{ font-size:10px; letter-spacing:-.04em; word-break:normal; overflow-wrap:anywhere; }
-    .home-item .hl.race-label{ font-size:17px; }
-    .home-item .he{ display:none; }
-    .home-subpanel{ gap:8px 10px; padding:9px 12px; }
-    .home-subpanel .sp-note{ text-align:left; }
-    .home-bottom{ gap:6px 14px; font-size:12.5px; }
-    .home-bottom .hb-bar{ width:70px; }
+    #page-home{ padding:4px 10px 12px; }
+    .home-status{ gap:9px; }
+    .home-status .hs-clock{ font-size:22px; }
+    .home-carousel{ min-height:300px; }
+    .home-item{ top:42%; }
+    .home-arc{ top:42%; height:120px; }
+    .home-label{ font-size:24px; min-height:36px; }
+    .home-label.race-label{ font-size:29px; }
     .inner-head{ gap:8px; flex-wrap:nowrap; }
     .inner-back{ padding:7px 10px; white-space:nowrap; }
     .inner-head .ih-title{ font-size:17px; white-space:nowrap; }
@@ -633,7 +632,7 @@
 
   <!-- ================= CMU screen ================= -->
   <div class="bezel" id="bezel">
-    <section class="cmu" id="cmu" aria-label="가상 Mazda Connect 화면">
+    <section class="cmu home-mode" id="cmu" aria-label="가상 Mazda Connect 화면">
       <header class="cmu-head">
         <span class="home" aria-hidden="true">⌂</span>
         <span class="divider" aria-hidden="true"></span>
@@ -644,15 +643,6 @@
         <span class="clock num" id="clock">--:--</span>
       </header>
 
-      <nav class="tabs" role="tablist" aria-label="Race 화면 탭">
-        <button class="tab" role="tab" aria-selected="true" data-page="home">홈</button>
-        <button class="tab" role="tab" aria-selected="false" data-page="gauge">게이지</button>
-        <button class="tab" role="tab" aria-selected="false" data-page="rpm">RPM 바</button>
-        <button class="tab" role="tab" aria-selected="false" data-page="circuit">서킷 · 랩 기록</button>
-        <button class="tab" role="tab" aria-selected="false" data-page="scanner">스캐너</button>
-        <button class="tab" role="tab" aria-selected="false" data-page="fuel">연비 정보</button>
-        <button class="tab" role="tab" aria-selected="false" data-page="settings">설정</button>
-      </nav>
 
       <div class="pages">
         <!-- ===== home: Mazda Connect main screen (virtual recreation) ===== -->
@@ -660,60 +650,38 @@
           <h2 class="sr-only">마즈다 메인화면 (가상)</h2>
           <div id="homeMain">
           <div class="home-status">
-            <span class="hs-source">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              <span>USB · Bluetooth 오디오</span>
-            </span>
-            <span class="spacer"></span>
             <span class="hs-icons" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="3.4" height="6" rx="1"/><rect x="7.2" y="11.5" width="3.4" height="9.5" rx="1"/><rect x="12.4" y="8" width="3.4" height="13" rx="1"/><rect x="17.6" y="4.5" width="3.4" height="16.5" rx="1" opacity=".35"/></svg>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <svg viewBox="0 0 30 24" fill="currentColor"><rect x="1" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="15" y="7" width="4" height="15" rx="1"/><rect x="22" y="3" width="4" height="19" rx="1" opacity=".3"/></svg>
+              <svg viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="5" width="27" height="14" rx="3.5"/><rect x="4.5" y="8" width="17" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M31.5 9.5v5" stroke-linecap="round"/></svg>
             </span>
             <span class="hs-clock num" id="homeClock">--:--</span>
           </div>
 
-          <div class="home-menu" id="homeMenu" role="listbox" aria-label="메인 메뉴">
-            <button class="home-item" data-home="comm" role="option" aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M15.5 8.2c.5.2.8.7.7 1.2l-.2 1-1.6.7a7.6 7.6 0 0 1-3.5-3.5l.7-1.6 1-.2c.5-.1 1 .2 1.2.7l.4 1.2-.7.7a5.9 5.9 0 0 0 2 2l.7-.7 1.2.4z" fill="currentColor" stroke="none"/></svg>
-              <span class="hl">커뮤니케이션</span>
-              <span class="he">COMMUNICATION</span>
+          <div class="home-carousel" id="homeMenu" role="listbox" aria-label="메인 메뉴">
+            <svg class="home-arc" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 168 Q500 -30 1010 168"/></svg>
+            <button class="home-item" data-home="apps" role="option" aria-selected="false" aria-label="애플리케이션">
+              <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.6"/><rect x="13.2" y="3.4" width="7.4" height="7.4" rx="1.6"/><rect x="3.4" y="13.2" width="7.4" height="7.4" rx="1.6"/><rect x="13.2" y="13.2" width="7.4" height="7.4" rx="1.6"/></svg>
             </button>
-            <button class="home-item selected" data-home="race" role="option" aria-selected="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V3"/><path d="M4 4c3-2 6 2 9 0 2.4-1.6 4.6-.8 7 .6v8.8c-2.4-1.4-4.6-2.2-7-.6-3 2-6-2-9 0" fill="currentColor" fill-opacity=".22"/><path d="M8.5 3.4v3.9M13 4v3.9M8.5 8.4v3.9M13 9v3.9M17.5 6.2v3.9"/></svg>
-              <span class="hl race-label">Race</span>
-              <span class="he">NAVIGATION → RACE</span>
+            <button class="home-item" data-home="ent" role="option" aria-selected="false" aria-label="엔터테인먼트">
+              <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.2 19.6V6.1c0-.5.3-.9.8-1l8.6-1.7c.6-.1 1.2.4 1.2 1v11.4c-1-.5-2.2-.4-3.1.3-1.3 1-1.6 2.9-.7 4.3.9 1.3 2.7 1.7 4.1.8 1-.6 1.5-1.8 1.3-2.9V4.9L12.4 7v10.8c-1-.5-2.2-.4-3.1.3-1.3 1-1.6 2.9-.7 4.3.9 1.3 2.7 1.7 4.1.8 1.2-.8 1.7-2.3 1.1-3.6-.6-1.3-2.1-1.9-3.6-1.4z" transform="translate(-1.6,-1.2) scale(1.05)"/></svg>
             </button>
-            <button class="home-item" data-home="ent" role="option" aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              <span class="hl">엔터테인먼트</span>
-              <span class="he">ENTERTAINMENT</span>
+            <button class="home-item selected" data-home="comm" role="option" aria-selected="true" aria-label="커뮤니케이션">
+              <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.4 21 3 13.6 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.24.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
             </button>
-            <button class="home-item" data-home="apps" role="option" aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>
-              <span class="hl">애플리케이션</span>
-              <span class="he">APPLICATIONS</span>
+            <button class="home-item" data-home="race" role="option" aria-selected="false" aria-label="Race">
+              <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2S5.2 15.6 5.2 10a6.8 6.8 0 0 1 13.6 0c0 5.6-6.8 11.2-6.8 11.2z" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="10" r="2.7" fill="currentColor" stroke="none"/></svg>
             </button>
-            <button class="home-item" data-home="settings" role="option" aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
-              <span class="hl">설정</span>
-              <span class="he">SETTINGS</span>
+            <button class="home-item" data-home="settings" role="option" aria-selected="false" aria-label="설정">
+              <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(0 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(45 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(90 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(135 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(180 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(225 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(270 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="2.5" fill="#23272e" class="gear-hole"/></svg>
             </button>
           </div>
 
-          <div class="home-subpanel" id="homeSubpanel" aria-live="polite"></div>
-
-          <div class="home-bottom">
-            <span class="hb-track">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-              <span>USB · 가상 플레이리스트 — Track 03</span>
-              <span class="hb-bar" aria-hidden="true"><span class="fill" id="homeTrackFill" style="display:block"></span></span>
-            </span>
-            <span class="spacer"></span>
-            <span>외기 <b class="num" id="homeTemp">--°C</b></span>
-            <span>연료 <b class="num" id="homeFuel">--%</b></span>
-            <span>평균 연비 <b class="num" id="homeAvg">--.- km/L</b></span>
-          </div>
+          <div class="home-label" id="homeLabel" aria-live="polite">커뮤니케이션</div>
           </div>
           <div id="homeInner" hidden></div>
         </section>
@@ -893,6 +861,16 @@
     </section>
   </div>
 
+  <nav class="tabs" role="tablist" aria-label="Race 화면 탭">
+    <button class="tab" role="tab" aria-selected="true" data-page="home">홈</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="gauge">게이지</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="rpm">RPM 바</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="circuit">서킷 · 랩 기록</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="scanner">스캐너</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="fuel">연비 정보</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="settings">설정</button>
+  </nav>
+
   <!-- ================= virtual controls ================= -->
   <section class="controls" aria-label="가상 주행 조작">
     <div class="controls-head">
@@ -1027,6 +1005,7 @@
     tabs.forEach(function(t){ t.setAttribute("aria-selected", t.dataset.page===name ? "true":"false"); });
     document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
     $("page-"+name).classList.add("active");
+    $("cmu").classList.toggle("home-mode", name==="home" && !(typeof IN!=="undefined" && IN.menu));
     if(name==="fuel") drawFuel();
   }
   tabs.forEach(function(tab){
@@ -1035,41 +1014,30 @@
 
   /* ---------------- home main screen + inner screens (virtual) ---------------- */
   var HOME = [
+    { id:"apps", label:"애플리케이션", subs:["연비 정보","차량 상태 모니터","경고 안내"] },
+    { id:"ent", label:"엔터테인먼트", subs:["라디오","USB","Bluetooth 오디오"] },
     { id:"comm", label:"커뮤니케이션", subs:["전화","연락처","메시지","통화 기록"] },
     { id:"race", label:"Race", subs:["게이지","RPM 바","서킷 · 랩 기록","스캐너","연비 정보"] },
-    { id:"ent", label:"엔터테인먼트", subs:["라디오","USB","Bluetooth 오디오"] },
-    { id:"apps", label:"애플리케이션", subs:["연비 정보","차량 상태 모니터","경고 안내"] },
     { id:"settings", label:"설정", subs:["디스플레이","사운드","차량","기기","시스템"] }
   ];
-  var homeIdx = 1; // Race selected by default
+  var homeIdx = 2; // 커뮤니케이션 selected at center by default
   var homeItems = document.querySelectorAll(".home-item");
 
-  function renderSubpanel(){
-    var m = HOME[homeIdx];
-    var chips = m.subs.map(function(s){
-      if(m.id==="race"){
-        var page = {"게이지":"gauge","RPM 바":"rpm","서킷 · 랩 기록":"circuit","스캐너":"scanner","연비 정보":"fuel"}[s];
-        return '<button class="sp-chip" data-goto="'+page+'">'+s+'</button>';
-      }
-      return '<span class="sp-chip">'+s+'</span>';
-    }).join("");
-    var note = m.id==="race"
-      ? "Race를 누르면 게이지 화면으로 이동합니다<br>← → 이동 · Enter 선택"
-      : m.label+"를 누르면 안쪽 화면이 열립니다 (가상)<br>← → 이동 · Enter 선택";
-    $("homeSubpanel").innerHTML =
-      '<span class="sp-title">'+m.label+'</span><span class="sp-chips">'+chips+'</span>' +
-      '<span class="sp-note">'+note+'<br>가상 시뮬레이터 · Mazda 소프트웨어 아님</span>';
-    $("homeSubpanel").querySelectorAll("[data-goto]").forEach(function(b){
-      b.addEventListener("click", function(){ showPage(b.dataset.goto); });
-    });
-  }
   function selectHome(idx, focusIt){
     homeIdx = (idx + HOME.length) % HOME.length;
     homeItems.forEach(function(el, i){
+      var off = ((i - homeIdx + 7) % HOME.length) - 2; // -2..2 around center
+      var dist = Math.abs(off);
+      el.style.setProperty("--off", off);
+      el.style.setProperty("--y", (dist===0 ? -14 : dist===1 ? 16 : 52) + "px");
+      el.style.setProperty("--s", dist===0 ? 1 : dist===1 ? .62 : .45);
+      el.style.zIndex = 10 - dist;
       el.classList.toggle("selected", i===homeIdx);
       el.setAttribute("aria-selected", i===homeIdx ? "true":"false");
     });
-    renderSubpanel();
+    var label = $("homeLabel");
+    label.textContent = HOME[homeIdx].label;
+    label.classList.toggle("race-label", HOME[homeIdx].id==="race");
     if(focusIt) homeItems[homeIdx].focus();
   }
   function activateHome(){
@@ -1078,10 +1046,12 @@
     openInner(m.id, 0);
   }
   homeItems.forEach(function(el, i){
-    el.addEventListener("click", function(){ selectHome(i, false); activateHome(); });
-    el.addEventListener("mouseenter", function(){ if(homeIdx!==i) selectHome(i, false); });
+    el.addEventListener("click", function(){
+      if(i===homeIdx) activateHome();
+      else selectHome(i, true);
+    });
   });
-  selectHome(1, false);
+  selectHome(2, false);
 
   /* ----- inner screen state (all simulated) ----- */
   var IN = {
@@ -1339,6 +1309,7 @@
     IN.menu = menuId; IN.sub = subIdx || 0;
     $("homeMain").hidden = true;
     $("homeInner").hidden = false;
+    $("cmu").classList.remove("home-mode");
     renderInner();
     var back = $("homeInner").querySelector(".inner-back");
     if(back) back.focus();
@@ -1347,6 +1318,7 @@
     IN.menu = null;
     $("homeInner").hidden = true;
     $("homeMain").hidden = false;
+    $("cmu").classList.add("home-mode");
     homeItems[homeIdx].focus();
   }
 
@@ -1885,12 +1857,7 @@
     $("tripDist").textContent = S.tripKm.toFixed(2);
     $("fuelLevel").textContent = S.fuelLevel.toFixed(0);
 
-    // home main bottom bar + inner live values
-    $("homeTemp").textContent = Math.round(S.intake - 9) + "°C";
-    $("homeFuel").textContent = S.fuelLevel.toFixed(0) + "%";
-    $("homeAvg").textContent = ((S.fuelUsed>0.001 && S.tripKm>0.05)
-      ? (S.tripKm/S.fuelUsed).toFixed(1) : "14.8") + " km/L";
-    $("homeTrackFill").style.width = ((S.simTime % 222) / 222 * 100) + "%";
+    // inner screen live values
     var npFill = $("npFill");
     if(npFill){
       var npPct = IN.playing ? (S.simTime % 222) / 222 : 0.32;
