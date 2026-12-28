@@ -1259,14 +1259,15 @@
     shiftPoint:7200, trackMode:true, trackIdx:0, // 기본 선택: 인제 스피디움 (목록 첫 번째)
     lapTime:0, lapDist:0, lapCount:0, recent:[], best:{}, sfFlashUntil:0,
     tripKm:0, fuelUsed:0, fuelLevel:72, fuelHist:[], fuelTimer:0, batteryLevel:86, // RaceBox 배터리 잔량 % (가상)
-    totalKm:1248.6, totalFuelUsed:96.4, totalFuelHist:[], // 전체 주행 누적 (가상 초기값) — 차량 리셋과 무관, 전체 리셋 버튼으로만 초기화 (그래프 이력 포함)
+    totalKm:1248.6, totalFuelUsed:96.4, totalFuelHist:[], totalFuelTimer:0, // 전체 주행 누적 (가상 초기값) — 차량 리셋과 무관, 전체 리셋 버튼으로만 초기화 (그래프 이력 포함)
     obd:true, obdLastRx:performance.now(), // 미터박스 브리지 연결 상태 (가상)
     gps:true, gpsLastFix:performance.now(), // GPS 측위 상태 (가상)
     simTime:0
   };
   var GEAR_MAX = [0, 52, 86, 122, 160, 202, 248]; // km/h at ~7500rpm per gear
-  /* 전체 주행 그래프 초기 이력: 누적 평균(1248.6km/96.4L≈12.9km/L) 부근의 추세로 채워 둔다.
-     이후에는 1초마다 그 시점의 전체 평균이 이어 붙고, 전체 리셋 때 함께 비워진다. */
+  /* 전체 주행 그래프 초기 이력: 막대 1개 = 60초(시뮬 시간), 60개 = 최근 60분.
+     누적 평균(1248.6km/96.4L≈12.9km/L) 부근의 추세로 채워 두고, 이후에는
+     60초마다 그 시점의 전체 평균이 이어 붙으며, 전체 리셋 때 함께 비워진다. */
   for(var ti=0; ti<60; ti++)
     S.totalFuelHist.push(12.95 + Math.sin(ti*0.35)*0.28 + Math.sin(ti*0.11+1)*0.18);
 
@@ -2062,7 +2063,7 @@
   });
   /* 전체 주행 리셋: 전체 거리·사용 연료·전체 그래프 이력만 초기화하고 이번 주행은 그대로 둔다 */
   $("totalResetBtn").addEventListener("click", function(){
-    S.totalKm = 0; S.totalFuelUsed = 0; S.totalFuelHist = [];
+    S.totalKm = 0; S.totalFuelUsed = 0; S.totalFuelHist = []; S.totalFuelTimer = 0;
     renderTotal(); drawFuel();
     setStatus("전체 주행 연비를 리셋했습니다 (가상) — 이번 주행은 그대로입니다");
   });
@@ -2156,9 +2157,10 @@
     $("totalDist").textContent = S.totalKm.toLocaleString("ko-KR",{minimumFractionDigits:1, maximumFractionDigits:1});
     $("totalFuelUsed").textContent = S.totalFuelUsed.toFixed(1);
   }
-  /* 연비 그래프 둘: 위=이번 주행 순간 연비(파랑), 아래=전체 주행 평균 추세(초록).
+  /* 연비 그래프 둘: 위=이번 주행 순간 연비(파랑, 1초 간격·최근 60초),
+     아래=전체 주행 평균 추세(초록, 60초 간격·최근 60분). 막대는 둘 다 60개.
      각 그래프에 해당 카드의 평균을 앰버 점선으로 함께 긋는다. */
-  function drawFuelGraph(cv, hist, avg, topColor, bottomColor){
+  function drawFuelGraph(cv, hist, avg, topColor, bottomColor, agoLabels){
     var ctx = cv.getContext("2d");
     var W = cv.width, H = cv.height, padL = 34, padB = 18, padT = 8;
     ctx.clearRect(0,0,W,H);
@@ -2202,7 +2204,7 @@
       ctx.font = "11px 'Noto Sans KR', sans-serif";
     }
     ctx.fillStyle = "#9aa6cc";
-    var agoLabel = {ko:"60초 전",en:"60s ago",fr:"il y a 60 s",es:"hace 60 s"}[document.documentElement.dataset.lang||"ko"];
+    var agoLabel = agoLabels[document.documentElement.dataset.lang||"ko"] || agoLabels.ko;
     ctx.fillText(agoLabel, padL+2, H-5);
     var label = {ko:"현재",en:"Now",fr:"Actuel",es:"Ahora"}[document.documentElement.dataset.lang||"ko"];
     ctx.fillText(label, W-6-ctx.measureText(label).width, H-5);
@@ -2210,8 +2212,10 @@
   function drawFuel(){
     var tripAvg = (S.fuelUsed>0.001 && S.tripKm>0.05) ? S.tripKm/S.fuelUsed : 0;
     var totalAvg = (S.totalFuelUsed>0.001 && S.totalKm>0.05) ? S.totalKm/S.totalFuelUsed : 0;
-    drawFuelGraph($("fuelCanvasTrip"), S.fuelHist, tripAvg, "#a9c6ff", "#3b5bdb");
-    drawFuelGraph($("fuelCanvasTotal"), S.totalFuelHist, totalAvg, "#8ff0b6", "#1d9e57");
+    drawFuelGraph($("fuelCanvasTrip"), S.fuelHist, tripAvg, "#a9c6ff", "#3b5bdb",
+      {ko:"60초 전",en:"60s ago",fr:"il y a 60 s",es:"hace 60 s"});
+    drawFuelGraph($("fuelCanvasTotal"), S.totalFuelHist, totalAvg, "#8ff0b6", "#1d9e57",
+      {ko:"60분 전",en:"60m ago",fr:"il y a 60 min",es:"hace 60 min"});
   }
   window.__drawFuel = drawFuel;
 
@@ -2320,12 +2324,19 @@
       S.fuelLevel = clamp(S.fuelLevel - (distKm/inst)/45*100, 0, 100);
     }
     if(S.gps) S.batteryLevel = clamp(S.batteryLevel - dt/600, 0, 100); // RaceBox 사용 중 천천히 소모
+    /* 이번 주행 그래프: 1초(시뮬 시간)마다 순간 연비 기록, 60개 = 최근 60초 */
     S.fuelTimer += dt;
     if(S.fuelTimer >= 1){
       S.fuelTimer = 0;
       S.fuelHist.push(inst);
       if(S.fuelHist.length > 60) S.fuelHist.shift();
-      /* 전체 그래프는 그 시점의 전체 평균을 1초마다 기록 (리셋 직후 평균이 없으면 0) */
+      if($("page-fuel").classList.contains("active")) drawFuel();
+    }
+    /* 전체 주행 그래프: 60초(시뮬 시간)마다 그 시점의 전체 평균 기록, 60개 = 최근 60분
+       (리셋 직후 평균이 없으면 0). dt에 배속이 반영돼 있어 배속만큼 빨리 쌓인다. */
+    S.totalFuelTimer += dt;
+    while(S.totalFuelTimer >= 60){
+      S.totalFuelTimer -= 60;
       S.totalFuelHist.push((S.totalFuelUsed>0.001 && S.totalKm>0.05) ? S.totalKm/S.totalFuelUsed : 0);
       if(S.totalFuelHist.length > 60) S.totalFuelHist.shift();
       if($("page-fuel").classList.contains("active")) drawFuel();
