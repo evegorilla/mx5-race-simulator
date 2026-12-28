@@ -97,6 +97,9 @@
     filter:drop-shadow(0 0 6px rgba(55,214,122,.8));
   }
   .bt-ind svg{ height:20px; width:auto; display:block; }
+  /* 상태 아이콘 순서(모든 화면 공통): 블루투스 → 신호 → 배터리 → 시계 */
+  .st-icons{ display:inline-flex; align-items:center; gap:10px; flex:none; color:#e8ecf1; }
+  .st-icons svg{ height:17px; width:auto; display:block; }
   .bt-ind.off{
     color:#ff3b57; filter:drop-shadow(0 0 6px rgba(224,30,55,.9));
     animation:blink .55s steps(2,start) infinite;
@@ -868,6 +871,7 @@
           <span class="gps-meta num">위성 -- · 25Hz</span>
         </div>
         <span class="bt-ind" data-bt-ind role="status" aria-label="블루투스 연결됨"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71L12.29 12zM13 5.83l1.88 1.88L13 9.59zm1.88 10.46L13 18.17v-3.76z"/></svg></span>
+        <span class="st-icons" aria-hidden="true"><svg viewBox="0 0 30 24" fill="currentColor"><rect x="1" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="15" y="7" width="4" height="15" rx="1"/><rect x="22" y="3" width="4" height="19" rx="1" opacity=".3"/></svg><svg viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="5" width="27" height="14" rx="3.5"/><rect x="4.5" y="8" width="17" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M31.5 9.5v5" stroke-linecap="round"/></svg></span>
         <span class="clock num" id="clock">--:--</span>
       </header>
 
@@ -888,11 +892,8 @@
               <span class="gps-txt">RaceBox Mini 연결됨</span>
               <span class="gps-meta num">위성 -- · 25Hz</span>
             </div>
-            <span class="hs-icons" aria-hidden="true">
-              <svg viewBox="0 0 30 24" fill="currentColor"><rect x="1" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="15" y="7" width="4" height="15" rx="1"/><rect x="22" y="3" width="4" height="19" rx="1" opacity=".3"/></svg>
-              <svg viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="5" width="27" height="14" rx="3.5"/><rect x="4.5" y="8" width="17" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M31.5 9.5v5" stroke-linecap="round"/></svg>
-            </span>
             <span class="bt-ind" data-bt-ind role="status" aria-label="블루투스 연결됨"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71L12.29 12zM13 5.83l1.88 1.88L13 9.59zm1.88 10.46L13 18.17v-3.76z"/></svg></span>
+            <span class="st-icons" aria-hidden="true"><svg viewBox="0 0 30 24" fill="currentColor"><rect x="1" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="15" y="7" width="4" height="15" rx="1"/><rect x="22" y="3" width="4" height="19" rx="1" opacity=".3"/></svg><svg viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="5" width="27" height="14" rx="3.5"/><rect x="4.5" y="8" width="17" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M31.5 9.5v5" stroke-linecap="round"/></svg></span>
             <span class="hs-clock num" id="homeClock">--:--</span>
           </div>
 
@@ -1786,6 +1787,7 @@
       '<span class="ih-title">'+m.label+'</span><span class="ih-virt">가상</span>' +
       '<span class="spacer"></span>' +
       '<span class="bt-ind" data-bt-ind role="status" aria-label="블루투스 연결됨"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71L12.29 12zM13 5.83l1.88 1.88L13 9.59zm1.88 10.46L13 18.17v-3.76z"/></svg></span>' +
+      '<span class="st-icons" aria-hidden="true"><svg viewBox="0 0 30 24" fill="currentColor"><rect x="1" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="15" y="7" width="4" height="15" rx="1"/><rect x="22" y="3" width="4" height="19" rx="1" opacity=".3"/></svg><svg viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="5" width="27" height="14" rx="3.5"/><rect x="4.5" y="8" width="17" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M31.5 9.5v5" stroke-linecap="round"/></svg></span>' +
       '<span class="ih-clock num" id="innerClock">--:--</span></div>' +
       '<div class="inner-body"><nav class="inner-nav" aria-label="'+m.label+' 하위 메뉴">' +
       m.subs.map(function(s,i){
