@@ -222,6 +222,14 @@
     box-shadow:0 0 5px rgba(224,30,55,.4); opacity:0;
     will-change:transform,opacity;
   }
+  /* 종방향 라벨: 가속하면 점이 아래로, 감속(제동)하면 위로 간다 */
+  .gaxis{
+    position:absolute; left:50%; transform:translateX(-50%); z-index:1;
+    font-size:10.5px; font-weight:900; letter-spacing:.08em; color:var(--muted);
+    pointer-events:none; white-space:nowrap;
+  }
+  .gaxis.brake{ top:7px; }
+  .gaxis.accel{ bottom:7px; }
   .gvals{ display:flex; justify-content:space-between; gap:8px; font-size:12.5px; color:var(--muted); white-space:nowrap; }
   .gvals b{ color:#fff; font-size:16px; }
 
@@ -854,7 +862,7 @@
           <div class="gauge-grid">
             <div class="card">
               <h3>G 미터</h3>
-              <div class="gmeter" aria-hidden="true"><div class="gtrail-layer" id="gtrailLayer"></div><div class="gdot" id="gdot"></div></div>
+              <div class="gmeter" aria-hidden="true"><span class="gaxis brake">감속</span><span class="gaxis accel">가속</span><div class="gtrail-layer" id="gtrailLayer"></div><div class="gdot" id="gdot"></div></div>
               <div class="gvals"><span>횡 <b class="num" id="gLat">0.00</b> G</span><span>종 <b class="num" id="gLong">0.00</b> G</span></div>
               <div class="gvals" style="margin-top:4px"><span>피크 횡 <b class="num" id="gPeakLat">0.00</b></span><span>피크 종 <b class="num" id="gPeakLong">0.00</b></span></div>
             </div>
@@ -2213,9 +2221,10 @@
     msg.textContent = shifting ? "▲ 시프트 업!" : (S.rpm >= S.shiftPoint-500 && S.gear>0 ? "시프트 준비…" : "");
     msg.classList.toggle("flash", shifting);
 
-    // G meter
+    // G meter — 종방향은 전진/후진을 교체한 매핑: 가속(gLong>0)이면 점이 아래로,
+    // 감속·제동(gLong<0)이면 위로 간다. 횡방향은 그대로. 흔적도 같은 gx·gy를 쓴다.
     var gx = clamp(S.gLat*S.gSens, -1.35, 1.35)/1.35 * 42;
-    var gy = clamp(-S.gLong*S.gSens, -1.35, 1.35)/1.35 * 42;
+    var gy = clamp(S.gLong*S.gSens, -1.35, 1.35)/1.35 * 42;
     renderGTrail(gx, gy, dtMs || 16);
     $("gdot").style.transform = "translate("+gx+"px,"+gy+"px)";
     $("gLat").textContent = (S.gLat*S.gSens).toFixed(2);
