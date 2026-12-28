@@ -1418,6 +1418,7 @@
       <span class="badge warn">800×480 가상 화면</span>
       <span class="badge" id="liveBadge">실제 차량 · CMU 미연결</span>
       <span class="badge">MX-5 ND 화면 참고 오리지널 재현</span>
+      <span class="badge">2026-12-28 수정본 · NAV=나침반</span>
     </div>
   </div>
 
@@ -2363,7 +2364,7 @@
     { id:"apps", label:"어플리케이션", subs:["연비 모니터","차량 상태 모니터","Apple CarPlay","Android Auto"] },
     { id:"ent", label:"엔터테인먼트", subs:["FM","AM","SiriusXM","USB","블루투스 오디오","AUX"] },
     { id:"comm", label:"커뮤니케이션", subs:["전화 걸기","연락처","통화 기록","문자 메시지","이메일"] },
-    { id:"nav", label:"내비게이션", subs:["나침반","지도","목적지","경로 안내"] },
+    { id:"nav", label:"내비게이션", subs:["나침반"] } /* 순정: 내비 SD 없으면 나침반만 */,
     { id:"race", label:"Race", subs:["게이지","RPM 바 1","RPM 바 2","서킷 · 랩 기록","스캐너","연비 모니터"] },
     { id:"settings", label:"설정", subs:["디스플레이","사운드","차량 설정","기기","시스템"] }
   ];
@@ -2391,6 +2392,7 @@
   function activateHome(){
     var m = HOME[homeIdx];
     if(m.id==="race"){ showPage("gauge"); return; }
+    if(m.id==="nav"){ openInner("nav", 0, "detail"); return; } /* 나침반만 있는 순정 내비 */
     openInner(m.id, 0);
   }
   homeItems.forEach(function(el, i){
@@ -2695,47 +2697,6 @@
         '<div class="compass-deg num" id="compassDeg">'+Math.round(hd)+'°</div>' +
         '<div class="compass-sub">GPS 상태 · '+(typeof LIVE!=="undefined" && LIVE.heading!=null ? "측위 중" : "측위 대기")+' (가상)</div></div></div>';
     }
-    else if(menu==="nav" && sub==="지도"){
-      h = '<h3>지도</h3><div class="pane-sub">가상 지도 · 실제 내비게이션이 아닙니다</div>' +
-        '<svg class="stock-map" viewBox="0 0 640 228" preserveAspectRatio="none" aria-hidden="true">' +
-        '<rect width="640" height="228" fill="#0d1013"/>' +
-        '<path d="M0 52 H640 M0 128 H640 M0 196 H640 M96 0 V228 M248 0 V228 M420 0 V228 M548 0 V228" stroke="#2c333c" stroke-width="13"/>' +
-        '<path d="M0 52 H640 M0 128 H640 M0 196 H640 M96 0 V228 M248 0 V228 M420 0 V228 M548 0 V228" stroke="#454f5a" stroke-width="2" stroke-dasharray="10 8"/>' +
-        '<path d="M-10 210 C140 170 210 150 320 128 C440 104 540 70 650 18" fill="none" stroke="#5b6673" stroke-width="17"/>' +
-        '<path d="M96 228 V128 H320 C440 128 500 84 548 52" fill="none" stroke="#e8112d" stroke-width="6"/>' +
-        '<circle cx="96" cy="196" r="10" fill="#fff"/><circle cx="96" cy="196" r="5" fill="#e8112d"/>' +
-        '<path d="M548 18 c-13 0-21 9-21 20 0 15 21 34 21 34 s21-19 21-34 c0-11-8-20-21-20z" fill="#e8112d"/><circle cx="548" cy="38" r="7" fill="#fff"/>' +
-        '<text x="116" y="190" fill="#c3ccd8" font-size="17">현재 위치</text>' +
-        '<text x="470" y="96" fill="#c3ccd8" font-size="17">목적지</text>' +
-        '<text x="262" y="44" fill="#7d8794" font-size="15">가상 도로</text></svg>' +
-        '<div class="stat-grid">' +
-        '<div class="stat-box"><div class="lb">현재 위치</div><div class="vl">가상 좌표</div></div>' +
-        '<div class="stat-box"><div class="lb">방위</div><div class="vl num">--°</div></div>' +
-        '<div class="stat-box"><div class="lb">GPS 상태</div><div class="vl">측위 대기</div></div></div>' +
-        '<div class="list-row"><span class="grow"><span class="nm">주변 도로</span><div class="ds">가상 지도 데이터 없음 · 글자 테스트용 화면</div></span></div>' +
-        '<div class="list-row"><span class="grow"><span class="nm">교통 정보</span><div class="ds">연결된 교통 정보가 없습니다 (가상)</div></span><span class="warn-chip info">안내</span></div>';
-    }
-    else if(menu==="nav" && sub==="목적지"){
-      var dests = [
-        ["집","저장된 목적지 (가상)","-- km"],
-        ["회사","저장된 목적지 (가상)","-- km"],
-        ["최근 목적지","기록 없음 (가상)",""]
-      ];
-      h = '<h3>목적지</h3><div class="pane-sub">가상 저장 목적지 · 실제 주소가 아닙니다</div>' +
-        dests.map(function(d){
-          return '<div class="list-row"><span class="grow"><span class="nm">'+d[0]+'</span>' +
-            '<div class="ds">'+d[1]+'</div></span>' +
-            (d[2] ? '<span class="rt num" style="font-size:16px;color:#fff">'+d[2]+'</span>' : "") + '</div>';
-        }).join("");
-    }
-    else if(menu==="nav" && sub==="경로 안내"){
-      h = '<h3>경로 안내</h3><div class="pane-sub">안내 중인 경로가 없습니다 (가상)</div>' +
-        '<div class="stat-grid">' +
-        '<div class="stat-box"><div class="lb">남은 거리</div><div class="vl num">-- <small>km</small></div></div>' +
-        '<div class="stat-box"><div class="lb">도착 예정</div><div class="vl num">--:--</div></div>' +
-        '<div class="stat-box"><div class="lb">다음 안내</div><div class="vl">없음</div></div></div>' +
-        '<div class="list-row"><span class="grow"><span class="nm">경로 재탐색</span><div class="ds">목적지를 설정하면 가상 경로가 표시됩니다</div></span><span class="warn-chip info">안내</span></div>';
-    }
     else if(menu==="settings" && sub==="디스플레이"){
       h = '<h3>디스플레이</h3><div class="pane-sub">가상 화면 설정 · 실제 CMU에는 적용되지 않습니다</div>' +
         sliderHtml("brightness","밝기","",0,100,"%") +
@@ -2849,8 +2810,8 @@
       items:[["이서연","연락처 · 즐겨찾기"],["최유나","연락처 · 즐겨찾기"]] },
     { label:"엔터테인먼트", menu:"ent", sub:0, paneSub:"즐겨찾기 오디오 소스 (가상)",
       items:[["FM 95.9","프리셋 P4 · 뉴스 · 토크"],["USB","Midnight Drive · Virtual Artist"]] },
-    { label:"내비게이션", menu:"nav", sub:2, paneSub:"즐겨찾기 목적지 (가상)",
-      items:[["집","저장된 목적지 (가상)"],["회사","저장된 목적지 (가상)"]] }
+    { label:"내비게이션", menu:"nav", sub:0, paneSub:"즐겨찾기 내비게이션 (가상)",
+      items:[["나침반","내비게이션"]] }
   ];
   function renderFavInner(){
     var cat = FAV_CATS[IN.sub] || FAV_CATS[0];
@@ -2903,6 +2864,7 @@
   }
   /* 뒤로 한 단계: 상세 → 목록 → 홈 (설정·즐겨찾기는 바로 홈) */
   function innerBack(){
+    if(IN.menu==="nav"){ closeInner(); return; } /* 나침반뿐이라 목록 단계 없음 */
     if(IN.menu && IN.menu!=="settings" && IN.menu!=="fav" && IN.level==="detail"){
       IN.level = "list"; renderInner(); focusInnerDefault(); return;
     }
@@ -3953,6 +3915,7 @@
     showPage("home");
     selectHome(HOME.findIndex(function(x){ return x.id === "nav"; }), false);
     openInner("nav", 0, "detail");
+    setStatus("내비게이션 — 나침반 화면입니다 (Race는 홈 화면 원에서만 진입)");
     dialRefresh();
   }
   /* ♪ 음악: 엔터테인먼트 열기 (이미 열려 있으면 FM→AM→SiriusXM→USB→블루투스 오디오→AUX 순환) */
