@@ -173,8 +173,8 @@
   .gps-box.lost{ border-color:rgba(255,176,32,.8); border-style:dashed; background:rgba(255,176,32,.08); }
   .gps-box.lost .gps-live b{ color:var(--amber); }
   .gps-box.lost .gps-note{ color:#ffd98a; }
-  .lap-pause-note{ display:none; color:var(--amber); font-weight:900; font-size:12.5px; margin-left:8px; white-space:nowrap; }
-  .lap-pause-note.show{ display:inline; }
+  .lap-pause-note{ display:none; color:var(--amber); font-weight:900; font-size:11.5px; line-height:1.3; }
+  .lap-pause-note.show{ display:block; }
   /* 끊겼을 때: 마지막 수신 값으로 고정된 게이지를 회색으로 죽여 오래된 값임을 표시 */
   .cmu.obd-stale #page-gauge .gauge-grid,
   .cmu.obd-stale #page-rpm .rpm-scale,
@@ -388,13 +388,31 @@
   .lap-side .row-btns{ flex-direction:column; gap:6px; margin-top:0; }
   .lap-side .pill-btn{ width:100%; padding:2px 8px; font-size:12px; min-height:26px; }
   .lap-bottom{ display:flex; flex-direction:column; gap:6px; flex:none; }
-  .lap-bottom-row{ display:grid; grid-template-columns:292px minmax(0,1fr); gap:10px; align-items:stretch; }
+  .lap-bottom-row{ display:grid; grid-template-columns:348px minmax(0,1fr); gap:10px; align-items:stretch; }
   .lap-progress-wrap{ min-width:0; display:flex; flex-direction:column; justify-content:center; gap:2px; }
-  .lap-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0; }
-  .lap-stats .stat{ background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:4px 8px; white-space:nowrap; min-width:0; }
-  .lap-stats .stat .lb{ font-size:11px; color:var(--muted); font-weight:700; }
-  .lap-stats .stat .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:20px; line-height:1.12; white-space:nowrap; letter-spacing:-.01em; }
+  .lap-stats{ display:grid; grid-template-columns:1.1fr 1.1fr 1.1fr .9fr; gap:6px; margin:0; }
+  .lap-stats .stat{ background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:4px 6px; white-space:nowrap; min-width:0; }
+  .lap-stats .stat .lb{ font-size:10.5px; color:var(--muted); font-weight:700; white-space:normal; line-height:1.15; }
+  .lap-stats .stat .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:19px; line-height:1.12; white-space:nowrap; letter-spacing:-.01em; }
   .lap-stats .stat.best .vl{ color:var(--amber); }
+  /* GAP TO BEST: 현재 랩 바로 옆, 최고 랩 페이스 대비 실시간 차이.
+     빠르면(음수) 녹색, 느리면(양수) 빨간색, 최고 랩이 없으면 -- 회색 */
+  .gap-to-best{ border:1.5px solid var(--line); border-radius:10px; transition:border-color .2s, background .2s; }
+  .gap-to-best .lb{ letter-spacing:.05em; font-weight:900; white-space:nowrap; }
+  .lap-stats .stat.gap-to-best .lb{ font-size:10px; }
+  .lap-stats .stat.gap-to-best .vl{ font-size:23px; line-height:1.04; color:var(--muted); }
+  .gap-to-best.ahead{ border-color:rgba(55,214,122,.9); background:rgba(55,214,122,.13); }
+  .gap-to-best.behind{ border-color:rgba(224,30,55,.9); background:rgba(224,30,55,.15); }
+  .lap-stats .stat.gap-to-best.ahead .vl, .rpm-gap.ahead .vl{ color:var(--green); text-shadow:0 0 12px rgba(55,214,122,.55); }
+  .lap-stats .stat.gap-to-best.behind .vl, .rpm-gap.behind .vl{ color:#ff5c72; text-shadow:0 0 12px rgba(224,30,55,.55); }
+  /* RPM 탭: 제목 줄 오른쪽의 GAP TO BEST 카드 (시프트 문구와 겹치지 않음) */
+  .rpm-page .page-head-row > div:first-child{ min-width:0; }
+  .rpm-gap{
+    flex:none; min-width:168px; text-align:center; padding:5px 16px 7px;
+    background:rgba(8,12,32,.55);
+  }
+  .rpm-gap .lb{ font-size:11px; color:var(--muted); }
+  .rpm-gap .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:34px; line-height:1.05; color:var(--muted); white-space:nowrap; }
   .lap-progress{ height:8px; border-radius:5px; background:rgba(255,255,255,.12); overflow:hidden; margin:2px 0; flex:none; }
   .lap-progress .fill{ height:100%; width:0%; background:linear-gradient(90deg,#37d67a,var(--cyan)); }
   /* 빠른 랩 5: 선택 서킷 기록을 빠른 순으로 1~5위, 랩 번호·기록·최고 랩과의 차이 */
@@ -985,6 +1003,7 @@
                 <h2>RPM 바 · 시프트 알림</h2>
                 <div class="sub">시프트 포인트 <b class="num" id="shiftPointLabel" style="color:#fff">7,200</b> rpm 도달 시 화면 테두리와 함께 점멸합니다 (가상)</div>
               </div>
+              <div class="gap-to-best rpm-gap" id="rpmGapCard" aria-label="최고 랩 대비 차이"><div class="lb">GAP TO BEST</div><div class="vl num" id="lapGapRpm">--</div></div>
             </div>
             <div style="margin-top:10px">
               <div class="rpm-scale" id="rpmScale"></div>
@@ -1027,6 +1046,7 @@
                 <div class="lap-bottom-row">
                   <div class="lap-stats">
                     <div class="stat"><div class="lb">현재 랩</div><div class="vl num" id="lapCurrent">--:--.---</div></div>
+                    <div class="stat gap-to-best" id="lapGapCard" aria-label="최고 랩 대비 차이"><div class="lb">GAP TO BEST</div><div class="vl num" id="lapGap">--</div></div>
                     <div class="stat best"><div class="lb">최고 랩</div><div class="vl num" id="lapBest">--:--.---</div></div>
                     <div class="stat"><div class="lb">총 랩 · 세션</div><div class="vl num"><span id="lapCount">0</span> · 1</div></div>
                   </div>
@@ -2463,6 +2483,25 @@
     // lap + virtual GPS
     var track = TRACKS[S.trackIdx];
     $("lapCurrent").textContent = S.trackMode ? fmtLap(S.lapTime) : "--:--.---";
+    /* GAP TO BEST: 최고 랩이 같은 진행률 지점을 통과했을 시각(best × 진행률)과
+       현재 랩 경과 시간의 차이. 음수 = 최고 랩보다 빠름(녹색), 양수 = 느림(빨간색).
+       최고 랩이 아직 없거나 트랙 모드 OFF면 --. GPS 끊김 시 lapTime·lapDist가 함께
+       얼어붙으므로 차이도 마지막 측위 값으로 고정된다. */
+    var bestLap = S.best[track.id];
+    var gap = (S.trackMode && bestLap != null)
+      ? S.lapTime - bestLap * clamp(S.lapDist/track.dist, 0, 1) : null;
+    var gapTxt = "--", gapCls = "";
+    if(gap != null && isFinite(gap)){
+      if(Math.abs(gap) < 0.005) gapTxt = "0.00";
+      else{
+        gapTxt = (gap < 0 ? "-" : "+") + Math.abs(gap).toFixed(2);
+        gapCls = gap < 0 ? " ahead" : " behind";
+      }
+    }
+    $("lapGap").textContent = gapTxt;
+    $("lapGapRpm").textContent = gapTxt;
+    $("lapGapCard").className = "stat gap-to-best" + gapCls;
+    $("rpmGapCard").className = "gap-to-best rpm-gap" + gapCls;
     var pct = clamp(S.lapDist/track.dist*100, 0, 100);
     $("lapFill").style.width = pct+"%";
     $("lapPct").textContent = Math.round(pct)+"%";
@@ -2855,6 +2894,7 @@
   ["S/F까지","To S/F","Jusqu'à S/F","Hasta S/F"],
   ["랩 기록 초기화","Reset Lap Times","Réinitialiser les tours","Restablecer vueltas"],
   ["현재 랩","Current Lap","Tour actuel","Vuelta actual"],
+  ["최고 랩 대비 차이","Gap to best lap","Écart par rapport au meilleur tour","Diferencia respecto a la mejor vuelta"],
   ["최고 랩","Best Lap","Meilleur tour","Mejor vuelta"],
   ["총 랩 · 세션","Laps · Session","Tours · Session","Vueltas · Sesión"],
   ["랩 진행률","Lap Progress","Progression du tour","Progreso de vuelta"],
