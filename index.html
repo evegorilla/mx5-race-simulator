@@ -509,41 +509,48 @@
   }
   .cyber.shifting{ border-color:#ff2a3c; }
   .cyber-top{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; }
-  .cyber-label{ font-size:16px; font-weight:700; letter-spacing:.22em; white-space:nowrap; }
-  .cyber-rpm-num{ font-size:32px; font-weight:700; line-height:1; white-space:nowrap; }
+  .cyber-label{ font-size:17px; font-weight:700; letter-spacing:.22em; white-space:nowrap; }
+  .cyber-rpm-num{ font-size:36px; font-weight:700; line-height:1; white-space:nowrap; }
   .cyber-rpm-num small{ font-size:15px; letter-spacing:.14em; margin-left:5px; }
-  .cyber-bar{ display:flex; gap:3px; height:52px; margin-top:7px; }
-  .cyber-seg{ flex:1; background:rgba(252,238,10,.13); transform:skewX(-12deg); }
+  /* 원본 2077처럼 바 전체가 사선으로 올라간다: 세그먼트마다 높이와
+     바닥 높이를 조금씩 키워(JS 인라인) 왼쪽은 낮고 오른쪽은 높게,
+     윗변·아랫변 모두 오른쪽으로 갈수록 올라가는 기울어진 띠가 된다. */
+  .cyber-bar{ display:flex; gap:3px; height:90px; margin-top:8px; align-items:flex-end; }
+  .cyber-seg{ flex:1; background:rgba(252,238,10,.13); transform:skewX(-14deg); }
   .cyber-seg.on{ background:var(--cyber); box-shadow:0 0 10px rgba(252,238,10,.55); }
   .cyber-seg.on.red{ background:#ff2a3c; box-shadow:0 0 12px rgba(255,42,60,.8); }
+  /* 눈금 0~9 (×1000 = 9000까지): 각 숫자를 해당 rpm 위치에 정확히 맞춘다 */
   .cyber-scale{
-    display:flex; justify-content:space-between; padding:3px 2px 0;
-    font-size:21px; font-weight:600; line-height:1.1;
+    position:relative; height:26px; margin-top:4px;
+    font-size:22px; font-weight:600; line-height:1.1;
   }
+  .cyber-scale span{ position:absolute; top:0; transform:translateX(-50%); }
+  .cyber-scale span:first-child{ transform:none; }
+  .cyber-scale span:last-child{ transform:translateX(-100%); }
   .cyber-scale span.hot{ color:#ff4655; }
   .cyber-main{
     flex:1; min-height:0; margin-top:2px;
-    display:grid; grid-template-columns:1.12fr 1.08fr 148px; gap:24px; align-items:center;
+    display:grid; grid-template-columns:1.12fr 1.08fr 162px; gap:26px; align-items:center;
   }
   .cyber-speed .cyber-label{ display:block; }
-  .cyber-speed-num{ font-size:104px; font-weight:700; font-style:italic; line-height:.92; color:#fff; white-space:nowrap; }
-  .cyber-speed-num small{ font-size:22px; font-style:normal; letter-spacing:.16em; color:var(--cyber); margin-left:8px; }
-  .cyber-meters{ display:flex; flex-direction:column; gap:20px; min-width:0; }
+  .cyber-speed-num{ font-size:124px; font-weight:700; font-style:italic; line-height:.92; color:#fff; white-space:nowrap; }
+  .cyber-speed-num small{ font-size:23px; font-style:normal; letter-spacing:.16em; color:var(--cyber); margin-left:8px; }
+  .cyber-meters{ display:flex; flex-direction:column; gap:30px; min-width:0; }
   .cyber-meter-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
-  .cyber-meter-val{ font-size:26px; font-weight:700; line-height:1; color:#fff; white-space:nowrap; }
-  .cyber-meter-val small{ font-size:15px; color:var(--cyber); margin-left:3px; }
+  .cyber-meter-val{ font-size:30px; font-weight:700; line-height:1; color:#fff; white-space:nowrap; }
+  .cyber-meter-val small{ font-size:16px; color:var(--cyber); margin-left:3px; }
   .cyber-track{
-    height:15px; margin-top:5px; background:rgba(252,238,10,.14);
-    transform:skewX(-12deg); overflow:hidden;
+    height:17px; margin-top:6px; background:rgba(252,238,10,.14);
+    transform:skewX(-14deg); overflow:hidden;
   }
   .cyber-fill{ height:100%; width:0%; background:var(--cyber); box-shadow:0 0 9px rgba(252,238,10,.5); }
   .cyber-fill.hot{ background:#ff2a3c; box-shadow:0 0 10px rgba(255,42,60,.75); }
   .cyber-gear{
-    background:var(--cyber); color:#000; text-align:center; padding:7px 0 10px;
+    background:var(--cyber); color:#000; text-align:center; padding:8px 0 12px;
     clip-path:polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
   }
   .cyber-gear .cyber-label{ display:block; color:#000; }
-  .cyber-gear-num{ font-size:94px; font-weight:700; font-style:italic; line-height:.95; }
+  .cyber-gear-num{ font-size:112px; font-weight:700; font-style:italic; line-height:.95; }
   .cyber.shifting .cyber-gear{ background:#ff2a3c; color:#fff; animation:blink .28s steps(2,start) infinite; }
   .cyber.shifting .cyber-gear .cyber-label{ color:#fff; }
   @media (prefers-reduced-motion: reduce){ .cyber.shifting .cyber-gear{ animation:none; } }
@@ -1388,7 +1395,6 @@
                 </div>
               </div>
             </div>
-            <div class="warn-strip" data-warn-strip aria-label="위험 경고 정보: 수온, 유온, 촉매온, 전압, 타이어 최저 압력"></div>
           </div>
         </section>
 
@@ -2541,17 +2547,22 @@
   }
   placeShiftMarker();
 
-  /* ---- RPM 바 2 (2077): 노란 세그먼트 40칸(칸당 200rpm, 0~8 눈금) ---- */
-  var CYBER_SEG = 40, cyberSegEls = [];
+  /* ---- RPM 바 2 (2077): 노란 세그먼트 45칸(칸당 200rpm, 0~9 눈금 = 9000까지).
+     원본처럼 사선으로 올라가게 오른쪽으로 갈수록 세그먼트를 조금씩
+     더 높고(46→62px) 바닥에서 더 띄워(0→28px) 왼쪽 낮고 오른쪽 높게 둔다. ---- */
+  var CYBER_SEG = 45, cyberSegEls = [];
   var cyberBar = $("cyberBar");
   for(var ci=0;ci<CYBER_SEG;ci++){
     var cs = document.createElement("div");
     cs.className = "cyber-seg";
+    var ct = ci/(CYBER_SEG-1);
+    cs.style.height = (46 + ct*16).toFixed(1)+"px";
+    cs.style.marginBottom = (ct*28).toFixed(1)+"px";
     cyberBar.appendChild(cs); cyberSegEls.push(cs);
   }
   var cyberScaleHtml = "";
-  for(var cn=0;cn<=8;cn++)
-    cyberScaleHtml += '<span class="'+(cn>=7?"hot":"")+'">'+cn+"</span>";
+  for(var cn=0;cn<=9;cn++)
+    cyberScaleHtml += '<span class="'+(cn>=7?"hot":"")+'" style="left:'+(cn/9*100)+'%">'+cn+"</span>";
   $("cyberScale").innerHTML = cyberScaleHtml;
 
   /* ---------------- track list ---------------- */
@@ -4056,10 +4067,11 @@
     $("speedVal3").textContent = spd;
     $("gearVal3").textContent = gearTxt;
     $("rpmVal3").textContent = rpmTxt;
-    var cyberOn = rpmRaw == null ? 0 : Math.round(clamp(rpmRaw/8000,0,1)*CYBER_SEG);
+    var cyberOn = rpmRaw == null ? 0 : Math.round(clamp(rpmRaw/9000,0,1)*CYBER_SEG);
     for(var cj=0;cj<CYBER_SEG;cj++){
       var cel = cyberSegEls[cj];
-      var ccls = "cyber-seg" + (cj < cyberOn ? " on" + (cj/CYBER_SEG >= 0.875 ? " red" : "") : "");
+      /* 7000rpm부터(35번째 칸) 빨간 구간 — 눈금 7·8·9의 빨간 숫자와 맞춘다 */
+      var ccls = "cyber-seg" + (cj < cyberOn ? " on" + (cj >= 35 ? " red" : "") : "");
       if(cel.className !== ccls) cel.className = ccls;
     }
     $("cyberPanel").classList.toggle("shifting", shifting);
