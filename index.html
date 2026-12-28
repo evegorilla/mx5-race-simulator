@@ -143,12 +143,14 @@
     border-radius:50%; background:radial-gradient(circle at 35% 32%, #ff8fa0, var(--red) 65%);
     box-shadow:0 0 14px rgba(224,30,55,.9); z-index:2;
   }
-  /* G미터 흔적: 지난 위치의 빨간 원이 작아지면서 옅어져 사라짐 (현재 점 아래 레이어) */
+  /* G미터 흔적: 지난 위치의 빨간 원이 작아지면서 옅어져 사라짐 (현재 점 아래 레이어).
+     기본 지름 자체가 현재 점(18px)의 70%인 12.6px라, 흔적이 원래 빨간 원보다
+     커지는 경우가 구조적으로 없다. JS scale은 여기서 1→0으로만 줄어든다. */
   .gtrail-layer{ position:absolute; inset:0; z-index:1; pointer-events:none; }
   .gtrail{
-    position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px;
+    position:absolute; left:50%; top:50%; width:12.6px; height:12.6px; margin:-6.3px;
     border-radius:50%; background:radial-gradient(circle at 35% 32%, #ff8fa0, var(--red) 65%);
-    box-shadow:0 0 9px rgba(224,30,55,.55); opacity:0;
+    box-shadow:0 0 5px rgba(224,30,55,.4); opacity:0;
     will-change:transform,opacity;
   }
   .gvals{ display:flex; justify-content:space-between; gap:8px; font-size:12.5px; color:var(--muted); white-space:nowrap; }
@@ -1103,8 +1105,10 @@
         continue;
       }
       var k = 1 - q.age / GTRAIL_LIFE;               // 1(방금) → 0(사라짐)
-      var scale = 0.35 + 0.63 * k;                   // 현재 점(1.0)보다 작게 시작해 더 작아짐
-      q.el.style.opacity = (0.78 * Math.pow(k, 0.95)).toFixed(3);
+      /* 흔적 기본 지름이 현재 점의 70%이므로 scale 1이 곧 최대(현재 점의 70%)이고,
+         거기서 거의 0까지 줄어든다. 투명도도 현재 점보다 항상 옅다. */
+      var scale = Math.pow(k, 0.85);
+      q.el.style.opacity = (0.55 * Math.pow(k, 1.1)).toFixed(3);
       q.el.style.transform = "translate(" + q.x.toFixed(1) + "px," + q.y.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
     }
   }
