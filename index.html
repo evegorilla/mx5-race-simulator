@@ -1214,7 +1214,7 @@
     tires:{ FL:{t:34,p:30.5}, FR:{t:34,p:30.5}, RL:{t:33,p:30.5}, RR:{t:33,p:30.5} }, // p: psi
     shiftPoint:7200, trackMode:true, trackIdx:0, // 기본 선택: 인제 스피디움 (목록 첫 번째)
     lapTime:0, lapDist:0, lapCount:0, recent:[], best:{}, sfFlashUntil:0,
-    tripKm:0, fuelUsed:0, fuelLevel:72, fuelHist:[], fuelTimer:0,
+    tripKm:0, fuelUsed:0, fuelLevel:72, fuelHist:[], fuelTimer:0, batteryLevel:86, // RaceBox 배터리 잔량 % (가상)
     obd:true, obdLastRx:performance.now(), // 미터박스 브리지 연결 상태 (가상)
     gps:true, gpsLastFix:performance.now(), // GPS 측위 상태 (가상)
     simTime:0
@@ -1922,6 +1922,7 @@
     ["RaceBox 경도","VirtualGPS_Lon", function(){ return virtualGps().lon.toFixed(4)+" <small>°</small>"; }],
     ["다음 S/F까지 거리","DistanceToStartFinish", function(){ return Math.round(virtualGps().toSF).toLocaleString("ko-KR")+" <small>m</small>"; }],
     ["연료 잔량","FuelLevel", function(){ return S.fuelLevel.toFixed(1)+" <small>%</small>"; }],
+    ["배터리 잔량","RaceBoxBattery", function(){ return Math.round(S.batteryLevel)+" <small>%</small>"; }],
     ["주행거리 (가상)","TripDistance", function(){ return S.tripKm.toFixed(2)+" <small>km</small>"; }]
   ];
   var scanList = $("scanList"), scanValEls = [];
@@ -2225,6 +2226,7 @@
       S.fuelUsed += distKm / inst;
       S.fuelLevel = clamp(S.fuelLevel - (distKm/inst)/45*100, 0, 100);
     }
+    if(S.gps) S.batteryLevel = clamp(S.batteryLevel - dt/600, 0, 100); // RaceBox 사용 중 천천히 소모
     S.fuelTimer += dt;
     if(S.fuelTimer >= 1){
       S.fuelTimer = 0;
