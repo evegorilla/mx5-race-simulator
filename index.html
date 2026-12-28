@@ -90,7 +90,18 @@
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);
   }
   .cmu-head .spacer{ flex:1; }
-  .cmu-head .bt{ color:var(--muted); font-size:15px; }
+  /* 블루투스 연결 아이콘 (시계 왼쪽, 모든 헤더 공통):
+     OBDLink MX+·RaceBox Mini 둘 다 연결이면 녹색, 하나라도 끊기면 빨간색 깜빡임 */
+  .bt-ind{
+    display:inline-flex; align-items:center; flex:none; color:var(--green);
+    filter:drop-shadow(0 0 6px rgba(55,214,122,.8));
+  }
+  .bt-ind svg{ height:20px; width:auto; display:block; }
+  .bt-ind.off{
+    color:#ff3b57; filter:drop-shadow(0 0 6px rgba(224,30,55,.9));
+    animation:blink .55s steps(2,start) infinite;
+  }
+  @media (prefers-reduced-motion: reduce){ .bt-ind.off{ animation:none; } }
   .cmu-head .clock{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:30px; line-height:1; }
   .cmu-head .virt{
     font-size:11px; font-weight:900; color:#fff; background:var(--red);
@@ -856,7 +867,7 @@
           <span class="gps-txt">RaceBox Mini 연결됨</span>
           <span class="gps-meta num">위성 -- · 25Hz</span>
         </div>
-        <span class="bt" aria-hidden="true">ᛒ</span>
+        <span class="bt-ind" data-bt-ind role="status" aria-label="블루투스 연결됨"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71L12.29 12zM13 5.83l1.88 1.88L13 9.59zm1.88 10.46L13 18.17v-3.76z"/></svg></span>
         <span class="clock num" id="clock">--:--</span>
       </header>
 
@@ -881,6 +892,7 @@
               <svg viewBox="0 0 30 24" fill="currentColor"><rect x="1" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="15" y="7" width="4" height="15" rx="1"/><rect x="22" y="3" width="4" height="19" rx="1" opacity=".3"/></svg>
               <svg viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="5" width="27" height="14" rx="3.5"/><rect x="4.5" y="8" width="17" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M31.5 9.5v5" stroke-linecap="round"/></svg>
             </span>
+            <span class="bt-ind" data-bt-ind role="status" aria-label="블루투스 연결됨"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71L12.29 12zM13 5.83l1.88 1.88L13 9.59zm1.88 10.46L13 18.17v-3.76z"/></svg></span>
             <span class="hs-clock num" id="homeClock">--:--</span>
           </div>
 
@@ -1396,6 +1408,21 @@
     });
   }
 
+  /* ---- 블루투스 아이콘 (모든 헤더 시계 왼쪽): OBDLink MX+·RaceBox Mini
+     둘 다 연결이면 녹색, 하나라도 끊기면 빨간색 깜빡임 (.bt-ind.off) ---- */
+  function renderBt(){
+    var on = S.obd && S.gps;
+    var label = on ? "블루투스 연결됨" : "블루투스 끊김";
+    document.querySelectorAll("[data-bt-ind]").forEach(function(ind){
+      ind.classList.toggle("off", !on);
+      /* 언어 번역이 aria-label을 바꿔 놓으므로 마지막으로 넣은 원문으로 비교 */
+      if(ind.dataset.btLabel !== label){
+        ind.dataset.btLabel = label;
+        ind.setAttribute("aria-label", label);
+      }
+    });
+  }
+
   /* ---- OBD 연결 표시: 연결 중엔 갱신 속도, 끊기면 마지막 수신 후 경과 시간 ---- */
   var obdInds = document.querySelectorAll("[data-obd-ind]");
   var obdPaintAt = 0;
@@ -1419,6 +1446,7 @@
       if(t.textContent !== txt) t.textContent = txt;
       if(m.textContent !== meta) m.textContent = meta;
     });
+    renderBt();
   }
 
   /* ---- RaceBox Mini 연결 표시: 연결 중엔 위성 수(9~14 천천히 변동)·25Hz, 끊기면 측위 대기 경과 ---- */
@@ -1455,6 +1483,7 @@
     var noteTxt = S.gps ? GPS_NOTE_ON
       : "측위 대기 — 위치·랩 타이밍이 마지막 측위에서 멈춤. 재연결하면 이어서 측정";
     if(note.textContent !== noteTxt) note.textContent = noteTxt;
+    renderBt();
   }
 
   /* ---------------- tabs ---------------- */
@@ -1755,13 +1784,16 @@
       '<div class="inner-head">' +
       '<button class="inner-back" data-act="back">← 홈</button>' +
       '<span class="ih-title">'+m.label+'</span><span class="ih-virt">가상</span>' +
-      '<span class="spacer"></span><span class="ih-clock num" id="innerClock">--:--</span></div>' +
+      '<span class="spacer"></span>' +
+      '<span class="bt-ind" data-bt-ind role="status" aria-label="블루투스 연결됨"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71L12.29 12zM13 5.83l1.88 1.88L13 9.59zm1.88 10.46L13 18.17v-3.76z"/></svg></span>' +
+      '<span class="ih-clock num" id="innerClock">--:--</span></div>' +
       '<div class="inner-body"><nav class="inner-nav" aria-label="'+m.label+' 하위 메뉴">' +
       m.subs.map(function(s,i){
         return '<button data-act="sub" data-i="'+i+'" aria-pressed="'+(i===IN.sub)+'">'+s+'<span class="arr">›</span></button>';
       }).join("") +
       '</nav><div class="inner-pane" id="innerPane">'+paneHtml()+'</div></div>';
     tickClock();
+    renderBt(); /* 새로 그린 내부 헤더 아이콘도 현재 연결 색으로 */
   }
   function openInner(menuId, subIdx){
     IN.menu = menuId; IN.sub = subIdx || 0;
@@ -2620,6 +2652,8 @@
   ["가상 Mazda Connect 화면","Virtual Mazda Connect screen","Écran Mazda Connect virtuel","Pantalla virtual de Mazda Connect"],
   ["800×480 가상 화면","800×480 virtual screen","Écran virtuel 800×480","Pantalla virtual 800×480"],
   ["실제 차량 · CMU 미연결","No real vehicle · CMU not connected","Aucun véhicule réel · CMU non connecté","Sin vehículo real · CMU no conectado"],
+  ["블루투스 연결됨","Bluetooth connected","Bluetooth connecté","Bluetooth conectado"],
+  ["블루투스 끊김","Bluetooth disconnected","Bluetooth déconnecté","Bluetooth desconectado"],
   ["OBDLink MX+ 연결 상태","OBDLink MX+ connection status","État de connexion OBDLink MX+","Estado de conexión de OBDLink MX+"],
   ["RaceBox Mini 연결 상태","RaceBox Mini connection status","État de connexion RaceBox Mini","Estado de conexión de RaceBox Mini"],
   ["OBDLink MX+ 연결 끊기","Disconnect OBDLink MX+","Déconnecter OBDLink MX+","Desconectar OBDLink MX+"],
