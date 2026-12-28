@@ -2011,7 +2011,7 @@
     ["촉매 온도","CatalystTemp", function(){ return Math.round(S.catalyst)+" <small>°C</small>"; }],
     ["현재 기어","GearPosition", function(){ return S.gear===0 ? "N" : S.gear+" <small>단</small>"; }],
     ["조향각","SteeringAngle", function(){ return Math.round(S.steer*2.4)+" <small>°</small>"; }],
-    ["횡 G","LateralG", function(){ return (S.gLat*S.gSens).toFixed(2)+" <small>G</small>"; }],
+    ["횡 G","LateralG", function(){ var v = -S.gLat*S.gSens; if(Math.abs(v) < 0.005) v = 0; return v.toFixed(2)+" <small>G</small>"; }],
     ["종 G","LongitudinalG", function(){ return (S.gLong*S.gSens).toFixed(2)+" <small>G</small>"; }],
     ["RaceBox 위도","VirtualGPS_Lat", function(){ return virtualGps().lat.toFixed(4)+" <small>°</small>"; }],
     ["RaceBox 경도","VirtualGPS_Lon", function(){ return virtualGps().lon.toFixed(4)+" <small>°</small>"; }],
@@ -2440,13 +2440,17 @@
     msg.textContent = shifting ? "▲ 시프트 업!" : (S.rpm >= S.shiftPoint-500 && S.gear>0 ? "시프트 준비…" : "");
     msg.classList.toggle("flash", shifting);
 
-    // G meter — 종방향은 전진/후진을 교체한 매핑: 가속(gLong>0)이면 점이 아래로,
-    // 감속·제동(gLong<0)이면 위로 간다. 횡방향은 그대로. 흔적도 같은 gx·gy를 쓴다.
-    var gx = clamp(S.gLat*S.gSens, -1.35, 1.35)/1.35 * 42;
+    // G meter — 몸이 받는 G 방향 매핑: 가속(gLong>0)이면 점이 아래로,
+    // 감속·제동(gLong<0)이면 위로 간다. 횡방향도 같은 기준으로 좌우를 교체해
+    // 좌회전(S.gLat<0)이면 점이 오른쪽으로, 우회전(S.gLat>0)이면 왼쪽으로 간다.
+    // 흔적도 같은 gx·gy를 쓰므로 함께 반전된다. 횡 수치 부호도 점 위치(오른쪽 +)에 맞춘다.
+    var gx = -clamp(S.gLat*S.gSens, -1.35, 1.35)/1.35 * 42;
     var gy = clamp(S.gLong*S.gSens, -1.35, 1.35)/1.35 * 42;
     renderGTrail(gx, gy, dtMs || 16);
     $("gdot").style.transform = "translate("+gx+"px,"+gy+"px)";
-    $("gLat").textContent = (S.gLat*S.gSens).toFixed(2);
+    var latDisp = -S.gLat*S.gSens;
+    if(Math.abs(latDisp) < 0.005) latDisp = 0;
+    $("gLat").textContent = latDisp.toFixed(2);
     $("gLong").textContent = (S.gLong*S.gSens).toFixed(2);
     $("gPeakLat").textContent = (S.peakLat*S.gSens).toFixed(2);
     $("gPeakLong").textContent = (S.peakLong*S.gSens).toFixed(2);
