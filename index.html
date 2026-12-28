@@ -110,6 +110,45 @@
   .page.active{ display:block; }
   .page h2{ margin:0 0 2px; font-size:21px; font-weight:900; letter-spacing:-.01em; }
   .page .sub{ color:var(--muted); font-size:12.5px; margin-bottom:9px; }
+  .page-head-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex:none; margin-bottom:9px; }
+  .page-head-row .sub{ margin-bottom:0; }
+
+  /* ---------- OBD 연결 상태 표시 (게이지 · RPM 바 상단) ---------- */
+  .obd-ind{
+    display:flex; align-items:center; gap:8px; flex:none; white-space:nowrap;
+    padding:7px 14px; border-radius:999px;
+    border:1.5px solid rgba(55,214,122,.65); background:rgba(55,214,122,.12);
+    font-size:14px; font-weight:900; color:#8ff0b6;
+  }
+  .obd-ind .obd-dot{
+    width:11px; height:11px; border-radius:50%; flex:none;
+    background:var(--green); box-shadow:0 0 10px rgba(55,214,122,.95);
+    animation:obdpulse 1s ease-in-out infinite;
+  }
+  .obd-ind .obd-meta{ font-size:12px; font-weight:700; color:var(--muted); }
+  .obd-ind.off{ border-color:rgba(224,30,55,.8); background:rgba(224,30,55,.16); color:#ff8fa0; }
+  .obd-ind.off .obd-dot{
+    background:var(--red); box-shadow:0 0 10px rgba(224,30,55,.9);
+    animation:blink .55s steps(2,start) infinite;
+  }
+  .obd-ind.off .obd-meta{ color:#ffb3bc; }
+  @keyframes obdpulse{ 50%{ opacity:.35; } }
+  @media (prefers-reduced-motion: reduce){
+    .obd-ind .obd-dot, .obd-ind.off .obd-dot{ animation:none; }
+  }
+  /* 끊겼을 때: 마지막 수신 값으로 고정된 게이지를 회색으로 죽여 오래된 값임을 표시 */
+  .cmu.obd-stale #page-gauge .gauge-grid,
+  .cmu.obd-stale #page-rpm .rpm-scale,
+  .cmu.obd-stale #page-rpm .rpm-bar,
+  .cmu.obd-stale #page-rpm .rpm-read{
+    filter:grayscale(.92); opacity:.48;
+  }
+  .gauge-grid, .rpm-scale, .rpm-bar, .rpm-read{ transition:filter .3s, opacity .3s; }
+  .warn-cell.stale{ border-style:dashed; border-color:rgba(154,166,204,.65); background:rgba(120,128,150,.13); }
+  .warn-cell.stale .warn-label{ color:var(--muted); }
+  .warn-cell.stale .warn-value{ color:#9aa6cc; }
+  .warn-cell.stale .warn-value small{ color:rgba(154,166,204,.75); }
+  .warn-cell.stale .warn-state{ color:#ffd7dc; background:rgba(224,30,55,.28); border-color:rgba(224,30,55,.65); }
 
   /* ---------- gauge page ---------- */
   #page-gauge.active{ display:flex; flex-direction:column; }
@@ -620,6 +659,8 @@
     padding:8px 18px; font-weight:800; font-size:14px; min-height:40px; white-space:nowrap;
   }
   .ctl-btn.on{ background:linear-gradient(180deg,#c21631,var(--red-dark)); border-color:#ff7286; }
+  .ctl-btn.obd-on{ border-color:rgba(55,214,122,.65); color:#8ff0b6; }
+  .ctl-btn.obd-off{ background:linear-gradient(180deg,#c21631,var(--red-dark)); border-color:#ff7286; color:#fff; }
   .sliders{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px 26px; margin-top:6px; }
   .slider-block label{ display:flex; justify-content:space-between; font-size:13.5px; font-weight:800; margin-bottom:2px; }
   .slider-block label output{ font-family:"Barlow Condensed",sans-serif; font-size:19px; color:var(--cyan); }
@@ -753,8 +794,17 @@
 
         <!-- ===== gauge ===== -->
         <section class="page" id="page-gauge">
-          <h2>Race 게이지</h2>
-          <div class="sub">가상 차량 데이터 · <span id="gaugeMode">자동주행 중</span></div>
+          <div class="page-head-row">
+            <div>
+              <h2>Race 게이지</h2>
+              <div class="sub">가상 차량 데이터 · <span id="gaugeMode">자동주행 중</span></div>
+            </div>
+            <div class="obd-ind" data-obd-ind role="status" aria-label="OBD 연결 상태">
+              <span class="obd-dot" aria-hidden="true"></span>
+              <span class="obd-txt">OBD 연결됨</span>
+              <span class="obd-meta num">-- Hz</span>
+            </div>
+          </div>
           <div class="gauge-grid">
             <div class="card">
               <h3>G 미터</h3>
@@ -801,9 +851,16 @@
         <!-- ===== rpm bar ===== -->
         <section class="page" id="page-rpm">
           <div class="rpm-page">
-            <div>
-              <h2>RPM 바 · 시프트 알림</h2>
-              <div class="sub" style="margin-bottom:0">시프트 포인트 <b class="num" id="shiftPointLabel" style="color:#fff">7,200</b> rpm 도달 시 화면 테두리와 함께 점멸합니다 (가상)</div>
+            <div class="page-head-row">
+              <div>
+                <h2>RPM 바 · 시프트 알림</h2>
+                <div class="sub">시프트 포인트 <b class="num" id="shiftPointLabel" style="color:#fff">7,200</b> rpm 도달 시 화면 테두리와 함께 점멸합니다 (가상)</div>
+              </div>
+              <div class="obd-ind" data-obd-ind role="status" aria-label="OBD 연결 상태">
+                <span class="obd-dot" aria-hidden="true"></span>
+                <span class="obd-txt">OBD 연결됨</span>
+                <span class="obd-meta num">-- Hz</span>
+              </div>
             </div>
             <div style="margin-top:20px">
               <div class="rpm-scale" id="rpmScale"></div>
@@ -950,6 +1007,7 @@
       <button class="ctl-btn" id="speedBtn">시뮬 배속 ×1</button>
       <button class="ctl-btn" id="stopBtn">정지 (브레이크)</button>
       <button class="ctl-btn" id="resetBtn">차량 리셋</button>
+      <button class="ctl-btn obd-on" id="obdBtn" aria-pressed="true">OBD 연결 끊기</button>
     </div>
     <div class="sliders">
       <div class="slider-block">
@@ -1063,6 +1121,7 @@
     shiftPoint:7200, trackMode:true, trackIdx:1,
     lapTime:0, lapDist:0, lapCount:0, recent:[], best:{}, sfFlashUntil:0,
     tripKm:0, fuelUsed:0, fuelLevel:72, fuelHist:[], fuelTimer:0,
+    obd:true, obdLastRx:performance.now(), // 미터박스 브리지 연결 상태 (가상)
     simTime:0
   };
   var GEAR_MAX = [0, 52, 86, 122, 160, 202, 248]; // km/h at ~7500rpm per gear
@@ -1167,6 +1226,16 @@
   var WARN_STATE = ["정상","주의","위험"];
   function renderWarnings(){
     warnCells.forEach(function(w){
+      if(!S.obd){
+        /* 끊긴 동안은 값·등급을 마지막 수신 상태로 두고 '수신 없음'으로 표시 */
+        if(w.cell.dataset.level !== "stale"){
+          w.cell.dataset.level = "stale";
+          w.cell.classList.remove("caution","danger");
+          w.cell.classList.add("stale");
+          w.stateEl.textContent = "수신 없음";
+        }
+        return;
+      }
       var v = w.item.get(), lv = w.item.level(v);
       var txt = w.item.fmt(v);
       if(w.valueEl.firstChild.nodeValue !== txt) w.valueEl.firstChild.nodeValue = txt;
@@ -1174,10 +1243,36 @@
       if(w.subEl.textContent !== sub) w.subEl.textContent = sub;
       if(w.cell.dataset.level !== String(lv)){
         w.cell.dataset.level = lv;
+        w.cell.classList.remove("stale");
         w.cell.classList.toggle("caution", lv===1);
         w.cell.classList.toggle("danger", lv===2);
         w.stateEl.textContent = WARN_STATE[lv];
       }
+    });
+  }
+
+  /* ---- OBD 연결 표시: 연결 중엔 갱신 속도, 끊기면 마지막 수신 후 경과 시간 ---- */
+  var obdInds = document.querySelectorAll("[data-obd-ind]");
+  var obdPaintAt = 0;
+  function renderObd(now, force){
+    if(!force && now - obdPaintAt < 200) return;
+    obdPaintAt = now;
+    var ageSec = Math.max(0, (now - S.obdLastRx) / 1000);
+    var txt, meta;
+    if(S.obd){
+      txt = "OBD 연결됨";
+      meta = (10 + Math.sin(now/700) * 0.4).toFixed(1) + " Hz · 방금 수신";
+    } else {
+      txt = "OBD 끊김";
+      meta = "마지막 수신 " + (ageSec < 60
+        ? ageSec.toFixed(1) + "초 전"
+        : Math.floor(ageSec/60) + "분 " + Math.floor(ageSec%60) + "초 전");
+    }
+    obdInds.forEach(function(ind){
+      ind.classList.toggle("off", !S.obd);
+      var t = ind.querySelector(".obd-txt"), m = ind.querySelector(".obd-meta");
+      if(t.textContent !== txt) t.textContent = txt;
+      if(m.textContent !== meta) m.textContent = meta;
     });
   }
 
@@ -1766,6 +1861,27 @@
     Object.keys(S.tires).forEach(function(k){ S.tires[k].t = 34; });
     syncSliders(); setStatus("차량을 리셋했습니다 (가상)");
   });
+  /* OBD 연결 토글: 끊으면 화면 값이 마지막 수신 상태로 고정되고 회색으로 죽는다.
+     가상 차량 자체는 계속 달리므로 다시 연결하면 현재 값으로 점프해 재개된다. */
+  var obdBtn = $("obdBtn");
+  function setObd(on){
+    S.obd = on;
+    obdBtn.textContent = on ? "OBD 연결 끊기" : "OBD 다시 연결";
+    obdBtn.classList.toggle("obd-on", on);
+    obdBtn.classList.toggle("obd-off", !on);
+    obdBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    $("cmu").classList.toggle("obd-stale", !on);
+    if(on){
+      S.obdLastRx = performance.now();
+      setStatus("OBD 연결됨 (가상) — 데이터 수신을 재개합니다");
+    } else {
+      $("bezel").classList.remove("shift-flash");
+      setStatus("OBD 끊김 (가상) — 게이지 값이 마지막 수신 상태로 고정됩니다");
+    }
+    renderWarnings();
+    renderObd(performance.now(), true);
+  }
+  obdBtn.addEventListener("click", function(){ setObd(!S.obd); });
 
   var thrS = $("throttleSlider"), brkS = $("brakeSlider"), strS = $("steerSlider");
   function syncSliders(){
@@ -2089,7 +2205,15 @@
     // sub-step so 4x stays stable
     var steps = Math.max(1, Math.round(dt/0.016));
     for(var i=0;i<steps;i++) step(dt/steps);
-    render(rawDt * 1000);
+    if(S.obd){
+      S.obdLastRx = now;
+      render(rawDt * 1000);
+    } else {
+      /* 끊긴 동안 화면 데이터는 그리지 않아 마지막 수신 값으로 고정.
+         아래 가상 조작 슬라이더만 계속 따라가고, OBD 표시의 경과 시간은 갱신된다. */
+      syncSliders();
+    }
+    renderObd(now);
     requestAnimationFrame(frame);
   }
   setAuto(true, true);
