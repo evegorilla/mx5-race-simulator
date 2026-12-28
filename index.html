@@ -832,251 +832,438 @@
   .set-slider output{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:22px; min-width:86px; text-align:right; }
   input[type="range"]{ accent-color:var(--red); flex:1; height:36px; margin:0; }
 
-  /* ---------- home: circular carousel main screen (virtual) ---------- */
+  /* ---------- home + inner: 순정 모양을 직접 그린 도형으로 재현 ----------
+     순정 이미지·아이콘 파일 없음. 연기 낀 검은 배경, 은색 곡선 레일,
+     왼쪽 ‹, 빨간 가로바 선택, 금속 탭, 눈금 슬라이더를 CSS/SVG 도형으로만 그린다.
+     원 안·목록 안 글자는 한글 그대로라 글자 맞춤을 확인할 수 있다. */
   .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .cmu.home-mode{ background:#000; }
   .cmu.home-mode .cmu-head{ display:none; }
-  #page-home{ padding:16px 22px 24px; background:#000; }
+  #page-home{
+    padding:0; color:#f2f4f6;
+    background:
+      radial-gradient(560px 190px at 22% 30%, rgba(190,200,214,.20), transparent 70%),
+      radial-gradient(680px 230px at 78% 22%, rgba(160,172,190,.16), transparent 72%),
+      radial-gradient(520px 200px at 55% 68%, rgba(140,152,170,.13), transparent 70%),
+      radial-gradient(900px 340px at 50% 115%, rgba(90,100,118,.28), transparent 70%),
+      linear-gradient(180deg,#050607 0%,#101216 34%,#1a1d22 58%,#060708 100%);
+  }
   #page-home.active{ display:flex; flex-direction:column; }
+  #homeMain{ display:flex; flex-direction:column; flex:1; min-height:0; }
+  #homeInner{ display:flex; flex-direction:column; flex:1; min-height:0; }
+  #homeMain[hidden], #homeInner[hidden]{ display:none; }
+
+  /* 홈 상태줄: 순정처럼 검은 띠 + 오른쪽 배터리·신호·큰 시계 */
   .home-status{
-    display:flex; align-items:center; justify-content:flex-end; gap:10px;
-    padding:4px 2px 9px; border-bottom:1px solid rgba(255,255,255,.55);
+    display:flex; align-items:center; justify-content:flex-end; gap:11px; flex:none;
+    min-height:62px; padding:8px 20px 8px 16px;
+    background:linear-gradient(180deg,#0a0b0d,#000);
+    border-bottom:1px solid rgba(220,228,238,.55);
     color:#e8ecf1;
   }
   .home-status .hs-icons{ display:flex; align-items:center; gap:12px; }
-  .home-status .hs-icons svg{ height:17px; width:auto; display:block; }
-  .home-status .hs-clock{ font-family:"Barlow Condensed",sans-serif; font-weight:600; font-size:26px; line-height:1; color:#fff; letter-spacing:.03em; }
-  .home-carousel{
-    position:relative; flex:1; min-height:250px; container-type:inline-size;
-  }
-  .home-arc{ position:absolute; left:1%; right:1%; top:50%; width:98%; height:190px; transform:translateY(-58%); pointer-events:none; }
-  .home-arc path{ fill:none; stroke:rgba(255,255,255,.34); stroke-width:1.6; }
+  .home-status .hs-icons svg{ height:18px; width:auto; display:block; }
+  .home-status .hs-clock{ font-family:"Barlow Condensed","Noto Sans KR",sans-serif; font-weight:600; font-size:40px; line-height:1; color:#fff; letter-spacing:.02em; }
+  .home-status .obd-ind, .home-status .gps-ind{ font-size:11px; padding:3px 8px; }
+
+  /* 홈 원 캐러셀: 아래쪽 은색 호 위에 금속 링(눈금 테두리) */
+  .home-carousel{ position:relative; flex:1; min-height:250px; container-type:inline-size; overflow:hidden; }
+  .home-arc{ position:absolute; left:-4%; right:-4%; bottom:6%; width:108%; height:230px; pointer-events:none; }
+  .home-arc path{ fill:none; stroke:rgba(215,224,235,.55); stroke-width:2; }
   .home-item{
-    --off:0; --y:0px; --s:.45; --disc:clamp(92px,18cqw,158px);
-    position:absolute; left:50%; top:46%; width:var(--disc); height:var(--disc);
+    --off:0; --x:0cqw; --y:0px; --s:.5; --disc:clamp(118px,20.5cqw,166px);
+    position:absolute; left:50%; top:42%; width:var(--disc); height:var(--disc);
     margin:0; padding:0; border:none; border-radius:50%; background:transparent;
-    transform:translate(-50%,-50%) translateX(calc(var(--off) * 15.5cqw)) translateY(var(--y)) scale(var(--s));
+    transform:translate(-50%,-50%) translateX(var(--x)) translateY(var(--y)) scale(var(--s));
     transition:transform .48s cubic-bezier(.32,.72,.24,1);
     -webkit-tap-highlight-color:transparent;
   }
+  .home-item::after{ /* 호 아래 반사 */
+    content:""; position:absolute; left:8%; right:8%; bottom:-30%; height:20%; z-index:-1;
+    border-radius:50%; filter:blur(5px);
+    background:radial-gradient(ellipse at center, rgba(220,230,242,.22), transparent 70%);
+  }
   .home-item .ring{
     position:absolute; inset:0; border-radius:50%;
-    background:conic-gradient(from 215deg,#f7f9fc,#878f9a 14%,#eef1f5 30%,#4c535d 48%,#dde3ea 63%,#79828d 80%,#f7f9fc);
-    box-shadow:0 10px 26px rgba(0,0,0,.75), inset 0 2px 3px rgba(255,255,255,.85), inset 0 -3px 6px rgba(0,0,0,.55);
+    background:
+      repeating-conic-gradient(from 0deg, rgba(20,24,30,.85) 0deg 2deg, transparent 2deg 24deg),
+      conic-gradient(from 215deg,#f7f9fc,#878f9a 14%,#eef1f5 30%,#4c535d 48%,#dde3ea 63%,#79828d 80%,#f7f9fc);
+    box-shadow:0 12px 28px rgba(0,0,0,.8), inset 0 2px 3px rgba(255,255,255,.85), inset 0 -3px 6px rgba(0,0,0,.55);
   }
   .home-item .face{
-    position:absolute; inset:6.5%; border-radius:50%; overflow:hidden;
-    background:radial-gradient(circle at 36% 30%, #565e68 0%, #2b3038 58%, #171b21 100%);
-    box-shadow:inset 0 2px 7px rgba(255,255,255,.28), inset 0 -8px 16px rgba(0,0,0,.65);
+    position:absolute; inset:7.5%; border-radius:50%; overflow:hidden;
+    background:
+      radial-gradient(70% 46% at 30% 24%, rgba(200,210,224,.28), transparent 70%),
+      radial-gradient(circle at 38% 32%, #454c56 0%, #22262d 58%, #0c0e11 100%);
+    box-shadow:inset 0 0 0 2px rgba(210,220,232,.35), inset 0 2px 7px rgba(255,255,255,.22), inset 0 -10px 18px rgba(0,0,0,.7);
   }
   .home-item .face::after{
     content:""; position:absolute; inset:0; border-radius:50%; opacity:0;
-    background:radial-gradient(circle at 38% 30%, #ff7a66 0%, #e8112d 52%, #9e0018 100%);
+    background:radial-gradient(circle at 38% 30%, #ff7a66 0%, #e8112d 52%, #8f0016 100%);
     transition:opacity .4s;
   }
   .home-item .halo{
-    position:absolute; inset:-30%; border-radius:50%; opacity:0; pointer-events:none;
-    background:radial-gradient(circle, rgba(255,30,45,.85) 0%, rgba(220,0,30,.42) 42%, rgba(200,0,25,0) 70%);
-    filter:blur(6px); transition:opacity .45s;
+    position:absolute; inset:-32%; border-radius:50%; opacity:0; pointer-events:none;
+    background:radial-gradient(circle, rgba(255,30,45,.8) 0%, rgba(220,0,30,.38) 42%, rgba(200,0,25,0) 70%);
+    filter:blur(7px); transition:opacity .45s;
   }
-  /* 아이콘 테스트: 그림 없이 원 안에 한글 글자만 넣는다.
-     글자 크기는 원 지름(--disc) 비례라 가운데(원본 크기)에서 실제 비율로 테스트할 수 있고,
-     옆 원들은 캐러셀 축소 비율 그대로 작아진다. 6자 단어 기준 지름의 약 79% 폭. */
+  /* 원 안 한글 글자 테스트: 가운데 원본 크기에서 실제 비율로 확인 */
   .home-item .home-word{
     position:absolute; left:50%; top:50%; z-index:2;
     transform:translate(-50%,-50%);
-    white-space:nowrap; font-weight:900; letter-spacing:-.03em; line-height:1;
-    font-size:calc(var(--disc) * .132); color:#eef2f7;
+    white-space:nowrap; font-weight:700; letter-spacing:-.03em; line-height:1;
+    font-size:calc(var(--disc) * .125); color:#eef2f7;
     text-shadow:0 2px 4px rgba(0,0,0,.65);
     transition:color .35s;
   }
-  .home-item[data-home="nav"] .home-word{ font-size:calc(var(--disc) * .155); }
-  .home-item[data-home="settings"] .home-word{ font-size:calc(var(--disc) * .26); letter-spacing:.02em; }
+  .home-item[data-home="nav"] .home-word{ font-size:calc(var(--disc) * .148); }
+  .home-item[data-home="settings"] .home-word{ font-size:calc(var(--disc) * .25); letter-spacing:.02em; }
   .home-item[data-home="race"] .home-word{
     font-family:"Barlow Condensed","Noto Sans KR",sans-serif; font-style:italic;
-    font-size:calc(var(--disc) * .30); letter-spacing:.01em;
+    font-size:calc(var(--disc) * .29); letter-spacing:.01em;
   }
   .home-item.selected .face::after{ opacity:1; }
   .home-item.selected .halo{ opacity:1; }
   .home-item.selected .home-word{ color:#fff; }
   .home-item:focus-visible{ outline:2px solid #fff; outline-offset:5px; }
   .home-label{
-    text-align:center; color:#fff; font-size:29px; font-weight:700; letter-spacing:.01em;
-    min-height:42px; line-height:1.3; padding-bottom:2px;
+    flex:none; text-align:center; color:#fff; font-size:37px; font-weight:500; letter-spacing:.01em;
+    min-height:56px; line-height:1.25; padding:2px 12px 16px;
+    text-shadow:0 2px 8px rgba(0,0,0,.8);
   }
-  .home-label.race-label{ font-family:"Barlow Condensed",sans-serif; font-style:italic; font-size:34px; }
+  .home-label.race-label{ font-family:"Barlow Condensed","Noto Sans KR",sans-serif; font-style:italic; font-size:40px; }
 
-  .sp-chip{
-    font-size:13px; font-weight:700; color:#dbe3ff;
-    border:1px solid var(--line); background:rgba(19,26,54,.7);
-    padding:6px 13px; border-radius:999px; min-height:32px;
-    display:inline-flex; align-items:center;
+  /* ---------- 안쪽 화면 공통 틀 ---------- */
+  .stock-head{
+    display:flex; align-items:center; gap:14px; flex:none; min-height:64px;
+    padding:6px 20px 6px 14px;
+    background:linear-gradient(180deg,#0a0b0d,#000);
+    border-bottom:1px solid rgba(220,228,238,.55);
   }
-  button.sp-chip:hover{ border-color:#ff8fa0; color:#fff; }
-  .sp-chips{ display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; }
-  /* ---------- home inner screens ---------- */
-  #homeMain{ display:flex; flex-direction:column; flex:1; min-height:0; }
-  #homeInner{ display:flex; flex-direction:column; flex:1; min-height:0; }
-  #homeMain[hidden], #homeInner[hidden]{ display:none; }
-  .inner-head{
-    display:flex; align-items:center; gap:13px; padding-bottom:8px;
-    border-bottom:2px solid rgba(230,236,255,.75);
+  .stock-home-btn{
+    flex:none; width:44px; height:44px; padding:4px; border:none; background:transparent;
+    color:#fff; display:flex; align-items:center; justify-content:center;
   }
-  .inner-back{
-    border:1px solid var(--line); background:rgba(8,12,32,.6); border-radius:9px;
-    padding:7px 15px; font-weight:800; font-size:14px; min-height:38px;
+  .stock-home-btn svg{ width:34px; height:34px; display:block; }
+  .stock-head .sh-divider{ width:1px; height:42px; background:rgba(255,255,255,.4); flex:none; }
+  .stock-head .sh-icon{ flex:none; width:38px; height:38px; color:#eef2f7; display:flex; align-items:center; justify-content:center; }
+  .stock-head .sh-icon svg{ width:36px; height:36px; display:block; }
+  .stock-head .sh-title{ font-size:36px; font-weight:500; letter-spacing:-.01em; line-height:1.1; white-space:nowrap; }
+  .stock-head .spacer{ flex:1; }
+  .stock-head .st-icons{ gap:12px; }
+  .stock-head .st-icons svg{ height:18px; }
+  .stock-head .ih-clock{ font-family:"Barlow Condensed","Noto Sans KR",sans-serif; font-weight:600; font-size:40px; line-height:1; }
+  .stock-frame{ position:relative; flex:1; min-height:0; }
+  .stock-rails{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  .stock-back{
+    position:absolute; left:0; top:50%; transform:translateY(-50%); z-index:3;
+    width:56px; height:110px; padding:0; border:none; background:transparent;
+    color:#d7dee8; font-size:72px; font-weight:300; line-height:1;
+    text-shadow:0 2px 6px rgba(0,0,0,.9), 0 0 2px rgba(255,255,255,.6);
+    -webkit-tap-highlight-color:transparent;
   }
-  .inner-back:hover{ border-color:#ff8fa0; }
-  .inner-head .ih-title{ font-size:21px; font-weight:900; letter-spacing:-.01em; }
-  .inner-head .ih-virt{
-    font-size:11px; font-weight:900; color:#fff; background:var(--red);
-    padding:3px 9px; border-radius:999px;
+  .stock-back:hover{ color:#fff; }
+  .stock-body{
+    position:absolute; left:72px; right:30px; top:0; bottom:0;
+    overflow-y:auto; overflow-x:hidden; scrollbar-width:thin;
+    scrollbar-color:#c8102e rgba(255,255,255,.08);
+    padding-bottom:16px;
   }
-  .inner-head .spacer{ flex:1; }
-  .inner-head .ih-clock{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:25px; line-height:1; }
-  .inner-body{ flex:1; display:grid; grid-template-columns:196px 1fr; gap:16px; min-height:0; padding-top:13px; }
-  .inner-nav{ display:flex; flex-direction:column; gap:7px; }
-  .inner-nav button{
-    text-align:left; background:rgba(8,12,32,.5); border:1px solid var(--line);
-    border-radius:10px; padding:11px 15px; font-weight:800; font-size:15px; min-height:46px;
-    display:flex; justify-content:space-between; align-items:center; gap:8px;
+  .stock-body::-webkit-scrollbar{ width:5px; }
+  .stock-body::-webkit-scrollbar-track{ background:rgba(255,255,255,.07); }
+  .stock-body::-webkit-scrollbar-thumb{ background:#c8102e; border-radius:3px; }
+
+  /* 순정 목록: 큰 글자 한 줄, 얇은 구분선, 선택은 빨간 가로바 */
+  .stock-row{
+    display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+    min-height:66px; padding:8px 22px 8px 46px;
+    background:transparent; border:none; border-bottom:1px solid rgba(210,220,235,.20);
+    color:#f2f4f6; font-size:32px; font-weight:500; line-height:1.2; letter-spacing:-.01em;
+    -webkit-tap-highlight-color:transparent;
   }
-  .inner-nav button .arr{ color:var(--muted); }
-  .inner-nav button[aria-pressed="true"]{
-    background:linear-gradient(90deg,#b81530,#6d0a1d); border-color:#ff8fa0; color:#fff;
+  .stock-row .grow{ flex:1; min-width:0; }
+  .stock-row.dim{ color:#8d97a5; }
+  .stock-row:hover{ background:rgba(232,17,45,.28); }
+  .stock-row.dial-focus{
+    background:linear-gradient(90deg, rgba(232,17,45,.96) 0%, rgba(180,8,32,.88) 42%, rgba(90,4,18,.55) 78%, rgba(40,2,8,.18) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,90,110,.9), inset 0 -1px 0 rgba(255,60,85,.75) !important;
+    color:#fff;
   }
-  .inner-nav button[aria-pressed="true"] .arr{ color:#ffc9d1; }
-  .inner-pane{
-    min-height:0; overflow-y:auto; scrollbar-width:thin; padding-right:5px;
-    background:rgba(8,12,32,.45); border:1px solid var(--line); border-radius:12px;
-    padding:15px 18px;
+
+  /* 설정·즐겨찾기 탭: 금속 회색 탭, 선택 탭은 검정 */
+  .stock-tabs{ display:flex; align-items:stretch; gap:3px; padding:0 0 0 0; }
+  .stock-tab{
+    flex:1 1 0; min-width:0; min-height:54px; padding:6px 4px;
+    border:1px solid rgba(0,0,0,.65); border-bottom:none; border-radius:5px 5px 0 0;
+    background:linear-gradient(180deg,#c9ced4 0%,#9aa1a9 46%,#7d848d 54%,#a7adb5 100%);
+    color:#15181c; font-size:22px; font-weight:500; line-height:1.15; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75);
+    -webkit-tap-highlight-color:transparent;
   }
-  .inner-pane h3{ margin:0 0 4px; font-size:18px; font-weight:900; }
-  .inner-pane .pane-sub{ color:var(--muted); font-size:12.5px; margin-bottom:12px; }
+  .stock-tab[aria-pressed="true"]{
+    background:linear-gradient(180deg,#2b2f36,#0b0c0e 60%,#171a1f);
+    color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.28);
+  }
+  .stock-tab-arrow{
+    flex:0 0 44px; min-height:54px; padding:0;
+    border:1px solid rgba(0,0,0,.65); border-bottom:none; border-radius:5px 5px 0 0;
+    background:linear-gradient(180deg,#b7bcc3,#828a93 55%,#9ba1a9);
+    color:#3c424a; font-size:24px; font-weight:700; letter-spacing:-.18em;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+  }
+  .stock-tab.dial-focus{
+    background:linear-gradient(180deg,#2b2f36,#0b0c0e 60%,#171a1f); color:#fff;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.85), inset 0 -4px 0 #e8112d !important;
+  }
+  .stock-tab-arrow.dial-focus{
+    background:linear-gradient(180deg,#e8112d,#8f0016); color:#fff;
+  }
+
+  /* 안쪽 상세: 카드 없이 레일 사이 전체 폭 */
+  .inner-pane{ padding:6px 16px 22px 46px; }
+  .inner-pane h3{ display:none; }
+  .inner-pane .pane-sub{ display:none; } /* 순정처럼 제목 아래 설명줄 없이 바로 목록 */
   .list-row{
-    display:flex; align-items:center; gap:13px; width:100%; text-align:left;
-    background:transparent; border:none; border-bottom:1px solid rgba(160,175,230,.18);
-    padding:10px 4px; min-height:48px; font-size:14.5px;
+    display:flex; align-items:center; gap:14px; width:calc(100% + 46px); text-align:left;
+    margin-left:-46px; padding:9px 22px 9px 46px; min-height:62px;
+    background:transparent; border:none; border-bottom:1px solid rgba(210,220,235,.20);
+    color:#f2f4f6; font-size:20px;
+    -webkit-tap-highlight-color:transparent;
   }
   .list-row .grow{ flex:1; min-width:0; }
-  .list-row .nm{ font-weight:800; }
-  .list-row .ds{ color:var(--muted); font-size:12px; margin-top:1px; }
-  .list-row .rt{ color:var(--muted); font-size:12.5px; white-space:nowrap; }
-  .list-row.playing .nm{ color:var(--cyan); }
-  button.list-row:hover .nm{ color:#fff; text-decoration:underline; }
-  .avatar{
-    width:38px; height:38px; border-radius:50%; flex:none;
-    display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(180deg,#2a3568,#141b3d); border:1px solid var(--line);
-    font-weight:900; font-size:15px; color:#dbe3ff;
+  .list-row .nm{ font-size:27px; font-weight:500; line-height:1.22; }
+  .list-row .ds{ color:#9aa6b5; font-size:16px; margin-top:2px; line-height:1.35; }
+  .list-row .rt{ color:#c3ccd8; font-size:18px; white-space:nowrap; text-align:right; }
+  .list-row.playing .nm{ color:#fff; }
+  .list-row.playing{ background:linear-gradient(90deg, rgba(232,17,45,.55), rgba(90,4,18,.18) 75%, transparent); }
+  button.list-row:hover{ background:rgba(232,17,45,.28); }
+  .list-row.dial-focus{
+    background:linear-gradient(90deg, rgba(232,17,45,.96) 0%, rgba(180,8,32,.86) 46%, rgba(90,4,18,.5) 80%, rgba(40,2,8,.15) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,90,110,.9), inset 0 -1px 0 rgba(255,60,85,.7) !important;
+    color:#fff;
   }
-  .keypad-wrap{ display:grid; grid-template-columns:1fr 1.15fr; gap:18px; align-items:start; }
-  .dial-display{
-    font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:38px;
-    letter-spacing:.06em; min-height:52px; word-break:break-all; line-height:1.15;
+  .list-row.dial-focus .ds{ color:#ffd3da; }
+  .avatar{ display:none; }
+  .warn-chip{ font-size:18px; font-weight:500; color:#aeb8c6; white-space:nowrap; }
+  .warn-chip.ok{ color:#8ff0b6; }
+  .warn-chip.info{ color:#ffd98a; }
+  .pane-sec{
+    margin:22px 0 0 -46px; padding:10px 22px 8px 46px;
+    font-size:24px; font-weight:500; color:#fff;
+    border-bottom:1px solid rgba(210,220,235,.35);
   }
-  .dial-state{ color:var(--muted); font-size:13px; min-height:20px; margin-bottom:12px; }
-  .dial-state.calling{ color:var(--green); font-weight:800; }
-  .keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-  .keypad button{
-    background:rgba(19,26,54,.75); border:1px solid var(--line); border-radius:11px;
-    font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:25px;
-    min-height:52px; padding:5px 0 7px; line-height:1.05;
-  }
-  .keypad button small{ display:block; font-family:"Noto Sans KR",sans-serif; font-size:9px; color:var(--muted); letter-spacing:.18em; font-weight:700; }
-  .keypad button:hover{ border-color:rgba(205,215,255,.7); }
-  .call-btns{ display:flex; gap:9px; margin-top:14px; flex-wrap:wrap; }
-  .call-btn{
-    border-radius:999px; border:1px solid rgba(55,214,122,.6); min-height:46px;
-    background:linear-gradient(180deg,#1d9e57,#12703c); color:#fff;
-    font-weight:900; font-size:15px; padding:10px 26px;
-  }
-  .call-btn.end{ background:linear-gradient(180deg,#c21631,var(--red-dark)); border-color:#ff7286; }
-  .call-btn.ghost{ background:rgba(8,12,32,.6); border-color:var(--line); color:var(--muted); }
-  .freq-big{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:76px; line-height:1; }
-  .freq-big small{ font-size:21px; color:var(--muted); }
-  .freq-band{ position:relative; height:34px; margin:10px 2px 4px; }
-  .freq-band .rail{ position:absolute; left:0; right:0; top:15px; height:4px; border-radius:2px; background:rgba(255,255,255,.16); }
-  .freq-band .tick{ position:absolute; top:9px; width:2px; height:16px; background:rgba(205,215,255,.5); }
-  .freq-band .tick span{ position:absolute; top:18px; left:50%; transform:translateX(-50%); font-size:10.5px; color:var(--muted); font-family:"Barlow Condensed",sans-serif; font-weight:600; }
-  .freq-band .needle{ position:absolute; top:2px; width:4px; height:28px; margin-left:-2px; border-radius:2px; background:var(--red); box-shadow:0 0 10px rgba(224,30,55,.9); }
-  .preset-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:16px; }
-  .preset{
-    background:rgba(19,26,54,.7); border:1px solid var(--line); border-radius:11px;
-    padding:10px 8px; min-height:58px; text-align:center;
-  }
-  .preset .pf{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:24px; line-height:1.1; }
-  .preset .pn{ color:var(--muted); font-size:11.5px; font-weight:700; }
-  .preset[aria-pressed="true"]{ background:linear-gradient(180deg,#b81530,var(--red-dark)); border-color:#ff8fa0; }
-  .preset[aria-pressed="true"] .pn{ color:#ffc9d1; }
-  .seek-row{ display:flex; gap:9px; align-items:center; flex-wrap:wrap; margin-top:6px; }
-  .nowplaying{ display:flex; gap:20px; align-items:center; }
-  .disc{
-    width:128px; height:128px; border-radius:50%; flex:none; position:relative;
-    background:radial-gradient(circle, #0d1226 0 17%, #39406b 18% 20%, #171d3d 21% 62%, #232b57 63% 65%, #121833 66% 100%);
-    border:1px solid var(--line); box-shadow:0 14px 34px rgba(0,0,0,.55);
-  }
-  .disc::after{ content:""; position:absolute; inset:44%; border-radius:50%; background:var(--red); }
-  .disc.spin{ animation:discspin 5s linear infinite; }
-  @keyframes discspin{ to{ transform:rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce){ .disc.spin{ animation:none; } }
-  .np-title{ font-size:24px; font-weight:900; line-height:1.25; }
-  .np-artist{ color:var(--muted); font-size:14px; margin:3px 0 13px; }
-  .np-bar{ height:7px; border-radius:4px; background:rgba(255,255,255,.14); overflow:hidden; }
-  .np-bar .fill{ height:100%; width:0%; background:linear-gradient(90deg,var(--cyan),#3b5bdb); }
-  .np-times{ display:flex; justify-content:space-between; color:var(--muted); font-size:12px; margin-top:5px; font-family:"Barlow Condensed",sans-serif; font-weight:600; font-size:14px; }
-  .np-controls{ display:flex; gap:11px; align-items:center; margin-top:14px; }
-  .np-btn{
-    width:50px; height:50px; border-radius:50%; border:1px solid var(--line);
-    background:rgba(19,26,54,.8); font-size:17px; display:flex; align-items:center; justify-content:center;
-  }
-  .np-btn.main{ width:62px; height:62px; font-size:21px; background:linear-gradient(180deg,#c21631,var(--red-dark)); border-color:#ff7286; }
+  .status-pane{ text-align:center; padding:74px 20px 30px; }
+  .status-big{ font-size:36px; font-weight:500; line-height:1.25; margin-bottom:10px; }
+  .status-desc{ color:#aeb8c6; font-size:19px; line-height:1.55; margin-bottom:14px; word-break:keep-all; }
+
+  /* 설정 행: 왼쪽 큰 라벨, 오른쪽 눈금 슬라이더·선택 띠·체크 상자 */
   .set-row{
-    display:flex; align-items:center; gap:16px; padding:12px 2px;
-    border-bottom:1px solid rgba(160,175,230,.18); flex-wrap:wrap;
+    display:flex; align-items:center; gap:20px; width:calc(100% + 46px);
+    margin-left:-46px; padding:10px 22px 10px 46px; min-height:66px;
+    border-bottom:1px solid rgba(210,220,235,.20);
   }
-  .set-row .grow{ flex:1; min-width:170px; }
-  .set-row .nm{ font-weight:800; font-size:15px; }
-  .set-row .ds{ color:var(--muted); font-size:12px; margin-top:1px; line-height:1.5; }
-  .set-row output{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:21px; min-width:64px; text-align:right; }
-  .set-row input[type="range"]{ flex:1 1 150px; max-width:240px; }
-  .switch{
-    width:58px; height:32px; border-radius:999px; border:1px solid var(--line);
-    background:rgba(255,255,255,.12); position:relative; flex:none; padding:0; min-height:32px;
+  .set-row .grow{ flex:1; min-width:0; }
+  .set-row .nm{ font-size:28px; font-weight:500; line-height:1.22; }
+  .set-row .ds{ color:#9aa6b5; font-size:15.5px; margin-top:2px; line-height:1.4; }
+  .set-row:has(> .stock-slider:focus-within), .set-row:has(> .segmented .dial-focus){
+    background:linear-gradient(90deg, rgba(232,17,45,.92) 0%, rgba(160,7,29,.78) 48%, rgba(70,3,14,.4) 82%, transparent);
+    box-shadow:inset 0 1px 0 rgba(255,90,110,.9), inset 0 -1px 0 rgba(255,60,85,.7);
   }
-  .switch::after{
-    content:""; position:absolute; top:3px; left:3px; width:24px; height:24px;
-    border-radius:50%; background:#cdd7ff; transition:left .15s, background .15s;
+  .stock-slider{ flex:0 0 46%; display:flex; align-items:center; gap:10px; min-width:0; }
+  .stock-slider .ss-end{ color:#d7dee8; font-size:22px; font-weight:500; flex:none; }
+  .stock-slider .ss-wrap{ flex:1; min-width:0; position:relative; padding-top:20px; }
+  .stock-slider output{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    font-size:19px; font-weight:500; color:#fff; white-space:nowrap;
   }
-  .switch[aria-pressed="true"]{ background:linear-gradient(180deg,#1d9e57,#12703c); border-color:rgba(55,214,122,.7); }
-  .switch[aria-pressed="true"]::after{ left:29px; background:#fff; }
-  .stat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:11px; margin-bottom:13px; }
-  .stat-box{ background:rgba(19,26,54,.65); border:1px solid var(--line); border-radius:11px; padding:11px 14px; }
-  .stat-box .lb{ color:var(--muted); font-size:12px; font-weight:700; }
-  .stat-box .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:31px; line-height:1.15; }
-  .stat-box .vl small{ font-size:14px; color:var(--muted); }
-  .fuel-bars{ display:flex; align-items:flex-end; gap:3px; height:118px; padding-top:8px; }
-  .fuel-bars .bar{ flex:1; max-width:24px; border-radius:3px 3px 0 0; background:linear-gradient(180deg,#a9c6ff,#3b5bdb); min-height:4px; }
-  .warn-chip{
-    font-size:11px; font-weight:900; padding:3px 10px; border-radius:999px; white-space:nowrap;
-    border:1px solid var(--line); color:var(--muted);
+  .stock-slider .ss-ticks{
+    position:absolute; left:2px; right:2px; top:34px; height:7px; pointer-events:none;
+    background:repeating-linear-gradient(90deg, rgba(220,230,242,.75) 0 1.5px, transparent 1.5px 9.09%);
   }
-  .warn-chip.ok{ color:#8ff0b6; border-color:rgba(55,214,122,.55); }
-  .pane-sec{ margin:16px 0 2px; font-size:14px; font-weight:900; color:#dbe3ff; letter-spacing:.02em; }
-  .pane-sec:first-of-type{ margin-top:6px; }
-  .status-pane{ text-align:center; padding:30px 12px 22px; }
-  .status-big{ font-size:27px; font-weight:900; line-height:1.25; margin-bottom:8px; }
-  .status-desc{ color:var(--muted); font-size:13.5px; line-height:1.6; margin-bottom:14px; word-break:keep-all; }
-  .filter-chips{ display:flex; gap:7px; flex-wrap:wrap; margin-bottom:8px; }
-  .fav-race-bar{
-    display:flex; align-items:center; gap:10px; flex:none; margin-top:10px;
-    background:rgba(8,12,32,.5); border:1px solid var(--line); border-radius:11px; padding:8px 14px;
+  .stock-slider input[type="range"]{
+    -webkit-appearance:none; appearance:none; width:100%; height:30px; margin:0;
+    background:transparent; accent-color:#e8112d;
   }
-  .fav-race-bar .grow{ flex:1; min-width:0; }
-  .fav-race-bar .nm{ font-weight:900; font-size:14.5px; }
-  .fav-race-bar .ds{ color:var(--muted); font-size:12px; margin-top:1px; }
-  html:not([lang="ko"]) .inner-nav button{ font-size:13.5px; padding:9px 12px; line-height:1.25; }
-  .warn-chip.info{ color:#ffd98a; border-color:rgba(255,176,32,.55); }
+  .stock-slider input[type="range"]::-webkit-slider-runnable-track{
+    height:5px; border-radius:3px;
+    background:linear-gradient(180deg,#f2f5f8,#8d97a5 55%,#565e68);
+    box-shadow:0 1px 3px rgba(0,0,0,.8);
+  }
+  .stock-slider input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none; width:24px; height:24px; margin-top:-9.5px;
+    border-radius:50%; background:radial-gradient(circle at 38% 32%,#4a515b,#101216 70%);
+    border:2.5px solid #d7dee8; box-shadow:0 2px 6px rgba(0,0,0,.85);
+  }
+  .stock-slider input[type="range"]::-moz-range-track{
+    height:5px; border-radius:3px; background:linear-gradient(180deg,#f2f5f8,#8d97a5 55%,#565e68);
+  }
+  .stock-slider input[type="range"]::-moz-range-thumb{
+    width:20px; height:20px; border-radius:50%;
+    background:radial-gradient(circle at 38% 32%,#4a515b,#101216 70%);
+    border:2.5px solid #d7dee8; box-shadow:0 2px 6px rgba(0,0,0,.85);
+  }
+  .stock-slider input[type="range"].dial-focus{ outline:none !important; box-shadow:none !important; }
+  .stock-slider input[type="range"].dial-focus::-webkit-slider-thumb{ border-color:#ff5c72; box-shadow:0 0 0 4px rgba(232,17,45,.45), 0 2px 6px rgba(0,0,0,.85); }
+  .stock-slider input[type="range"].dial-focus.dial-adjust::-webkit-slider-thumb{ border-color:#ffb020; box-shadow:0 0 0 4px rgba(255,176,32,.5), 0 2px 6px rgba(0,0,0,.85); }
+  .segmented{
+    flex:0 0 46%; display:flex; min-width:0; overflow:hidden;
+    background:rgba(5,6,8,.82); border:1px solid rgba(210,220,235,.28); border-radius:4px;
+  }
+  .seg-btn{
+    flex:1 1 0; min-width:0; min-height:46px; padding:6px 8px;
+    background:transparent; border:none; border-left:1px solid rgba(210,220,235,.22);
+    color:#e8edf3; font-size:23px; font-weight:500; line-height:1.2; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  .seg-btn:first-child{ border-left:none; }
+  .seg-btn[aria-pressed="true"]{
+    background:linear-gradient(180deg,#f02a42,#b00822 55%,#7d0418); color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,150,165,.8);
+  }
+  .seg-btn.dial-focus{ box-shadow:inset 0 0 0 2.5px #fff; }
+  .choice-row .radio{
+    flex:none; width:24px; height:24px; border-radius:50%;
+    border:2.5px solid #c3ccd8; position:relative;
+  }
+  .choice-row[aria-pressed="true"] .radio::after{
+    content:""; position:absolute; inset:4px; border-radius:50%; background:#e8112d;
+  }
+  .check-box{
+    flex:none; width:34px; height:34px; padding:0; border-radius:3px;
+    border:2.5px solid #c3ccd8; background:rgba(5,6,8,.7); color:#fff;
+    font-size:25px; font-weight:700; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .check-box[aria-pressed="false"]{ color:transparent; }
+  .check-box.dial-focus{ border-color:#ff5c72; box-shadow:0 0 0 4px rgba(232,17,45,.45) !important; }
+  .sp-chip{
+    min-height:46px; padding:7px 22px; border-radius:4px;
+    border:1px solid rgba(210,220,235,.3); background:rgba(5,6,8,.82);
+    color:#e8edf3; font-size:21px; font-weight:500; white-space:nowrap;
+  }
+  .filter-chips{ display:flex; gap:0; margin:10px 0 4px; }
+  .filter-chips .sp-chip{ border-radius:0; }
+  .filter-chips .sp-chip:first-child{ border-radius:4px 0 0 4px; }
+  .filter-chips .sp-chip:last-child{ border-radius:0 4px 4px 0; border-left:none; }
+  .pill-btn{
+    border-radius:4px; border:1px solid rgba(210,220,235,.35);
+    background:linear-gradient(180deg,#2b2f36,#101216); color:#f2f4f6;
+    padding:9px 24px; font-size:21px; font-weight:500; min-height:48px; white-space:nowrap;
+  }
+  .pill-btn:hover, .pill-btn.dial-focus{
+    background:linear-gradient(180deg,#f02a42,#8f0016); border-color:#ff7286; color:#fff;
+  }
+  .call-btns{ display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; }
+  .call-btn{
+    border-radius:4px; border:1px solid rgba(210,220,235,.35); min-height:54px;
+    background:linear-gradient(180deg,#2e9e5b,#146c39); color:#fff;
+    font-size:23px; font-weight:500; padding:10px 34px;
+  }
+  .call-btn.end{ background:linear-gradient(180deg,#f02a42,#8f0016); border-color:#ff7286; }
+  .call-btn.ghost{ background:linear-gradient(180deg,#2b2f36,#101216); color:#e8edf3; }
+  .call-btn.dial-focus, .sp-chip.dial-focus{ box-shadow:inset 0 0 0 2.5px #fff !important; }
+
+  /* 전화 걸기: 오른쪽 숫자판, 왼쪽 번호 */
+  .keypad-wrap{ display:grid; grid-template-columns:1fr 1.05fr; gap:30px; align-items:start; padding-top:16px; }
+  .dial-display{ font-size:46px; font-weight:500; letter-spacing:.04em; min-height:60px; word-break:break-all; line-height:1.2; }
+  .dial-state{ color:#aeb8c6; font-size:18px; min-height:26px; margin-bottom:10px; }
+  .dial-state.calling{ color:#8ff0b6; }
+  .keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+  .keypad button{
+    background:linear-gradient(180deg,rgba(52,58,68,.75),rgba(12,14,18,.85));
+    border:1px solid rgba(210,220,235,.25); border-radius:3px;
+    font-size:32px; font-weight:500; color:#fff;
+    min-height:60px; padding:5px 0 7px; line-height:1.05;
+  }
+  .keypad button small{ display:block; font-size:10px; color:#9aa6b5; letter-spacing:.22em; font-weight:500; }
+  .keypad button:hover, .keypad button.dial-focus{
+    background:linear-gradient(180deg,#f02a42,#8f0016); border-color:#ff7286;
+  }
+  .keypad button:hover small, .keypad button.dial-focus small{ color:#ffd3da; }
+
+  /* 라디오: 큰 주파수 + 아래 프리셋 띠 */
+  .freq-big{ font-size:104px; font-weight:300; line-height:1.02; padding-top:12px; }
+  .freq-big small{ font-size:30px; color:#aeb8c6; }
+  .freq-band{ position:relative; height:40px; margin:16px 2px 6px; }
+  .freq-band .rail{ position:absolute; left:0; right:0; top:16px; height:4px; border-radius:2px; background:linear-gradient(90deg,#565e68,#c3ccd8,#565e68); }
+  .freq-band .tick{ position:absolute; top:9px; width:2px; height:17px; background:rgba(220,230,242,.6); }
+  .freq-band .tick span{ position:absolute; top:20px; left:50%; transform:translateX(-50%); font-size:14px; color:#9aa6b5; }
+  .freq-band .needle{ position:absolute; top:0; width:4px; height:34px; margin-left:-2px; border-radius:2px; background:#e8112d; box-shadow:0 0 10px rgba(232,17,45,.9); }
+  .seek-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:34px; }
+  .preset-grid{ display:grid; grid-template-columns:repeat(6,1fr); gap:3px; margin-top:22px; }
+  .preset{
+    background:linear-gradient(180deg,rgba(52,58,68,.7),rgba(10,12,15,.88));
+    border:1px solid rgba(210,220,235,.25); border-radius:3px;
+    padding:10px 4px; min-height:70px; text-align:center; color:#f2f4f6;
+  }
+  .preset .pf{ font-size:29px; font-weight:500; line-height:1.12; }
+  .preset .pn{ color:#9aa6b5; font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .preset[aria-pressed="true"]{ background:linear-gradient(180deg,#f02a42,#8f0016); border-color:#ff7286; }
+  .preset[aria-pressed="true"] .pn{ color:#ffd3da; }
+  .preset.dial-focus{ box-shadow:inset 0 0 0 2.5px #fff !important; }
+
+  /* 오디오 재생: 왼쪽 네모 그림 자리(직접 그린 음표), 오른쪽 곡 정보 */
+  .nowplaying{ display:flex; gap:34px; align-items:center; padding-top:26px; }
+  .disc{
+    width:196px; height:196px; flex:none; position:relative; border-radius:4px;
+    background:
+      radial-gradient(80% 60% at 28% 20%, rgba(200,210,224,.3), transparent 70%),
+      linear-gradient(150deg,#333a44,#101216 70%);
+    border:1px solid rgba(210,220,235,.4);
+    box-shadow:0 16px 36px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .disc::after{
+    content:"♪"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:104px; color:#d7dee8; text-shadow:0 3px 10px rgba(0,0,0,.8);
+  }
+  .np-title{ font-size:38px; font-weight:500; line-height:1.22; }
+  .np-artist{ color:#aeb8c6; font-size:20px; margin:6px 0 20px; }
+  .np-bar{ height:6px; border-radius:3px; background:rgba(255,255,255,.18); overflow:hidden; }
+  .np-bar .fill{ height:100%; width:0%; background:#e8112d; }
+  .np-times{ display:flex; justify-content:space-between; color:#9aa6b5; margin-top:7px; font-size:17px; }
+  .np-controls{ display:flex; gap:14px; align-items:center; margin-top:20px; }
+  .np-btn{
+    width:58px; height:58px; border-radius:50%; border:1.5px solid rgba(210,220,235,.45);
+    background:radial-gradient(circle at 38% 30%,#454c56,#14171c 72%);
+    color:#fff; font-size:20px; display:flex; align-items:center; justify-content:center;
+  }
+  .np-btn.main{ width:72px; height:72px; font-size:25px; background:radial-gradient(circle at 38% 30%,#ff7a66,#c00824 60%,#7d0418); border-color:#ff8fa0; }
+  .np-btn.dial-focus{ box-shadow:0 0 0 3px #fff !important; }
+
+  /* 연비·차량 상태: 상자 없이 칸 나누기 + 막대 그래프 */
+  .stat-grid{ display:grid; grid-template-columns:repeat(3,1fr); margin:8px 0 4px; }
+  .stat-box{ padding:14px 18px 14px 0; border-bottom:1px solid rgba(210,220,235,.2); min-width:0; }
+  .stat-box .lb{ color:#9aa6b5; font-size:17px; font-weight:500; white-space:nowrap; }
+  .stat-box .vl{ font-size:40px; font-weight:400; line-height:1.18; white-space:nowrap; }
+  .stat-box .vl small{ font-size:19px; color:#9aa6b5; }
+  .fuel-bars{
+    display:flex; align-items:flex-end; gap:3px; height:150px; padding-top:14px; margin-top:10px;
+    border-bottom:2px solid rgba(220,230,242,.55);
+    background:repeating-linear-gradient(0deg, transparent 0 36px, rgba(210,220,235,.14) 36px 37px);
+  }
+  .fuel-bars .bar{ flex:1; max-width:26px; background:linear-gradient(180deg,#e6ecf3,#7d8aa0); min-height:4px; }
+  .stock-map{ width:100%; height:228px; display:block; margin:10px 0 2px; border:1px solid rgba(210,220,235,.3); background:#0d1013; }
+  .fav-race-row .nm{ font-size:27px; }
+
+  /* 나침반: 직접 그린 원·눈금·바늘 + 한글 방위 */
+  .compass-wrap{ display:flex; align-items:center; gap:44px; padding:14px 6px 0 10px; }
+  .compass-svg{ width:308px; height:308px; flex:none; display:block;
+    filter:drop-shadow(0 16px 30px rgba(0,0,0,.65)); }
+  .compass-info{ flex:1; min-width:0; }
+  .compass-dir{ font-size:64px; font-weight:500; line-height:1.1; }
+  .compass-deg{ font-size:40px; font-weight:400; color:#d7dee8; margin-top:4px; }
+  .compass-sub{ color:#9aa6b5; font-size:19px; margin-top:16px; line-height:1.55; word-break:keep-all; }
+
+  /* 안쪽 다이얼 포커스: 시안 링 대신 순정 빨간 바·흰 테두리 */
+  #homeInner .dial-focus{ outline:none !important; }
+  #homeInner .stock-back.dial-focus, #homeInner .stock-home-btn.dial-focus{
+    color:#ff5c72; box-shadow:none !important; text-shadow:0 0 14px rgba(232,17,45,.9);
+  }
+  html:not([lang="ko"]) .stock-row{ font-size:27px; }
+  html:not([lang="ko"]) .stock-tab{ font-size:21px; }
+  html:not([lang="ko"]) .set-row .nm{ font-size:23px; }
+  html:not([lang="ko"]) .stock-head .sh-title{ font-size:30px; }
 
   /* ---------- controls below screen ---------- */
   .controls{
@@ -1282,7 +1469,7 @@
           </div>
 
           <div class="home-carousel" id="homeMenu" role="listbox" aria-label="메인 메뉴">
-            <svg class="home-arc" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 168 Q500 -30 1010 168"/></svg>
+            <svg class="home-arc" viewBox="0 0 1000 230" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 226 Q500 -60 1020 226"/></svg>
             <button class="home-item" data-home="apps" role="option" aria-selected="false" aria-label="어플리케이션">
               <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
               <span class="home-word" aria-hidden="true">어플리케이션</span>
@@ -1578,26 +1765,18 @@
   </div>
 
   <div class="dial-row">
-    <nav class="tabs" role="tablist" aria-label="Race 화면 탭">
-      <button class="tab" role="tab" aria-selected="true" data-page="home">홈</button>
-      <button class="tab" role="tab" aria-selected="false" data-page="gauge">게이지</button>
-      <button class="tab" role="tab" aria-selected="false" data-page="rpm">RPM 바 1</button>
-      <button class="tab" role="tab" aria-selected="false" data-page="rpm2">RPM 바 2</button>
-      <button class="tab" role="tab" aria-selected="false" data-page="circuit">서킷 · 랩 기록</button>
-      <button class="tab" role="tab" aria-selected="false" data-page="scanner">스캐너</button>
-      <button class="tab" role="tab" aria-selected="false" data-page="fuel">연비 모니터</button>
-      <button class="tab" role="tab" aria-selected="false" data-page="settings">설정</button>
-    </nav>
+    <!-- Race 진입은 홈 화면 원에서만. 아래 탭으로 바로 들어가는 경로는 없다. -->
     <div class="commander">
       <div class="cmd-text">
         <b>커맨더 다이얼</b>
         <span>돌리면 항목 · 가운데 선택</span>
         <span>상하좌우로 밀면 이동·전환</span>
+        <span>Race는 홈 원에서 진입</span>
       </div>
       <div class="cmd-cluster" role="group" aria-label="커맨더 콘솔 버튼">
         <button type="button" class="cmd-console-btn" id="cmdMusicBtn" aria-label="음악 — 엔터테인먼트 열기"><span class="cmd-ico" aria-hidden="true">♪</span><span>음악</span></button>
         <button type="button" class="cmd-console-btn" id="cmdHomeBtn" aria-label="홈 — 메인 화면으로"><span class="cmd-ico" aria-hidden="true">⌂</span><span>홈</span></button>
-        <button type="button" class="cmd-console-btn" id="cmdNavBtn" aria-label="내비게이션 — Race 게이지 열기"><span class="cmd-nav-txt">NAV</span></button>
+        <button type="button" class="cmd-console-btn" id="cmdNavBtn" aria-label="내비게이션 — 나침반 열기"><span class="cmd-nav-txt">NAV</span></button>
         <button type="button" class="cmd-push" id="cmdPushL" data-push="-1" aria-label="다이얼 왼쪽으로 밀기 — 이전 화면">◀</button>
         <div class="cmd-knob" id="cmdKnob" tabindex="0" role="slider" aria-label="커맨더 다이얼 — 돌리면 항목 이동, 상하로 밀면 항목 이동, 좌우로 밀면 화면 전환, 가운데 누르면 선택" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
           <div class="cmd-rotor" id="cmdRotor"><span class="cmd-notch" aria-hidden="true"></span></div>
@@ -2169,7 +2348,7 @@
     tabs.forEach(function(t){ t.setAttribute("aria-selected", t.dataset.page===name ? "true":"false"); });
     document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
     $("page-"+name).classList.add("active");
-    $("cmu").classList.toggle("home-mode", name==="home" && !(typeof IN!=="undefined" && IN.menu));
+    $("cmu").classList.toggle("home-mode", name==="home");
     if(name==="fuel") drawFuel();
     if(typeof dialRefresh === "function") dialRefresh(); /* 새 화면의 다이얼 포커스 표시 */
   }
@@ -2184,7 +2363,7 @@
     { id:"apps", label:"어플리케이션", subs:["연비 모니터","차량 상태 모니터","Apple CarPlay","Android Auto"] },
     { id:"ent", label:"엔터테인먼트", subs:["FM","AM","SiriusXM","USB","블루투스 오디오","AUX"] },
     { id:"comm", label:"커뮤니케이션", subs:["전화 걸기","연락처","통화 기록","문자 메시지","이메일"] },
-    { id:"nav", label:"내비게이션", subs:["지도","목적지","경로 안내"] },
+    { id:"nav", label:"내비게이션", subs:["나침반","지도","목적지","경로 안내"] },
     { id:"race", label:"Race", subs:["게이지","RPM 바 1","RPM 바 2","서킷 · 랩 기록","스캐너","연비 모니터"] },
     { id:"settings", label:"설정", subs:["디스플레이","사운드","차량 설정","기기","시스템"] }
   ];
@@ -2197,8 +2376,9 @@
       var off = ((i - homeIdx + 8) % HOME.length) - 2; // -2..3 around center (6개 전부 화면 안)
       var dist = Math.abs(off);
       el.style.setProperty("--off", off);
-      el.style.setProperty("--y", (dist===0 ? -14 : dist===1 ? 16 : dist===2 ? 52 : 78) + "px");
-      el.style.setProperty("--s", dist===0 ? 1 : dist===1 ? .62 : dist===2 ? .45 : .36);
+      el.style.setProperty("--x", (off===3 ? 44.2 : off * 16.4) + "cqw"); /* 맨 오른쪽 원도 화면 안에 */
+      el.style.setProperty("--y", (dist===0 ? -20 : dist===1 ? 32 : dist===2 ? 82 : 110) + "px");
+      el.style.setProperty("--s", dist===0 ? 1 : dist===1 ? .80 : dist===2 ? .60 : .47);
       el.style.zIndex = 10 - dist;
       el.classList.toggle("selected", i===homeIdx);
       el.setAttribute("aria-selected", i===homeIdx ? "true":"false");
@@ -2223,7 +2403,7 @@
 
   /* ----- inner screen state (all simulated) ----- */
   var IN = {
-    menu:null, sub:0,
+    menu:null, sub:0, level:"list",
     dial:"", calling:false, callStart:0, contactSel:0, msgSel:-1, emailSel:-1,
     callFilter:"all", deviceSearch:false,
     freq:95.9, preset:3, amFreq:900, amPreset:2, track:2, playing:true, source:"USB",
@@ -2277,22 +2457,40 @@
   function switchHtml(key, label, desc){
     return '<div class="set-row"><div class="grow"><div class="nm">'+label+'</div>' +
       (desc?'<div class="ds">'+desc+'</div>':"")+'</div>' +
-      '<button class="switch" data-act="toggle" data-k="'+key+'" aria-pressed="'+IN.set[key]+'" aria-label="'+label+'"></button></div>';
+      '<button class="check-box" data-act="toggle" data-k="'+key+'" aria-pressed="'+IN.set[key]+'" aria-label="'+label+'">✓</button></div>';
   }
   function sliderHtml(key, label, desc, min, max, unit){
     return '<div class="set-row"><div class="grow"><div class="nm">'+label+'</div>' +
       (desc?'<div class="ds">'+desc+'</div>':"")+'</div>' +
-      '<input type="range" data-set="'+key+'" data-unit="'+unit+'" min="'+min+'" max="'+max+'" value="'+IN.set[key]+'" aria-label="'+label+'">' +
-      '<output id="val-'+key+'">'+IN.set[key]+unit+'</output></div>';
+      '<span class="stock-slider"><span class="ss-end" aria-hidden="true">−</span>' +
+      '<span class="ss-wrap"><output id="val-'+key+'" style="left:'+((IN.set[key]-min)/(max-min)*100)+'%">'+IN.set[key]+unit+'</output>' +
+      '<span class="ss-ticks" aria-hidden="true"></span>' +
+      '<input type="range" data-set="'+key+'" data-unit="'+unit+'" min="'+min+'" max="'+max+'" value="'+IN.set[key]+'" aria-label="'+label+'"></span>' +
+      '<span class="ss-end" aria-hidden="true">+</span></span></div>';
   }
   function choiceHtml(key, label, options){
+    if(options.length > 3){ /* 언어처럼 긴 선택지는 순정처럼 목록으로 */
+      return '<div class="set-row"><div class="grow"><div class="nm">'+label+'</div></div></div>' +
+        options.map(function(o){
+          return '<button class="list-row choice-row" data-act="choice" data-k="'+key+'" data-v="'+o+'" aria-pressed="'+(IN.set[key]===o)+'">' +
+            '<span class="radio" aria-hidden="true"></span><span class="grow"><span class="nm">'+o+'</span></span></button>';
+        }).join("");
+    }
     return '<div class="set-row"><div class="grow"><div class="nm">'+label+'</div></div>' +
-      '<span class="sp-chips" style="flex:1 1 240px;min-width:0">' + options.map(function(o){
-        return '<button class="sp-chip" data-act="choice" data-k="'+key+'" data-v="'+o+'" ' +
-          'style="'+(IN.set[key]===o?"background:linear-gradient(180deg,#b81530,var(--red-dark));border-color:#ff8fa0;color:#fff":"")+'">'+o+'</button>';
+      '<span class="segmented">' + options.map(function(o){
+        return '<button class="seg-btn" data-act="choice" data-k="'+key+'" data-v="'+o+'" aria-pressed="'+(IN.set[key]===o)+'">'+o+'</button>';
       }).join("") + '</span></div>';
   }
 
+  /* 나침반 방위: 실제 수신 방위가 있으면 그 값, 없으면 가상 조향으로 움직인다 */
+  function compassHeading(){
+    if(typeof LIVE!=="undefined" && LIVE.heading!=null) return ((LIVE.heading % 360) + 360) % 360;
+    return ((S.steer * 2.4) % 360 + 360) % 360;
+  }
+  function compassDir(hd){
+    var dirs = ["북","북동","동","남동","남","남서","서","북서"];
+    return dirs[Math.round(hd / 45) % 8] + "쪽";
+  }
   function paneHtml(){
     var menu = IN.menu, sub = HOME.filter(function(m){return m.id===menu;})[0].subs[IN.sub];
     var h = "";
@@ -2339,7 +2537,7 @@
         '<div class="filter-chips">' +
         [["all","모든 통화"],["missed","부재중 전화"]].map(function(f){
           return '<button class="sp-chip" data-act="callfilter" data-v="'+f[0]+'" aria-pressed="'+(IN.callFilter===f[0])+'" ' +
-            'style="'+(IN.callFilter===f[0]?"background:linear-gradient(180deg,#b81530,var(--red-dark));border-color:#ff8fa0;color:#fff":"")+'">'+f[1]+'</button>';
+            'style="'+(IN.callFilter===f[0]?"background:linear-gradient(180deg,#f02a42,#8f0016);border-color:#ff7286;color:#fff":"")+'">'+f[1]+'</button>';
         }).join("") + '</div>' +
         logs.map(function(x){
           return '<div class="list-row"><span class="avatar">'+x[0][0]+'</span>' +
@@ -2440,7 +2638,7 @@
         '<div class="fuel-bars" aria-hidden="true">' + hist.map(function(v){
           return '<div class="bar" style="height:'+clamp(v/28*100,4,100)+'%"></div>';
         }).join("") + '</div>' +
-        '<div class="call-btns"><button class="pill-btn" data-act="goto" data-page="fuel">Race 연비 모니터 화면 열기</button></div>';
+        '';
     }
     else if(menu==="apps" && sub==="차량 상태 모니터"){
       h = '<h3>차량 상태 모니터</h3><div class="pane-sub">가상 차량 상태 · 실시간 시뮬레이션 값</div>' +
@@ -2466,8 +2664,50 @@
         '<div class="status-desc">가상 화면 · 실제 기기와 연결되지 않았습니다</div>' +
         '<span class="warn-chip info">안내</span></div>';
     }
+    else if(menu==="nav" && sub==="나침반"){
+      var hd = compassHeading();
+      var ticks = "";
+      for(var ti=0; ti<24; ti++){
+        var ta = ti * 15 * Math.PI / 180, tl = ti % 6 === 0 ? 20 : 11;
+        ticks += '<line x1="'+(160+Math.sin(ta)*138)+'" y1="'+(160-Math.cos(ta)*138)+
+          '" x2="'+(160+Math.sin(ta)*(138-tl))+'" y2="'+(160-Math.cos(ta)*(138-tl))+
+          '" stroke="'+(ti===0?"#e8112d":"#c3ccd8")+'" stroke-width="'+(ti%6===0?4:2.4)+'"/>';
+      }
+      h = '<h3>나침반</h3><div class="pane-sub">가상 나침반</div>' +
+        '<div class="compass-wrap">' +
+        '<svg class="compass-svg" viewBox="0 0 320 320" aria-hidden="true">' +
+        '<defs><radialGradient id="compassFace" cx="38%" cy="30%" r="80%">' +
+        '<stop offset="0" stop-color="#454c56"/><stop offset=".58" stop-color="#22262d"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient>' +
+        '<linearGradient id="compassRing" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="#f2f5f8"/><stop offset=".45" stop-color="#7d848d"/><stop offset=".72" stop-color="#dde3ea"/><stop offset="1" stop-color="#565e68"/></linearGradient></defs>' +
+        '<circle cx="160" cy="160" r="154" fill="url(#compassRing)"/>' +
+        '<circle cx="160" cy="160" r="144" fill="url(#compassFace)"/>' + ticks +
+        '<text x="160" y="52" text-anchor="middle" font-size="34" font-weight="700" fill="#ff5c72">북</text>' +
+        '<text x="272" y="172" text-anchor="middle" font-size="30" fill="#e8edf3">동</text>' +
+        '<text x="160" y="292" text-anchor="middle" font-size="30" fill="#e8edf3">남</text>' +
+        '<text x="48" y="172" text-anchor="middle" font-size="30" fill="#e8edf3">서</text>' +
+        '<g id="compassNeedle" transform="rotate('+hd+' 160 160)">' +
+        '<path d="M160 44 L176 160 L160 146 L144 160 Z" fill="#e8112d"/>' +
+        '<path d="M160 276 L176 160 L160 174 L144 160 Z" fill="#d7dee8"/></g>' +
+        '<circle cx="160" cy="160" r="15" fill="#14171c" stroke="#d7dee8" stroke-width="3"/>' +
+        '</svg>' +
+        '<div class="compass-info"><div class="compass-dir" id="compassDir">'+compassDir(hd)+'</div>' +
+        '<div class="compass-deg num" id="compassDeg">'+Math.round(hd)+'°</div>' +
+        '<div class="compass-sub">GPS 상태 · '+(typeof LIVE!=="undefined" && LIVE.heading!=null ? "측위 중" : "측위 대기")+' (가상)</div></div></div>';
+    }
     else if(menu==="nav" && sub==="지도"){
       h = '<h3>지도</h3><div class="pane-sub">가상 지도 · 실제 내비게이션이 아닙니다</div>' +
+        '<svg class="stock-map" viewBox="0 0 640 228" preserveAspectRatio="none" aria-hidden="true">' +
+        '<rect width="640" height="228" fill="#0d1013"/>' +
+        '<path d="M0 52 H640 M0 128 H640 M0 196 H640 M96 0 V228 M248 0 V228 M420 0 V228 M548 0 V228" stroke="#2c333c" stroke-width="13"/>' +
+        '<path d="M0 52 H640 M0 128 H640 M0 196 H640 M96 0 V228 M248 0 V228 M420 0 V228 M548 0 V228" stroke="#454f5a" stroke-width="2" stroke-dasharray="10 8"/>' +
+        '<path d="M-10 210 C140 170 210 150 320 128 C440 104 540 70 650 18" fill="none" stroke="#5b6673" stroke-width="17"/>' +
+        '<path d="M96 228 V128 H320 C440 128 500 84 548 52" fill="none" stroke="#e8112d" stroke-width="6"/>' +
+        '<circle cx="96" cy="196" r="10" fill="#fff"/><circle cx="96" cy="196" r="5" fill="#e8112d"/>' +
+        '<path d="M548 18 c-13 0-21 9-21 20 0 15 21 34 21 34 s21-19 21-34 c0-11-8-20-21-20z" fill="#e8112d"/><circle cx="548" cy="38" r="7" fill="#fff"/>' +
+        '<text x="116" y="190" fill="#c3ccd8" font-size="17">현재 위치</text>' +
+        '<text x="470" y="96" fill="#c3ccd8" font-size="17">목적지</text>' +
+        '<text x="262" y="44" fill="#7d8794" font-size="15">가상 도로</text></svg>' +
         '<div class="stat-grid">' +
         '<div class="stat-box"><div class="lb">현재 위치</div><div class="vl">가상 좌표</div></div>' +
         '<div class="stat-box"><div class="lb">방위</div><div class="vl num">--°</div></div>' +
@@ -2500,9 +2740,7 @@
       h = '<h3>디스플레이</h3><div class="pane-sub">가상 화면 설정 · 실제 CMU에는 적용되지 않습니다</div>' +
         sliderHtml("brightness","밝기","",0,100,"%") +
         sliderHtml("contrast","대비","",0,100,"%") +
-        choiceHtml("night","주간 / 야간 모드",["자동","주간","야간"]) +
-        '<div class="set-row"><div class="grow"><div class="nm">Race 배경 테마</div><div class="ds">Race 설정 화면에서 바꿀 수 있습니다</div></div>' +
-        '<button class="pill-btn" data-act="goto" data-page="settings">Race 설정 열기</button></div>';
+        choiceHtml("night","주간 / 야간 모드",["자동","주간","야간"]);
     }
     else if(menu==="settings" && sub==="사운드"){
       h = '<h3>사운드</h3><div class="pane-sub">가상 오디오 설정</div>' +
@@ -2517,9 +2755,7 @@
         switchHtml("doorLock","도어 잠금 알림","잠금 시 방향지시등 점멸 (가상)") +
         switchHtml("autoLock","주행 중 자동 잠금","속도가 오르면 도어가 잠깁니다 (가상)") +
         switchHtml("welcome","웰컴 라이트","잠금 해제 시 라이트 점등 (가상)") +
-        switchHtml("wiper","자동 와이퍼","빗물 감지 시 자동 작동 (가상)") +
-        '<div class="set-row"><div class="grow"><div class="nm">Race 가상 설정</div><div class="ds">차량 색상 · 배경 테마 · G 감도 · 시프트 포인트</div></div>' +
-        '<button class="pill-btn" data-act="goto" data-page="settings">Race 설정 열기</button></div>';
+        switchHtml("wiper","자동 와이퍼","빗물 감지 시 자동 작동 (가상)");
     }
     else if(menu==="settings" && sub==="기기"){
       h = '<h3>기기</h3><div class="pane-sub">블루투스 기기 (가상)</div>' +
@@ -2540,22 +2776,68 @@
     return h;
   }
 
+  /* 순정 틀: 검은 헤더(집·아이콘·제목·시계) + 은색 곡선 레일 + 왼쪽 ‹.
+     아이콘은 직접 그린 도형(SVG 선·면)만 쓰고 순정 이미지는 넣지 않는다. */
+  function menuIcon(id){
+    var paths = {
+      apps:'<rect x="13" y="7" width="17" height="21" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="7" y="12" width="17" height="21" rx="2" fill="#0b0c0e" stroke="currentColor" stroke-width="2.4"/><text x="15.5" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">A</text>',
+      ent:'<path d="M15 29 V9 l15-4 v19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="10.5" cy="29" rx="5" ry="4" fill="currentColor"/><ellipse cx="25.5" cy="24" rx="5" ry="4" fill="currentColor"/>',
+      comm:'<path d="M7 6 h26 v20 H19 l-8 7 v-7 H7 z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 12 c1 6 5 10 11 11 l2-4 -5-2 -2 2 c-2-1-3-2-4-4 l2-2 -2-5 z" fill="currentColor"/>',
+      nav:'<path d="M6 10 l9-3 10 3 9-3 v23 l-9 3-10-3-9 3 z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 7 v23 M25 10 v23" stroke="currentColor" stroke-width="2"/><circle cx="25" cy="17" r="4.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="25" cy="17" r="1.6" fill="currentColor"/>',
+      settings:'<circle cx="20" cy="20" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 4 v6 M20 30 v6 M4 20 h6 M30 20 h6 M9 9 l4.2 4.2 M26.8 26.8 L31 31 M31 9 l-4.2 4.2 M13.2 26.8 L9 31" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+      fav:'<path d="M20 5 l4.4 9.4 10.2 1.3-7.5 7 1.9 10.1-9-5-9 5 1.9-10.1-7.5-7 10.2-1.3z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>'
+    };
+    return '<svg viewBox="0 0 40 40" aria-hidden="true">'+(paths[id]||paths.apps)+'</svg>';
+  }
+  function stockHead(title, iconId){
+    return '<div class="stock-head">' +
+      '<button class="stock-home-btn" data-act="gohome" aria-label="홈">' +
+      '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 19 L20 5 L35 19 M10 16 V34 H17 V24 H23 V34 H30 V16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '<span class="sh-divider" aria-hidden="true"></span>' +
+      '<span class="sh-icon" aria-hidden="true">'+menuIcon(iconId)+'</span>' +
+      '<span class="sh-title">'+title+'</span>' +
+      '<span class="spacer"></span>' +
+      '<span class="bt-ind" data-bt-ind role="status" aria-label="블루투스 연결됨"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71L12.29 12zM13 5.83l1.88 1.88L13 9.59zm1.88 10.46L13 18.17v-3.76z"/></svg></span>' +
+      '<span class="st-icons" aria-hidden="true"><svg viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="5" width="27" height="14" rx="3.5"/><rect x="4.5" y="8" width="17" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M31.5 9.5v5" stroke-linecap="round"/></svg><svg viewBox="0 0 30 24" fill="currentColor"><rect x="1" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="15" y="7" width="4" height="15" rx="1"/><rect x="22" y="3" width="4" height="19" rx="1" opacity=".3"/></svg></span>' +
+      '<span class="ih-clock num" id="innerClock">--:--</span></div>';
+  }
+  function stockFrame(bodyHtml){
+    return '<div class="stock-frame">' +
+      '<svg class="stock-rails" viewBox="0 0 800 416" preserveAspectRatio="none" aria-hidden="true">' +
+      '<defs><linearGradient id="railGrad" x1="0" x2="1"><stop offset="0" stop-color="#22262c"/><stop offset=".42" stop-color="#e6ecf3"/><stop offset=".72" stop-color="#6a727c"/><stop offset="1" stop-color="#101216"/></linearGradient></defs>' +
+      '<path d="M72 -4 C56 130 56 286 72 420" fill="none" stroke="url(#railGrad)" stroke-width="9"/>' +
+      '<path d="M782 -4 C798 130 798 286 782 420" fill="none" stroke="url(#railGrad)" stroke-width="9"/></svg>' +
+      '<button class="stock-back" data-act="back" aria-label="뒤로">‹</button>' +
+      '<div class="stock-body" id="innerPane">'+bodyHtml+'</div></div>';
+  }
+  function stockTabs(labels, sel){
+    return '<div class="stock-tabs" role="tablist">' +
+      '<button class="stock-tab-arrow" data-act="tabprev" aria-label="◀◀">◀◀</button>' +
+      labels.map(function(t,i){
+        return '<button class="stock-tab" data-act="sub" data-i="'+i+'" aria-pressed="'+(i===sel)+'">'+t+'</button>';
+      }).join("") +
+      '<button class="stock-tab-arrow" data-act="tabnext" aria-label="▶▶">▶▶</button></div>';
+  }
   function renderInner(){
     var m = HOME.filter(function(x){ return x.id===IN.menu; })[0];
     if(!m) return;
-    $("homeInner").innerHTML =
-      '<div class="inner-head">' +
-      '<button class="inner-back" data-act="back">← 홈</button>' +
-      '<span class="ih-title">'+m.label+'</span><span class="ih-virt">가상</span>' +
-      '<span class="spacer"></span>' +
-      '<span class="bt-ind" data-bt-ind role="status" aria-label="블루투스 연결됨"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71L12.29 12zM13 5.83l1.88 1.88L13 9.59zm1.88 10.46L13 18.17v-3.76z"/></svg></span>' +
-      '<span class="st-icons" aria-hidden="true"><svg viewBox="0 0 30 24" fill="currentColor"><rect x="1" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="15" y="7" width="4" height="15" rx="1"/><rect x="22" y="3" width="4" height="19" rx="1" opacity=".3"/></svg><svg viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="5" width="27" height="14" rx="3.5"/><rect x="4.5" y="8" width="17" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M31.5 9.5v5" stroke-linecap="round"/></svg></span>' +
-      '<span class="ih-clock num" id="innerClock">--:--</span></div>' +
-      '<div class="inner-body"><nav class="inner-nav" aria-label="'+m.label+' 하위 메뉴">' +
-      m.subs.map(function(s,i){
-        return '<button data-act="sub" data-i="'+i+'" aria-pressed="'+(i===IN.sub)+'">'+s+'<span class="arr">›</span></button>';
-      }).join("") +
-      '</nav><div class="inner-pane" id="innerPane">'+paneHtml()+'</div></div>';
+    var body;
+    if(IN.menu==="settings"){
+      /* 설정은 순정처럼 탭 + 행 목록 한 화면 */
+      body = stockTabs(m.subs, IN.sub) + '<div class="inner-pane">'+paneHtml()+'</div>';
+      $("homeInner").innerHTML = stockHead(m.label, m.id) + stockFrame(body);
+    } else if(IN.level==="list"){
+      /* 메뉴 안쪽 첫 화면: 순정처럼 전체 폭 목록, 고른 줄이 빨간 바 */
+      body = m.subs.map(function(t,i){
+        var dim = (IN.menu==="apps" && (t==="Apple CarPlay" || t==="Android Auto")) ? " dim" : "";
+        return '<button class="stock-row'+dim+'" data-act="sub" data-i="'+i+'" aria-pressed="'+(i===IN.sub)+'">' +
+          '<span class="grow">'+t+'</span></button>';
+      }).join("");
+      $("homeInner").innerHTML = stockHead(m.label, m.id) + stockFrame(body);
+    } else {
+      $("homeInner").innerHTML = stockHead(m.subs[IN.sub], m.id) +
+        stockFrame('<div class="inner-pane">'+paneHtml()+'</div>');
+    }
     tickClock();
     renderBt(); /* 새로 그린 내부 헤더 아이콘도 현재 연결 색으로 */
     if(typeof dialRefresh === "function") dialRefresh(); /* 교체된 DOM에 다이얼 포커스 다시 표시 */
@@ -2567,74 +2849,78 @@
       items:[["이서연","연락처 · 즐겨찾기"],["최유나","연락처 · 즐겨찾기"]] },
     { label:"엔터테인먼트", menu:"ent", sub:0, paneSub:"즐겨찾기 오디오 소스 (가상)",
       items:[["FM 95.9","프리셋 P4 · 뉴스 · 토크"],["USB","Midnight Drive · Virtual Artist"]] },
-    { label:"내비게이션", menu:"nav", sub:1, paneSub:"즐겨찾기 목적지 (가상)",
+    { label:"내비게이션", menu:"nav", sub:2, paneSub:"즐겨찾기 목적지 (가상)",
       items:[["집","저장된 목적지 (가상)"],["회사","저장된 목적지 (가상)"]] }
   ];
   function renderFavInner(){
     var cat = FAV_CATS[IN.sub] || FAV_CATS[0];
-    var raceRow = (typeof favPage!=="undefined" && favPage)
-      ? '<div class="fav-race-bar"><div class="grow"><div class="nm">Race 즐겨찾기</div>' +
-        '<div class="ds">'+RACE_LABELS[favPage]+'</div></div>' +
-        '<button class="pill-btn" data-act="favrace">열기</button></div>'
-      : '<div class="fav-race-bar"><div class="grow"><div class="nm">Race 즐겨찾기</div>' +
-        '<div class="ds">저장된 Race 화면이 없습니다 · Race 화면에서 ★를 누르면 즐겨찾기로 저장됩니다</div></div></div>';
-    $("homeInner").innerHTML =
-      '<div class="inner-head">' +
-      '<button class="inner-back" data-act="back">← 홈</button>' +
-      '<span class="ih-title">즐겨찾기</span><span class="ih-virt">가상</span>' +
-      '<span class="spacer"></span>' +
-      '<span class="ih-clock num" id="innerClock">--:--</span></div>' +
-      raceRow +
-      '<div class="inner-body"><nav class="inner-nav" aria-label="즐겨찾기 분류">' +
-      FAV_CATS.map(function(c,i){
-        return '<button data-act="sub" data-i="'+i+'" aria-pressed="'+(i===IN.sub)+'">'+c.label+'<span class="arr">›</span></button>';
-      }).join("") +
-      '</nav><div class="inner-pane" id="innerPane">' +
-      '<h3>'+cat.label+'</h3><div class="pane-sub">'+cat.paneSub+'</div>' +
+    var body = stockTabs(FAV_CATS.map(function(c){ return c.label; }), IN.sub) +
+      '<div class="inner-pane"><div class="pane-sub">'+cat.paneSub+'</div>' +
       cat.items.map(function(it){
         return '<button class="list-row" data-act="favcat" data-menu="'+cat.menu+'" data-i="'+cat.sub+'">' +
           '<span class="grow"><span class="nm">'+it[0]+'</span><div class="ds">'+it[1]+'</div></span>' +
-          '<span class="arr" style="color:var(--muted)">›</span></button>';
-      }).join("") +
-      '</div></div>';
+          '<span class="rt">›</span></button>';
+      }).join("") + '</div>';
+    $("homeInner").innerHTML = stockHead("즐겨찾기", "fav") + stockFrame(body);
     tickClock();
+    renderBt();
     if(typeof dialRefresh === "function") dialRefresh();
   }
   function openFav(){
-    IN.menu = "fav"; IN.sub = 0;
+    IN.menu = "fav"; IN.sub = 0; IN.level = "detail";
     $("homeMain").hidden = true;
     $("homeInner").hidden = false;
-    $("cmu").classList.remove("home-mode");
+    $("cmu").classList.add("home-mode");
     renderFavInner();
-    var back = $("homeInner").querySelector(".inner-back");
-    if(back) back.focus();
+    focusInnerDefault();
   }
-  function openInner(menuId, subIdx){
+  /* level: "list"=순정 목록 첫 화면, "detail"=고른 항목 화면.
+     설정은 탭 화면 하나뿐이라 항상 detail로 연다. */
+  function openInner(menuId, subIdx, level){
     IN.menu = menuId; IN.sub = subIdx || 0;
+    IN.level = menuId==="settings" ? "detail" : (level || "list");
     $("homeMain").hidden = true;
     $("homeInner").hidden = false;
-    $("cmu").classList.remove("home-mode");
+    $("cmu").classList.add("home-mode");
     renderInner();
-    var back = $("homeInner").querySelector(".inner-back");
-    if(back) back.focus();
+    focusInnerDefault();
+  }
+  /* 열 때 포커스는 선택된 줄/탭으로 (‹에 두면 다이얼 위치도 거기로 잡힌다) */
+  function focusInnerDefault(){
+    var root = $("homeInner");
+    var el = root.querySelector('.stock-row[aria-pressed="true"], .stock-tab[aria-pressed="true"]')
+      || root.querySelectorAll("button")[2]
+      || root.querySelector(".stock-back");
+    if(el) el.focus();
   }
   function closeInner(){
-    IN.menu = null;
+    IN.menu = null; IN.level = "list";
     $("homeInner").hidden = true;
     $("homeMain").hidden = false;
     $("cmu").classList.add("home-mode");
     homeItems[homeIdx].focus();
     if(typeof dialRefresh === "function") dialRefresh();
   }
-
+  /* 뒤로 한 단계: 상세 → 목록 → 홈 (설정·즐겨찾기는 바로 홈) */
+  function innerBack(){
+    if(IN.menu && IN.menu!=="settings" && IN.menu!=="fav" && IN.level==="detail"){
+      IN.level = "list"; renderInner(); focusInnerDefault(); return;
+    }
+    closeInner();
+  }
   $("homeInner").addEventListener("click", function(e){
     var b = e.target.closest("[data-act]");
     if(!b) return;
     var act = b.dataset.act;
-    if(act==="back") closeInner();
-    else if(act==="sub"){ IN.sub = +b.dataset.i; if(IN.menu==="fav") renderFavInner(); else renderInner(); }
-    else if(act==="favcat"){ openInner(b.dataset.menu, +b.dataset.i); }
-    else if(act==="favrace"){ if(typeof favPage!=="undefined" && favPage) showPage(favPage); }
+    if(act==="back") innerBack();
+    else if(act==="gohome") closeInner();
+    else if(act==="sub"){ IN.sub = +b.dataset.i; if(IN.menu==="fav") renderFavInner(); else { if(IN.menu!=="settings") IN.level = "detail"; renderInner(); } }
+    else if(act==="tabprev" || act==="tabnext"){
+      var d = act==="tabnext" ? 1 : -1;
+      if(IN.menu==="fav"){ IN.sub = (IN.sub + d + FAV_CATS.length) % FAV_CATS.length; renderFavInner(); }
+      else { var mm = HOME.filter(function(x){ return x.id===IN.menu; })[0]; IN.sub = (IN.sub + d + mm.subs.length) % mm.subs.length; renderInner(); }
+    }
+    else if(act==="favcat"){ openInner(b.dataset.menu, +b.dataset.i, "detail"); }
     else if(act==="key"){ if(!IN.calling && IN.dial.length<16){ IN.dial += b.dataset.k; renderInner(); } }
     else if(act==="backspace"){ IN.dial = IN.dial.slice(0,-1); renderInner(); }
     else if(act==="call"){
@@ -2642,7 +2928,7 @@
       IN.calling = true; IN.callStart = performance.now(); renderInner();
     }
     else if(act==="call-contact"){
-      IN.dial = CONTACTS[IN.contactSel][1]; IN.sub = 0;
+      IN.dial = CONTACTS[IN.contactSel][1]; IN.sub = 0; IN.level = "detail";
       IN.calling = true; IN.callStart = performance.now(); renderInner();
     }
     else if(act==="endcall"){ IN.calling = false; renderInner(); }
@@ -2670,7 +2956,6 @@
     else if(act==="toggle"){ var k = b.dataset.k; IN.set[k] = !IN.set[k]; b.setAttribute("aria-pressed", IN.set[k]); }
     else if(act==="choice"){ IN.set[b.dataset.k] = b.dataset.v; renderInner(); }
     else if(act==="device"){ IN.device = b.dataset.v; renderInner(); }
-    else if(act==="goto"){ showPage(b.dataset.page); }
     else if(act==="reset-set"){
       IN.set = { brightness:70, contrast:50, night:"자동", volume:24, beep:true, bass:2, treble:1, balance:0,
                  doorLock:true, autoLock:true, welcome:true, wiper:true, bt:true, wifi:false, lang:"한국어-KR" };
@@ -2682,7 +2967,10 @@
     if(!el) return;
     IN.set[el.dataset.set] = +el.value;
     var out = $("val-"+el.dataset.set);
-    if(out) out.textContent = el.value + (el.dataset.unit || "");
+    if(out){
+      out.textContent = el.value + (el.dataset.unit || "");
+      out.style.left = ((el.value - el.min) / (el.max - el.min) * 100) + "%";
+    }
   });
 
   /* ---------------- clock ---------------- */
@@ -3399,7 +3687,7 @@
     if(e.target && e.target.closest && e.target.closest('#cmu input[type="range"]')) return;
     /* 웹소켓 주소 입력 중에는 방향키·Enter를 운전 키로 가로채지 않음 */
     if(e.target && e.target.closest && e.target.closest('input[type="text"], textarea, select')) return;
-    if(homeActive && IN.menu && e.key==="Escape"){ closeInner(); return; }
+    if(homeActive && IN.menu && e.key==="Escape"){ innerBack(); return; }
     if(homeActive && !IN.menu && (e.key==="ArrowLeft" || e.key==="ArrowRight")){
       e.preventDefault();
       selectHome(homeIdx + (e.key==="ArrowRight" ? 1 : -1), true);
@@ -3427,7 +3715,7 @@
      조작: 노브 원형 드래그(돌리기) · 노브 좌우 클릭/플릭 또는 ◀▶ 버튼(밀기) ·
            노브 가운데 클릭/Enter(선택) · CMU 위 휠(돌리기) ·
            Shift+휠/가로 휠(밀기) · 노브 포커스 시 방향키.
-     옆 콘솔 버튼: 홈 / 뒤로가기(Race에서는 홈 화면으로) / 내비게이션(Race 게이지). */
+     옆 콘솔 버튼: 홈 / 뒤로가기(Race에서는 홈 화면으로) / 내비게이션(나침반). Race 진입은 홈 원에서만. */
   var RACE_PAGES = ["gauge","rpm","rpm2","circuit","scanner","fuel","settings"];
   var cmdKnob = $("cmdKnob"), cmdRotor = $("cmdRotor");
   var cmdAngle = 0;              /* 노브 표시 회전각 (누적) */
@@ -3445,7 +3733,7 @@
   }
   function dialKey(){
     var page = dialPage();
-    if(page === "home") return IN.menu ? "inner:" + IN.menu + ":" + IN.sub : "home";
+    if(page === "home") return IN.menu ? "inner:" + IN.menu + ":" + IN.sub + ":" + IN.level : "home";
     if(page === "scanner" && !$("scanDetailBackdrop").hidden) return "scanner-detail";
     return page;
   }
@@ -3462,7 +3750,11 @@
   function dialDefaultIdx(key, items){
     if(key === "home") return homeIdx;
     if(key === "circuit") return S.trackIdx;          /* 선택된 서킷부터 */
-    if(key.indexOf("inner:") === 0) return 1 + IN.sub; /* ←홈(0) 다음 = 선택된 하위 메뉴 */
+    if(key.indexOf("inner:") === 0){
+      /* 항목 순서: 집(0) · ‹(1) · (탭 화면이면 ◀◀(2)+탭들) · 목록/상세 항목들 */
+      if(IN.menu==="settings" || IN.menu==="fav") return 3 + IN.sub;
+      return IN.level==="list" ? 2 + IN.sub : 2;
+    }
     if(key === "settings"){
       for(var i = 0; i < items.length; i++)
         if(items[i].classList.contains("lang-btn") &&
@@ -3480,7 +3772,7 @@
     if(cmdKnob) cmdKnob.classList.remove("adjusting");
   }
   function dialEnsureVisible(el){
-    var box = el.closest ? el.closest(".scan-list, .set-grid, .inner-pane") : null;
+    var box = el.closest ? el.closest(".scan-list, .set-grid, .stock-body") : null;
     if(!box) return;
     var br = box.getBoundingClientRect(), er = el.getBoundingClientRect();
     var scale = box.offsetHeight ? br.height / box.offsetHeight : 1; /* CMU 축소 비율 보정 */
@@ -3576,7 +3868,7 @@
       if(IN.menu === "fav"){
         IN.sub = (IN.sub + dir + FAV_CATS.length) % FAV_CATS.length;
         renderFavInner();
-        dialMem[dialKey()] = 1 + IN.sub;
+        dialMem[dialKey()] = 3 + IN.sub;
         dialRefresh();
         return true;
       }
@@ -3584,7 +3876,8 @@
       if(!m) return false;
       IN.sub = (IN.sub + dir + m.subs.length) % m.subs.length;
       renderInner();
-      dialMem[dialKey()] = 1 + IN.sub;
+      dialMem[dialKey()] = IN.menu==="settings" ? 3 + IN.sub
+        : IN.level==="list" ? 2 + IN.sub : 2;
       dialRefresh();
       return true;
     }
@@ -3623,7 +3916,7 @@
     return true;
   }
 
-  /* 콘솔 버튼: 홈 / 뒤로가기 / 내비게이션 */
+  /* 콘솔 버튼: 홈 / 뒤로가기 / 내비게이션(나침반) */
   function dialGoHome(){
     dialCancelAdjust();
     dialFlash($("cmdHomeBtn"));
@@ -3638,7 +3931,7 @@
     dialFlash($("cmdBackBtn"));
     /* 스캐너 상세 정보가 열려 있으면 그것만 닫고 스캐너 화면에 남는다 */
     if(!$("scanDetailBackdrop").hidden){ closeScanDetail(); return; }
-    if(dialPage() === "home" && IN.menu){ closeInner(); return; }
+    if(dialPage() === "home" && IN.menu){ innerBack(); dialRefresh(); return; }
     /* Race 안에서는 어느 화면(게이지·RPM·서킷·스캐너·연비·설정)에서든
        이전 Race 화면으로 한 칸씩 돌아가지 않고 홈 메인 화면으로 바로 나간다.
        홈에서는 Race 아이콘이 가운데에 오도록 맞춰 둔다. */
@@ -3656,7 +3949,11 @@
     dialCancelAdjust();
     dialFlash($("cmdNavBtn"));
     if(!$("scanDetailBackdrop").hidden) closeScanDetail();
-    showPage("gauge"); /* 내비게이션 버튼 = Race 게이지 */
+    /* NAV 버튼 = 내비게이션 나침반. Race는 홈 화면 원에서만 진입한다. */
+    showPage("home");
+    selectHome(HOME.findIndex(function(x){ return x.id === "nav"; }), false);
+    openInner("nav", 0, "detail");
+    dialRefresh();
   }
   /* ♪ 음악: 엔터테인먼트 열기 (이미 열려 있으면 FM→AM→SiriusXM→USB→블루투스 오디오→AUX 순환) */
   function dialMusic(){
@@ -3666,13 +3963,14 @@
     if(dialPage() === "home" && IN.menu === "ent"){
       var m = HOME.filter(function(x){ return x.id === "ent"; })[0];
       IN.sub = (IN.sub + 1) % m.subs.length;
+      IN.level = "detail";
       renderInner();
-      dialMem[dialKey()] = 1 + IN.sub;
+      dialMem[dialKey()] = 2;
       dialRefresh();
       return;
     }
     showPage("home");
-    openInner("ent", 0);
+    openInner("ent", 0, "detail");
     dialRefresh();
   }
   /* ★ 즐겨찾기: Race 화면에서는 저장/해제, 홈에서는 즐겨찾기 분류 화면 열기 */
@@ -3701,7 +3999,7 @@
       setStatus("즐겨찾기 해제: " + RACE_LABELS[cur]);
     } else {
       favPage = cur;
-      setStatus("즐겨찾기 저장: " + RACE_LABELS[cur] + " — 홈에서 ★를 누르면 바로 이동합니다");
+      setStatus("즐겨찾기 저장: " + RACE_LABELS[cur]);
     }
     favPaint();
   }
@@ -3733,7 +4031,10 @@
     var slider = document.querySelector('[data-set="volume"]');
     if(slider && +slider.value !== v) slider.value = v;
     var out = $("val-volume");
-    if(out && out.textContent !== String(v)) out.textContent = v;
+    if(out){
+      if(out.textContent !== String(v)) out.textContent = v;
+      out.style.left = (v / 40 * 100) + "%";
+    }
   }
   function volSet(v, announce){
     IN.set.volume = clamp(Math.round(v), 0, 40);
@@ -4391,6 +4692,12 @@
       $("vsCool").innerHTML = (coolantV == null ? "--" : Math.round(coolantV))+" <small>°C</small>";
       $("vsOil").innerHTML = Math.round(S.oil)+" <small>°C</small>";
     }
+    if($("compassNeedle")){
+      var chd = compassHeading();
+      $("compassNeedle").setAttribute("transform", "rotate("+chd+" 160 160)");
+      $("compassDir").textContent = compassDir(chd);
+      $("compassDeg").textContent = Math.round(chd)+"°";
+    }
     if($("appTrip")){
       $("appTrip").innerHTML = (tripV == null ? "--.--" : tripV.toFixed(2))+" <small>km</small>";
       $("appFuelLevel").innerHTML = (fuelV == null ? "--" : fuelV.toFixed(0))+" <small>%</small>";
@@ -4526,7 +4833,7 @@
   ["커맨더 콘솔 버튼","Commander console buttons","Boutons de la console de commande","Botones de la consola de mando"],
   ["홈 — 메인 화면으로","Home — go to the main screen","Accueil — aller à l'écran principal","Inicio — ir a la pantalla principal"],
   ["뒤로가기 — Race에서는 홈 화면으로","Back — from Race, go to the Home screen","Retour — depuis Race, aller à l'écran d'accueil","Atrás — desde Race, ir a la pantalla de inicio"],
-  ["내비게이션 — Race 게이지 열기","Navigation — open the Race gauge","Navigation — ouvrir la jauge Race","Navegación — abrir el indicador Race"],
+  ["내비게이션 — 나침반 열기","Navigation — open the compass","Navigation — ouvrir la boussole","Navegación — abrir la brújula"],
   ["뒤로가기","Back","Retour","Atrás"],
   ["음악 — 엔터테인먼트 열기","Music — open Entertainment","Musique — ouvrir le divertissement","Música — abrir Entretenimiento"],
   ["즐겨찾기 — 현재 Race 화면 저장/해제","Favorite — save/clear the current Race screen","Favori — enregistrer/effacer l'écran Race actuel","Favorito — guardar/borrar la pantalla Race actual"],
