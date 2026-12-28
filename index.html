@@ -466,7 +466,14 @@
 
   /* ---------- fuel ---------- */
   .fuel-grid{ display:grid; grid-template-columns:1.6fr 1fr; gap:16px; height:calc(100% - 62px); }
-  .fuel-canvas{ width:100%; height:calc(100% - 34px); display:block; }
+  /* 왼쪽 그래프도 오른쪽 카드와 같은 비율·간격으로 둘로 나눠 행이 나란히 맞는다:
+     위=이번 주행(flex 1.12) · 아래=전체 주행(flex 1) */
+  .fuel-graphs{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+  .fuel-graph{ display:flex; flex-direction:column; min-height:0; padding:8px 14px 6px; }
+  .fuel-graph.trip{ flex:1.12; }
+  .fuel-graph.total{ flex:1; }
+  .fuel-graph h3{ margin:0 0 2px; }
+  .fuel-canvas{ width:100%; flex:1; min-height:0; display:block; }
   /* 오른쪽 열: 이번 주행(위) · 전체 주행(아래) 두 카드가 800x480 안에 함께 들어간다 */
   .fuel-side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
   .fuel-avg{ text-align:center; display:flex; flex-direction:column; justify-content:center; flex:1.12; min-height:0; padding:8px 14px; }
@@ -1029,11 +1036,17 @@
         <!-- ===== fuel ===== -->
         <section class="page" id="page-fuel">
           <h2>연비 정보</h2>
-          <div class="sub">이번 주행 순간 연비 (km/L) · 가상 계산값</div>
+          <div class="sub">이번 주행 · 전체 주행 연비 (km/L) · 가상 계산값</div>
           <div class="fuel-grid">
-            <div class="card">
-              <h3>순간 연비 그래프</h3>
-              <canvas class="fuel-canvas" id="fuelCanvas" width="520" height="260" aria-label="순간 연비 그래프"></canvas>
+            <div class="fuel-graphs">
+              <div class="card fuel-graph trip">
+                <h3>이번 주행 연비 그래프</h3>
+                <canvas class="fuel-canvas" id="fuelCanvasTrip" width="520" height="150" aria-label="이번 주행 연비 그래프"></canvas>
+              </div>
+              <div class="card fuel-graph total">
+                <h3>전체 주행 연비 그래프</h3>
+                <canvas class="fuel-canvas" id="fuelCanvasTotal" width="520" height="150" aria-label="전체 주행 연비 그래프"></canvas>
+              </div>
             </div>
             <div class="fuel-side">
               <div class="card fuel-avg">
@@ -1238,12 +1251,16 @@
     shiftPoint:7200, trackMode:true, trackIdx:0, // 기본 선택: 인제 스피디움 (목록 첫 번째)
     lapTime:0, lapDist:0, lapCount:0, recent:[], best:{}, sfFlashUntil:0,
     tripKm:0, fuelUsed:0, fuelLevel:72, fuelHist:[], fuelTimer:0, batteryLevel:86, // RaceBox 배터리 잔량 % (가상)
-    totalKm:1248.6, totalFuelUsed:96.4, // 전체 주행 누적 (가상 초기값) — 차량 리셋과 무관, 전체 리셋 버튼으로만 초기화
+    totalKm:1248.6, totalFuelUsed:96.4, totalFuelHist:[], // 전체 주행 누적 (가상 초기값) — 차량 리셋과 무관, 전체 리셋 버튼으로만 초기화 (그래프 이력 포함)
     obd:true, obdLastRx:performance.now(), // 미터박스 브리지 연결 상태 (가상)
     gps:true, gpsLastFix:performance.now(), // GPS 측위 상태 (가상)
     simTime:0
   };
   var GEAR_MAX = [0, 52, 86, 122, 160, 202, 248]; // km/h at ~7500rpm per gear
+  /* 전체 주행 그래프 초기 이력: 누적 평균(1248.6km/96.4L≈12.9km/L) 부근의 추세로 채워 둔다.
+     이후에는 1초마다 그 시점의 전체 평균이 이어 붙고, 전체 리셋 때 함께 비워진다. */
+  for(var ti=0; ti<60; ti++)
+    S.totalFuelHist.push(12.95 + Math.sin(ti*0.35)*0.28 + Math.sin(ti*0.11+1)*0.18);
 
   /* ---- G미터 흔적 (comet tail): 지난 위치를 일정 간격으로 찍어 두고
      나이 들수록 작아지고 옅어지며 사라진다. DOM 풀 재사용이라 프레임당 할당 없음.
@@ -2034,12 +2051,12 @@
     S.gLat=0; S.gLong=0; clearGTrail();
     S.lapTime=0; S.lapDist=0; S.tripKm=0; S.fuelUsed=0; S.fuelHist=[];
     Object.keys(S.tires).forEach(function(k){ S.tires[k].t = 34; });
-    syncSliders(); setStatus("차량을 리셋했습니다 (가상)");
+    syncSliders(); drawFuel(); setStatus("차량을 리셋했습니다 (가상)");
   });
-  /* 전체 주행 리셋: 전체 거리·사용 연료만 초기화하고 이번 주행은 그대로 둔다 */
+  /* 전체 주행 리셋: 전체 거리·사용 연료·전체 그래프 이력만 초기화하고 이번 주행은 그대로 둔다 */
   $("totalResetBtn").addEventListener("click", function(){
-    S.totalKm = 0; S.totalFuelUsed = 0;
-    renderTotal();
+    S.totalKm = 0; S.totalFuelUsed = 0; S.totalFuelHist = [];
+    renderTotal(); drawFuel();
     setStatus("전체 주행 연비를 리셋했습니다 (가상) — 이번 주행은 그대로입니다");
   });
   /* OBD 연결 토글: 끊으면 화면 값이 마지막 수신 상태로 고정되고 회색으로 죽는다.
@@ -2132,11 +2149,13 @@
     $("totalDist").textContent = S.totalKm.toLocaleString("ko-KR",{minimumFractionDigits:1, maximumFractionDigits:1});
     $("totalFuelUsed").textContent = S.totalFuelUsed.toFixed(1);
   }
-  function drawFuel(){
-    var cv = $("fuelCanvas"), ctx = cv.getContext("2d");
-    var W = cv.width, H = cv.height, padL = 34, padB = 22, padT = 10;
+  /* 연비 그래프 둘: 위=이번 주행 순간 연비(파랑), 아래=전체 주행 평균 추세(초록).
+     각 그래프에 해당 카드의 평균을 앰버 점선으로 함께 긋는다. */
+  function drawFuelGraph(cv, hist, avg, topColor, bottomColor){
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height, padL = 34, padB = 18, padT = 8;
     ctx.clearRect(0,0,W,H);
-    ctx.font = "12px 'Noto Sans KR', sans-serif";
+    ctx.font = "11px 'Noto Sans KR', sans-serif";
     [0,10,20,28].forEach(function(v){
       var y = padT + (1 - v/28) * (H - padT - padB);
       ctx.strokeStyle = "rgba(160,175,230,.25)"; ctx.beginPath();
@@ -2144,20 +2163,44 @@
       ctx.fillStyle = "#9aa6cc"; ctx.fillText(String(v), 8, y+4);
     });
     ctx.fillStyle = "#9aa6cc"; ctx.fillText("km/L", 4, padT+2);
-    var hist = S.fuelHist, maxN = 60;
+    var maxN = 60;
     var bw = (W - padL - 10) / maxN;
+    var hasData = false;
     for(var i=0;i<hist.length;i++){
-      var v = hist[i], h = (v/28) * (H - padT - padB);
+      var v = hist[i];
+      if(v > 0) hasData = true;
+      var h = (Math.min(v,28)/28) * (H - padT - padB);
       var x = padL + 4 + i*bw;
       var grad = ctx.createLinearGradient(0, H-padB-h, 0, H-padB);
-      grad.addColorStop(0, "#a9c6ff"); grad.addColorStop(1, "#3b5bdb");
+      grad.addColorStop(0, topColor); grad.addColorStop(1, bottomColor);
       ctx.fillStyle = grad;
       ctx.fillRect(x, H-padB-h, Math.max(2,bw-2), h);
     }
+    if(avg > 0){
+      var ay = padT + (1 - Math.min(avg,28)/28) * (H - padT - padB);
+      ctx.strokeStyle = "#ffb020"; ctx.lineWidth = 1.6; ctx.setLineDash([6,4]);
+      ctx.beginPath(); ctx.moveTo(padL, ay); ctx.lineTo(W-6, ay); ctx.stroke();
+      ctx.setLineDash([]); ctx.lineWidth = 1;
+      ctx.fillStyle = "#ffb020";
+      var avgLabel = "평균 " + avg.toFixed(1);
+      ctx.fillText(avgLabel, W-6-ctx.measureText(avgLabel).width, Math.max(padT+10, ay-4));
+    }
+    if(!hasData){
+      ctx.fillStyle = "#9aa6cc"; ctx.font = "13px 'Noto Sans KR', sans-serif";
+      var empty = "주행하면 그래프가 표시됩니다";
+      ctx.fillText(empty, padL + (W-padL-ctx.measureText(empty).width)/2, padT + (H-padT-padB)/2 + 4);
+      ctx.font = "11px 'Noto Sans KR', sans-serif";
+    }
     ctx.fillStyle = "#9aa6cc";
-    ctx.fillText("60초 전", padL+2, H-6);
+    ctx.fillText("60초 전", padL+2, H-5);
     var label = "현재";
-    ctx.fillText(label, W-6-ctx.measureText(label).width, H-6);
+    ctx.fillText(label, W-6-ctx.measureText(label).width, H-5);
+  }
+  function drawFuel(){
+    var tripAvg = (S.fuelUsed>0.001 && S.tripKm>0.05) ? S.tripKm/S.fuelUsed : 0;
+    var totalAvg = (S.totalFuelUsed>0.001 && S.totalKm>0.05) ? S.totalKm/S.totalFuelUsed : 0;
+    drawFuelGraph($("fuelCanvasTrip"), S.fuelHist, tripAvg, "#a9c6ff", "#3b5bdb");
+    drawFuelGraph($("fuelCanvasTotal"), S.totalFuelHist, totalAvg, "#8ff0b6", "#1d9e57");
   }
 
   /* ---------------- simulation ---------------- */
@@ -2270,6 +2313,9 @@
       S.fuelTimer = 0;
       S.fuelHist.push(inst);
       if(S.fuelHist.length > 60) S.fuelHist.shift();
+      /* 전체 그래프는 그 시점의 전체 평균을 1초마다 기록 (리셋 직후 평균이 없으면 0) */
+      S.totalFuelHist.push((S.totalFuelUsed>0.001 && S.totalKm>0.05) ? S.totalKm/S.totalFuelUsed : 0);
+      if(S.totalFuelHist.length > 60) S.totalFuelHist.shift();
       if($("page-fuel").classList.contains("active")) drawFuel();
     }
 
