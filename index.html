@@ -462,14 +462,23 @@
   .pill-btn:disabled{ opacity:.45; cursor:not-allowed; }
 
   /* ---------- scanner ---------- */
+  #page-scanner{ position:relative; }
   #page-scanner.active{ display:flex; flex-direction:column; }
   #page-scanner .sub{ margin-bottom:7px; }
   .dtc-row{ display:grid; grid-template-columns:repeat(3,1fr) auto; gap:10px; margin-bottom:10px; align-items:stretch; flex:none; }
-  .dtc{ background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:9px 14px; }
-  .dtc .lb{ font-size:12px; color:var(--muted); font-weight:700; }
-  .dtc .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:34px; line-height:1.1; color:var(--green); }
-  .dtc .vl{ white-space:nowrap; }
+  .dtc{
+    background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:9px 14px;
+    text-align:left; color:inherit; font:inherit; cursor:pointer; width:100%;
+  }
+  .dtc:hover{ border-color:rgba(98,199,255,.75); background:rgba(19,26,54,.75); }
+  .dtc.selected{ border-color:var(--cyan); box-shadow:0 0 0 1.5px var(--cyan); }
+  .dtc .lb{ font-size:12px; color:var(--muted); font-weight:700; white-space:nowrap; }
+  .dtc .vl{
+    font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:34px; line-height:1.1; color:var(--green);
+    white-space:nowrap; display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+  }
   .dtc .vl small{ font-size:13px; color:var(--muted); font-family:"Noto Sans KR",sans-serif; }
+  .dtc .dtc-more{ font-family:"Noto Sans KR",sans-serif; font-size:12px; font-weight:900; color:var(--cyan); }
   /* 라이브 데이터: 한 줄에 두 개씩 2열로 나란히 (스크롤은 그대로) */
   .scan-list{
     flex:none; height:calc(6 * 40px + 1px); margin-bottom:2px;
@@ -478,15 +487,65 @@
     display:grid; grid-template-columns:1fr 1fr; column-gap:26px; align-content:start;
   }
   .scan-row{
-    display:flex; justify-content:space-between; align-items:center; gap:10px;
-    height:40px; padding:4px; border-bottom:1px solid rgba(160,175,230,.18);
-    min-width:0;
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    height:40px; padding:4px 6px; min-width:0; width:100%;
+    background:transparent; border:none; border-bottom:1px solid rgba(160,175,230,.18);
+    border-radius:7px 7px 0 0; color:inherit; font:inherit; text-align:left; cursor:pointer;
   }
-  .scan-row > div:first-child{ min-width:0; }
+  .scan-row:hover{ background:rgba(98,199,255,.10); }
+  .scan-row.selected{ background:rgba(98,199,255,.16); box-shadow:inset 0 0 0 1.5px var(--cyan); }
+  .scan-row > div:first-child{ min-width:0; flex:1; }
   .scan-row .nm{ font-weight:800; font-size:14.5px; line-height:1.2; white-space:nowrap; }
   .scan-row .code{ color:var(--muted); font-size:11px; line-height:1.15; font-family:ui-monospace,Menlo,monospace; white-space:nowrap; }
   .scan-row .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:23px; line-height:1.1; white-space:nowrap; flex:none; }
   .scan-row .vl small{ font-size:12.5px; color:var(--muted); }
+  .scan-row .more{ color:var(--cyan); font-weight:900; font-size:19px; line-height:1; flex:none; }
+
+  /* 코드·항목 클릭 시 뜨는 상세 정보 패널 (스캐너 화면 위에 겹침, 레이아웃 불변) */
+  .scan-detail-backdrop{
+    position:absolute; inset:0; z-index:6; padding:16px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(3,5,14,.66); backdrop-filter:blur(2px);
+  }
+  .scan-detail-backdrop[hidden]{ display:none; }
+  .scan-detail{
+    width:min(540px,100%); max-height:100%; overflow-y:auto; scrollbar-width:thin;
+    background:linear-gradient(180deg,#1a2247,#0d1226);
+    border:1.5px solid rgba(98,199,255,.55); border-radius:16px;
+    padding:18px 20px 16px; box-shadow:0 24px 60px rgba(0,0,0,.7);
+    animation:sdIn .18s ease-out;
+  }
+  @keyframes sdIn{ from{ opacity:0; transform:translateY(8px) scale(.98); } }
+  @media (prefers-reduced-motion: reduce){ .scan-detail{ animation:none; } }
+  .sd-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
+  .sd-name{ font-size:25px; font-weight:900; line-height:1.15; }
+  .sd-code{ font-family:ui-monospace,Menlo,monospace; color:var(--cyan); font-size:14px; margin-top:3px; }
+  .sd-close{
+    flex:none; border:1px solid var(--line); background:rgba(8,12,32,.65); border-radius:999px;
+    padding:7px 16px; font-weight:900; font-size:14px; min-height:38px; white-space:nowrap;
+  }
+  .sd-close:hover{ border-color:#ff8fa0; }
+  .sd-live{
+    margin-top:14px; background:rgba(8,12,32,.6); border:1px solid var(--line); border-radius:12px;
+    padding:10px 16px 12px; display:flex; align-items:baseline; justify-content:space-between;
+    gap:6px 14px; flex-wrap:wrap; transition:filter .3s, opacity .3s;
+  }
+  .sd-lb{ color:var(--muted); font-size:12.5px; font-weight:800; white-space:nowrap; }
+  .sd-vl{ font-size:48px; font-weight:700; line-height:1.05; white-space:nowrap; }
+  .sd-vl small{ font-size:18px; color:var(--muted); }
+  .sd-unit{ color:var(--muted); font-size:13px; font-weight:700; white-space:nowrap; }
+  .sd-unit b{ color:#fff; }
+  .sd-stale{ display:none; width:100%; color:#ff8fa0; font-size:12px; font-weight:900; }
+  /* OBD 끊김: 패널의 현재 값도 목록과 똑같이 회색으로 죽고 마지막 수신 값으로 고정 */
+  .cmu.obd-stale #page-scanner .sd-live{ filter:grayscale(.92); opacity:.55; }
+  .cmu.obd-stale #page-scanner .sd-stale{ display:block; }
+  .sd-desc{ font-size:15.5px; line-height:1.65; margin:14px 2px 12px; word-break:keep-all; }
+  .sd-range{
+    display:flex; justify-content:space-between; gap:14px; align-items:baseline; flex-wrap:wrap;
+    border-top:1px dashed rgba(160,175,230,.3); padding-top:11px;
+  }
+  .sd-range span{ color:var(--muted); font-size:12.5px; font-weight:800; white-space:nowrap; }
+  .sd-range b{ font-size:15px; text-align:right; }
 
   /* ---------- fuel ---------- */
   .fuel-grid{ display:grid; grid-template-columns:1.6fr 1fr; gap:16px; height:calc(100% - 62px); }
@@ -1056,14 +1115,33 @@
         <!-- ===== scanner ===== -->
         <section class="page" id="page-scanner">
           <h2>스캐너 · 라이브 데이터</h2>
-          <div class="sub">가상 신호값입니다. 실제 차량 코드 조회·삭제 기능은 없습니다.</div>
+          <div class="sub">가상 신호값입니다. 코드나 항목을 누르면 정보가 뜹니다. 실제 차량 코드 조회·삭제 기능은 없습니다.</div>
           <div class="dtc-row">
-            <div class="dtc"><div class="lb">저장 코드 (Stored)</div><div class="vl num">0 <small>개 · 가상</small></div></div>
-            <div class="dtc"><div class="lb">대기 코드 (Pending)</div><div class="vl num">0 <small>개 · 가상</small></div></div>
-            <div class="dtc"><div class="lb">영구 코드 (Permanent)</div><div class="vl num">0 <small>개 · 가상</small></div></div>
+            <button type="button" class="dtc" data-dtc="0" aria-haspopup="dialog" aria-expanded="false"><span class="lb">저장 코드 (Stored)</span><span class="vl num"><span>0 <small>개 · 가상</small></span><span class="dtc-more">정보 ›</span></span></button>
+            <button type="button" class="dtc" data-dtc="1" aria-haspopup="dialog" aria-expanded="false"><span class="lb">대기 코드 (Pending)</span><span class="vl num"><span>0 <small>개 · 가상</small></span><span class="dtc-more">정보 ›</span></span></button>
+            <button type="button" class="dtc" data-dtc="2" aria-haspopup="dialog" aria-expanded="false"><span class="lb">영구 코드 (Permanent)</span><span class="vl num"><span>0 <small>개 · 가상</small></span><span class="dtc-more">정보 ›</span></span></button>
             <button class="pill-btn" disabled title="가상 화면이라 비활성화됨">코드 지우기 (가상 · 비활성)</button>
           </div>
           <div class="scan-list" id="scanList"></div>
+          <div class="scan-detail-backdrop" id="scanDetailBackdrop" hidden>
+            <div class="scan-detail" role="dialog" aria-labelledby="scanDetailName">
+              <div class="sd-head">
+                <div>
+                  <div class="sd-name" id="scanDetailName"></div>
+                  <div class="sd-code" id="scanDetailCode"></div>
+                </div>
+                <button type="button" class="sd-close" id="scanDetailClose">✕ 닫기</button>
+              </div>
+              <div class="sd-live">
+                <span class="sd-lb">현재 값 (실시간 · 가상)</span>
+                <span class="sd-vl num" id="scanDetailValue"></span>
+                <span class="sd-unit">단위 <b id="scanDetailUnit"></b></span>
+                <span class="sd-stale">수신 없음 · 마지막 수신 값</span>
+              </div>
+              <p class="sd-desc" id="scanDetailDesc"></p>
+              <div class="sd-range"><span>정상 범위 (가상)</span><b id="scanDetailRange"></b></div>
+            </div>
+          </div>
         </section>
 
         <!-- ===== fuel ===== -->
@@ -2020,11 +2098,98 @@
     ["배터리 전압","BatteryVoltage", function(){ return S.voltage.toFixed(1)+" <small>V</small>"; }],
     ["주행거리 (가상)","TripDistance", function(){ return S.tripKm.toFixed(2)+" <small>km</small>"; }]
   ];
+  /* 항목별 상세 정보: [단위, 설명, 정상 범위(가상)] — SCAN과 같은 순서 */
+  var SCAN_INFO = [
+    ["rpm","엔진 크랭크축이 1분간 도는 횟수입니다. 높을수록 엔진이 빠르게 돌고 있다는 뜻입니다.","공회전 약 750 · 레드라인 약 7,500 rpm (가상)"],
+    ["km/h","차량이 달리는 속도입니다.","0 ~ 약 248 km/h (가상 최고 속도)"],
+    ["%","엔진이 낼 수 있는 힘 중 지금 쓰고 있는 비율입니다.","공회전 낮음 · 가속 시 100%에 가까움"],
+    ["%","액셀 페달을 밟은 만큼 스로틀이 열린 정도입니다.","0% (놓음) ~ 100% (풀스로틀)"],
+    ["°C","엔진으로 들어가는 공기의 온도입니다. 낮을수록 공기 밀도가 높습니다.","외기보다 다소 높은 수준 (가상)"],
+    ["°C","엔진을 식히는 냉각수 온도입니다. 너무 높으면 과열 경고가 뜹니다.","약 80~105°C · 주의 105° · 위험 112° (가상)"],
+    ["°C","엔진오일 온도입니다. 서킷 주행처럼 부하가 크면 냉각수보다 더 오릅니다.","약 90~125°C · 주의 125° · 위험 135° (가상)"],
+    ["°C","배기가스를 정화하는 촉매의 온도입니다. 고부하가 이어지면 급격히 오릅니다.","주의 850° · 위험 950° 이하 (가상)"],
+    ["단 (N·1~6)","지금 맞물린 기어 단수입니다. N은 중립입니다.","N · 1~6단 (가상)"],
+    ["°","핸들을 돌린 각도입니다. 음수는 왼쪽, 양수는 오른쪽입니다.","중앙 0° · 좌우로 커짐 (가상)"],
+    ["G","코너링 때 차가 옆으로 받는 힘입니다. 부호는 방향을 나타냅니다.","일반 주행 약 ±1.0 G 이내 (가상)"],
+    ["G","가속·제동 때 앞뒤로 받는 힘입니다. 가속과 제동에서 부호가 반대입니다.","가속·제동 약 ±1.0 G 이내 (가상)"],
+    ["°","RaceBox Mini가 잡은 가상 위치의 위도입니다. 실제 GPS 좌표가 아닙니다.","선택한 서킷 기준 좌표 부근 (가상)"],
+    ["°","RaceBox Mini가 잡은 가상 위치의 경도입니다. 실제 GPS 좌표가 아닙니다.","선택한 서킷 기준 좌표 부근 (가상)"],
+    ["m","서킷을 따라 스타트/피니시 라인까지 남은 거리입니다. 0이 되면 랩이 완료됩니다.","0 ~ 서킷 한 바퀴 길이 (가상)"],
+    ["%","연료 탱크에 남은 연료 비율입니다.","0~100% · 낮으면 주유 필요 (가상)"],
+    ["V","배터리와 충전 시스템 전압입니다. 주행 중에는 발전기가 충전합니다.","약 12.0~14.8 V · 그 밖은 주의 (가상)"],
+    ["km","이번 가상 주행에서 달린 거리입니다.","주행할수록 늘어남 (가상)"]
+  ];
+  /* DTC 카드별 상세 정보: [이름, 코드, 단위, 설명, 정상 범위(가상)] — 지금은 전부 0개 */
+  var DTC_INFO = [
+    ["저장 코드 (Stored)","DTC · Stored","개 (코드 수)","확정된 고장으로 ECU에 저장된 코드입니다. 경고등이 켜지는 경우가 많고, 원인을 고친 뒤 지워야 사라집니다. 지금은 가상이라 0개입니다.","정상: 0개 (가상)"],
+    ["대기 코드 (Pending)","DTC · Pending","개 (코드 수)","아직 확정되지 않은, 한 번 감지된 이상입니다. 같은 이상이 반복되면 저장 코드로 확정됩니다. 지금은 가상이라 0개입니다.","정상: 0개 (가상)"],
+    ["영구 코드 (Permanent)","DTC · Permanent","개 (코드 수)","배출 관련 확정 코드로, 스캐너로 지워도 ECU가 자체 진단을 통과할 때까지 남습니다. 지금은 가상이라 0개입니다.","정상: 0개 (가상)"]
+  ];
+
+  /* 코드·항목을 누르면 뜨는 상세 정보 패널.
+     현재 값은 render()의 스캐너 갱신과 함께 실시간으로 따라가고,
+     OBD가 끊기면 render()가 멈춰 마지막 수신 값으로 고정된 채 회색이 된다. */
+  var scanDetailBackdrop = $("scanDetailBackdrop");
+  var scanDetailIdx = -1, scanDetailBtn = null;   /* 0~17: 라이브 항목, 100+: DTC 카드 */
+  function openScanDetail(idx, btn){
+    var name, code, unit, desc, range, valueHtml;
+    if(idx >= 100){
+      var d = DTC_INFO[idx - 100];
+      name = d[0]; code = d[1]; unit = d[2]; desc = d[3]; range = d[4];
+      valueHtml = '0 <small>개 · 가상</small>';
+    } else {
+      name = SCAN[idx][0]; code = SCAN[idx][1];
+      unit = SCAN_INFO[idx][0]; desc = SCAN_INFO[idx][1]; range = SCAN_INFO[idx][2];
+      /* 끊긴 상태에선 목록에 고정된 마지막 수신 값을 그대로 보여준다 */
+      valueHtml = scanValEls[idx].innerHTML || SCAN[idx][2]();
+    }
+    $("scanDetailName").textContent = name;
+    $("scanDetailCode").textContent = code;
+    $("scanDetailUnit").textContent = unit;
+    $("scanDetailDesc").textContent = desc;
+    $("scanDetailRange").textContent = range;
+    $("scanDetailValue").innerHTML = valueHtml;
+    if(scanDetailBtn){
+      scanDetailBtn.classList.remove("selected");
+      scanDetailBtn.setAttribute("aria-expanded","false");
+    }
+    scanDetailIdx = idx; scanDetailBtn = btn;
+    btn.classList.add("selected");
+    btn.setAttribute("aria-expanded","true");
+    scanDetailBackdrop.hidden = false;
+    $("scanDetailClose").focus();
+  }
+  function closeScanDetail(){
+    if(scanDetailBackdrop.hidden) return;
+    scanDetailBackdrop.hidden = true;
+    scanDetailIdx = -1;
+    if(scanDetailBtn){
+      scanDetailBtn.classList.remove("selected");
+      scanDetailBtn.setAttribute("aria-expanded","false");
+      scanDetailBtn.focus();
+      scanDetailBtn = null;
+    }
+  }
+  $("scanDetailClose").addEventListener("click", closeScanDetail);
+  scanDetailBackdrop.addEventListener("click", function(e){
+    if(e.target === scanDetailBackdrop) closeScanDetail();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape") closeScanDetail();
+  });
+  document.querySelectorAll(".dtc[data-dtc]").forEach(function(b){
+    b.addEventListener("click", function(){ openScanDetail(100 + (+b.dataset.dtc), b); });
+  });
+
   var scanList = $("scanList"), scanValEls = [];
-  SCAN.forEach(function(row){
-    var d = document.createElement("div");
+  SCAN.forEach(function(row, idx){
+    var d = document.createElement("button");
+    d.type = "button";
     d.className = "scan-row";
-    d.innerHTML = '<div><div class="nm">'+row[0]+'</div><div class="code">'+row[1]+'</div></div><div class="vl num"></div>';
+    d.setAttribute("aria-haspopup","dialog");
+    d.setAttribute("aria-expanded","false");
+    d.innerHTML = '<div><div class="nm">'+row[0]+'</div><div class="code">'+row[1]+'</div></div><div class="vl num"></div><span class="more" aria-hidden="true">›</span>';
+    d.addEventListener("click", function(){ openScanDetail(idx, d); });
     scanList.appendChild(d);
     scanValEls.push(d.querySelector(".vl"));
   });
@@ -2508,8 +2673,10 @@
     if(dot){ dot.setAttribute("cx", gps.x.toFixed(1)); dot.setAttribute("cy", gps.y.toFixed(1)); }
     $("sfBadge").classList.toggle("show", performance.now() < S.sfFlashUntil);
 
-    // scanner
+    // scanner (상세 패널이 열려 있으면 현재 값도 함께 실시간 갱신)
     for(var j=0;j<SCAN.length;j++) scanValEls[j].innerHTML = SCAN[j][2]();
+    if(scanDetailIdx >= 0 && scanDetailIdx < SCAN.length)
+      $("scanDetailValue").innerHTML = SCAN[scanDetailIdx][2]();
 
     // fuel
     var inst = fuelInstant();
@@ -2631,7 +2798,7 @@
   ["측위 대기 — 위치·랩 타이밍이 마지막 측위에서 멈춤. 재연결하면 이어서 측정","Waiting for GPS fix — position and lap timing are paused at the last fix. Reconnect to resume.","Attente du signal GPS — la position et le chronométrage sont en pause au dernier point. Reconnectez pour reprendre.","Esperando señal GPS — la posición y el cronometraje están en pausa en el último punto. Reconecta para continuar."],
   ["RaceBox Mini 25Hz · 기준 좌표 WGS84 · 형상은 OSM 레이아웃 간소화 · 위치는 시뮬레이션 값","RaceBox Mini 25Hz · WGS84 reference coordinates · shape simplified from OSM layout · position is simulated","RaceBox Mini 25Hz · coordonnées de référence WGS84 · forme simplifiée du tracé OSM · position simulée","RaceBox Mini 25Hz · coordenadas de referencia WGS84 · forma simplificada del trazado OSM · posición simulada"],
   ["— 기본은 흰색 차량 그대로 표시되고, 다른 색을 고르면 차체에 틴트와 글로우가 적용됩니다.","— by default the white car is shown as-is; picking another color applies a tint and glow to the body.","— par défaut, la voiture blanche s'affiche telle quelle; choisir une autre couleur applique une teinte et un halo à la carrosserie.","— por defecto el auto blanco se muestra tal cual; elegir otro color aplica un tinte y un brillo a la carrocería."],
-  ["가상 신호값입니다. 실제 차량 코드 조회·삭제 기능은 없습니다.","Virtual signal values. No real vehicle code reading or clearing.","Valeurs de signal virtuelles. Aucune lecture ni effacement de codes réels.","Valores de señal virtuales. Sin lectura ni borrado de códigos reales."],
+  ["가상 신호값입니다. 코드나 항목을 누르면 정보가 뜹니다. 실제 차량 코드 조회·삭제 기능은 없습니다.","Virtual signal values. Tap a code or item to see its info. No real vehicle code reading or clearing.","Valeurs de signal virtuelles. Touchez un code ou un élément pour voir ses infos. Aucune lecture ni effacement de codes réels.","Valores de señal virtuales. Toca un código o elemento para ver su información. Sin lectura ni borrado de códigos reales."],
   ["전체 주행 연비를 리셋했습니다 (가상) — 이번 주행은 그대로입니다","Overall fuel economy reset (virtual) — this trip is unchanged","Consommation totale réinitialisée (virtuel) — ce trajet est inchangé","Consumo total restablecido (virtual) — este viaje no cambia"],
   ["OBDLink MX+ 끊김 (가상) — 게이지 값이 마지막 수신 상태로 고정됩니다","OBDLink MX+ disconnected (virtual) — gauge values are frozen at the last received state","OBDLink MX+ déconnecté (virtuel) — les valeurs des jauges sont figées au dernier état reçu","OBDLink MX+ desconectado (virtual) — los valores se congelan en el último estado recibido"],
   ["RaceBox Mini 끊김 (가상) — 측위 대기, 랩 타이밍이 일시정지됩니다","RaceBox Mini disconnected (virtual) — waiting for GPS, lap timing is paused","RaceBox Mini déconnecté (virtuel) — attente du GPS, chronométrage en pause","RaceBox Mini desconectado (virtual) — esperando GPS, cronometraje en pausa"],
@@ -2949,6 +3116,53 @@
   ["현재","Now","Actuel","Actual"],
   ["홈","Home","Accueil","Inicio"],
   ["가상","Virtual","Virtuel","Virtual"],
+  ["엔진 크랭크축이 1분간 도는 횟수입니다. 높을수록 엔진이 빠르게 돌고 있다는 뜻입니다.","How many times the engine crankshaft turns per minute. Higher means the engine is spinning faster.","Nombre de tours du vilebrequin par minute. Plus c'est élevé, plus le moteur tourne vite.","Cuántas veces gira el cigüeñal por minuto. Cuanto mayor, más rápido gira el motor."],
+  ["공회전 약 750 · 레드라인 약 7,500 rpm (가상)","Idle ~750 · redline ~7,500 rpm (virtual)","Ralenti ~750 · zone rouge ~7 500 rpm (virtuel)","Ralentí ~750 · línea roja ~7.500 rpm (virtual)"],
+  ["차량이 달리는 속도입니다.","The speed the vehicle is traveling.","La vitesse à laquelle le véhicule roule.","La velocidad a la que se mueve el vehículo."],
+  ["0 ~ 약 248 km/h (가상 최고 속도)","0 ~ about 248 km/h (virtual top speed)","0 ~ environ 248 km/h (vitesse max. virtuelle)","0 ~ unos 248 km/h (velocidad máxima virtual)"],
+  ["엔진이 낼 수 있는 힘 중 지금 쓰고 있는 비율입니다.","Share of the engine's available power currently being used.","Part de la puissance disponible du moteur utilisée en ce moment.","Porcentaje de la potencia disponible del motor que se está usando."],
+  ["공회전 낮음 · 가속 시 100%에 가까움","Low at idle · near 100% when accelerating","Faible au ralenti · près de 100 % en accélération","Bajo al ralentí · cerca del 100 % al acelerar"],
+  ["액셀 페달을 밟은 만큼 스로틀이 열린 정도입니다.","How far the throttle is open, following the accelerator pedal.","Ouverture du papillon selon la pédale d'accélérateur.","Apertura del acelerador según el pedal."],
+  ["0% (놓음) ~ 100% (풀스로틀)","0% (released) ~ 100% (full throttle)","0 % (relâché) ~ 100 % (plein gaz)","0 % (suelto) ~ 100 % (a fondo)"],
+  ["엔진으로 들어가는 공기의 온도입니다. 낮을수록 공기 밀도가 높습니다.","Temperature of air entering the engine. Lower means denser air.","Température de l'air entrant dans le moteur. Plus bas = air plus dense.","Temperatura del aire que entra al motor. Menor = aire más denso."],
+  ["외기보다 다소 높은 수준 (가상)","Somewhat above outside air (virtual)","Un peu au-dessus de l'air extérieur (virtuel)","Algo por encima del aire exterior (virtual)"],
+  ["엔진을 식히는 냉각수 온도입니다. 너무 높으면 과열 경고가 뜹니다.","Coolant temperature. Too high triggers an overheating warning.","Température du liquide de refroidissement. Trop élevée = alerte de surchauffe.","Temperatura del refrigerante. Demasiado alta activa el aviso de sobrecalentamiento."],
+  ["약 80~105°C · 주의 105° · 위험 112° (가상)","About 80–105°C · caution 105° · danger 112° (virtual)","Environ 80–105 °C · alerte 105° · danger 112° (virtuel)","Unos 80–105 °C · aviso 105° · peligro 112° (virtual)"],
+  ["엔진오일 온도입니다. 서킷 주행처럼 부하가 크면 냉각수보다 더 오릅니다.","Engine oil temperature. Under heavy load, such as circuit driving, it rises above coolant temp.","Température d'huile moteur. En forte charge, comme sur circuit, elle dépasse celle du liquide de refroidissement.","Temperatura del aceite del motor. Con carga alta, como en circuito, supera la del refrigerante."],
+  ["약 90~125°C · 주의 125° · 위험 135° (가상)","About 90–125°C · caution 125° · danger 135° (virtual)","Environ 90–125 °C · alerte 125° · danger 135° (virtuel)","Unos 90–125 °C · aviso 125° · peligro 135° (virtual)"],
+  ["배기가스를 정화하는 촉매의 온도입니다. 고부하가 이어지면 급격히 오릅니다.","Catalytic converter temperature. Sustained high load makes it climb quickly.","Température du catalyseur. Une forte charge prolongée la fait grimper vite.","Temperatura del catalizador. La carga alta sostenida la hace subir rápido."],
+  ["주의 850° · 위험 950° 이하 (가상)","Caution 850° · keep below danger 950° (virtual)","Alerte 850° · rester sous le danger 950° (virtuel)","Aviso 850° · mantenerse bajo el peligro 950° (virtual)"],
+  ["지금 맞물린 기어 단수입니다. N은 중립입니다.","The gear currently engaged. N is neutral.","Le rapport engagé. N = point mort.","La marcha engranada. N es neutro."],
+  ["N · 1~6단 (가상)","N · gears 1–6 (virtual)","N · rapports 1–6 (virtuel)","N · marchas 1–6 (virtual)"],
+  ["단 (N·1~6)","gear (N·1–6)","rapport (N·1–6)","marcha (N·1–6)"],
+  ["핸들을 돌린 각도입니다. 음수는 왼쪽, 양수는 오른쪽입니다.","Steering wheel angle. Negative is left, positive is right.","Angle du volant. Négatif = gauche, positif = droite.","Ángulo del volante. Negativo = izquierda, positivo = derecha."],
+  ["중앙 0° · 좌우로 커짐 (가상)","0° centered · grows left/right (virtual)","0° au centre · augmente à gauche/droite (virtuel)","0° centrado · crece a izquierda/derecha (virtual)"],
+  ["코너링 때 차가 옆으로 받는 힘입니다. 부호는 방향을 나타냅니다.","Sideways force in cornering. The sign shows direction.","Force latérale en virage. Le signe indique la direction.","Fuerza lateral en curva. El signo indica la dirección."],
+  ["일반 주행 약 ±1.0 G 이내 (가상)","Within about ±1.0 G in normal driving (virtual)","Environ ±1,0 G max. en conduite normale (virtuel)","Dentro de unos ±1,0 G en conducción normal (virtual)"],
+  ["가속·제동 때 앞뒤로 받는 힘입니다. 가속과 제동에서 부호가 반대입니다.","Fore-aft force when accelerating or braking. The sign flips between the two.","Force longitudinale en accélération/freinage. Le signe s'inverse entre les deux.","Fuerza longitudinal al acelerar/frenar. El signo se invierte entre ambos."],
+  ["가속·제동 약 ±1.0 G 이내 (가상)","Within about ±1.0 G accelerating/braking (virtual)","Environ ±1,0 G max. en accélération/freinage (virtuel)","Dentro de unos ±1,0 G al acelerar/frenar (virtual)"],
+  ["RaceBox Mini가 잡은 가상 위치의 위도입니다. 실제 GPS 좌표가 아닙니다.","Latitude of the virtual position from RaceBox Mini. Not a real GPS coordinate.","Latitude de la position virtuelle du RaceBox Mini. Pas une vraie coordonnée GPS.","Latitud de la posición virtual del RaceBox Mini. No es una coordenada GPS real."],
+  ["RaceBox Mini가 잡은 가상 위치의 경도입니다. 실제 GPS 좌표가 아닙니다.","Longitude of the virtual position from RaceBox Mini. Not a real GPS coordinate.","Longitude de la position virtuelle du RaceBox Mini. Pas une vraie coordonnée GPS.","Longitud de la posición virtual del RaceBox Mini. No es una coordenada GPS real."],
+  ["선택한 서킷 기준 좌표 부근 (가상)","Near the selected circuit's reference coordinates (virtual)","Près des coordonnées de référence du circuit choisi (virtuel)","Cerca de las coordenadas de referencia del circuito elegido (virtual)"],
+  ["서킷을 따라 스타트/피니시 라인까지 남은 거리입니다. 0이 되면 랩이 완료됩니다.","Distance along the circuit to the start/finish line. At 0, the lap is complete.","Distance le long du circuit jusqu'à la ligne de départ/arrivée. À 0, le tour est terminé.","Distancia por el circuito hasta la línea de salida/meta. En 0, la vuelta se completa."],
+  ["0 ~ 서킷 한 바퀴 길이 (가상)","0 ~ one full lap length (virtual)","0 ~ longueur d'un tour complet (virtuel)","0 ~ longitud de una vuelta completa (virtual)"],
+  ["연료 탱크에 남은 연료 비율입니다.","Share of fuel left in the tank.","Part de carburant restant dans le réservoir.","Porcentaje de combustible que queda en el tanque."],
+  ["0~100% · 낮으면 주유 필요 (가상)","0–100% · refuel when low (virtual)","0–100 % · faire le plein si bas (virtuel)","0–100 % · repostar si está bajo (virtual)"],
+  ["배터리와 충전 시스템 전압입니다. 주행 중에는 발전기가 충전합니다.","Battery and charging system voltage. The alternator charges while driving.","Tension de la batterie et du système de charge. L'alternateur charge en roulant.","Voltaje de la batería y del sistema de carga. El alternador carga al conducir."],
+  ["약 12.0~14.8 V · 그 밖은 주의 (가상)","About 12.0–14.8 V · outside is caution (virtual)","Environ 12,0–14,8 V · hors plage = alerte (virtuel)","Unos 12,0–14,8 V · fuera de rango es aviso (virtual)"],
+  ["이번 가상 주행에서 달린 거리입니다.","Distance driven in this virtual trip.","Distance parcourue pendant ce trajet virtuel.","Distancia recorrida en este viaje virtual."],
+  ["주행할수록 늘어남 (가상)","Grows as you drive (virtual)","Augmente en roulant (virtuel)","Crece al conducir (virtual)"],
+  ["확정된 고장으로 ECU에 저장된 코드입니다. 경고등이 켜지는 경우가 많고, 원인을 고친 뒤 지워야 사라집니다. 지금은 가상이라 0개입니다.","A confirmed fault stored in the ECU. It often turns on a warning light and must be cleared after fixing the cause. Currently 0 (virtual).","Défaut confirmé stocké dans l'ECU. Il allume souvent un voyant et doit être effacé après réparation. Actuellement 0 (virtuel).","Falla confirmada guardada en la ECU. Suele encender un testigo y debe borrarse tras reparar la causa. Ahora 0 (virtual)."],
+  ["아직 확정되지 않은, 한 번 감지된 이상입니다. 같은 이상이 반복되면 저장 코드로 확정됩니다. 지금은 가상이라 0개입니다.","An abnormality detected once, not yet confirmed. If it repeats, it becomes a stored code. Currently 0 (virtual).","Anomalie détectée une fois, pas encore confirmée. Si elle se répète, elle devient un code stocké. Actuellement 0 (virtuel).","Anomalía detectada una vez, aún no confirmada. Si se repite, pasa a código guardado. Ahora 0 (virtual)."],
+  ["배출 관련 확정 코드로, 스캐너로 지워도 ECU가 자체 진단을 통과할 때까지 남습니다. 지금은 가상이라 0개입니다.","A confirmed emissions code. Even if cleared with a scanner, it stays until the ECU passes its self-check. Currently 0 (virtual).","Code d'émissions confirmé. Même effacé au scanner, il reste jusqu'à ce que l'ECU réussisse son autodiagnostic. Actuellement 0 (virtuel).","Código de emisiones confirmado. Aunque se borre con escáner, permanece hasta que la ECU pase su autodiagnóstico. Ahora 0 (virtual)."],
+  ["정상: 0개 (가상)","Normal: 0 codes (virtual)","Normal : 0 code (virtuel)","Normal: 0 códigos (virtual)"],
+  ["개 (코드 수)","codes (count)","codes (nombre)","códigos (cantidad)"],
+  ["현재 값 (실시간 · 가상)","Current value (live · virtual)","Valeur actuelle (direct · virtuel)","Valor actual (en vivo · virtual)"],
+  ["수신 없음 · 마지막 수신 값","No signal · last received value","Aucun signal · dernière valeur reçue","Sin señal · último valor recibido"],
+  ["정상 범위 (가상)","Normal range (virtual)","Plage normale (virtuel)","Rango normal (virtual)"],
+  ["✕ 닫기","✕ Close","✕ Fermer","✕ Cerrar"],
+  ["정보 ›","Info ›","Infos ›","Info ›"],
+  ["단위","Unit","Unité","Unidad"],
   ["단","","",""],
   ["위","","",""]
   ];
