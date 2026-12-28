@@ -114,7 +114,7 @@
   .tabs{ display:flex; gap:6px; padding:0 2px; flex-wrap:nowrap; justify-content:center; flex:none; }
   .tab{
     border:1px solid var(--line); background:rgba(10,15,39,.55); color:var(--muted);
-    padding:7px 15px; border-radius:9px; font-weight:700; font-size:14px; min-height:36px; white-space:nowrap;
+    padding:7px 12px; border-radius:9px; font-weight:700; font-size:14px; min-height:36px; white-space:nowrap;
   }
   .tab[aria-selected="true"]{ background:linear-gradient(180deg,#a3132b,var(--red-dark)); color:#fff; border-color:rgba(255,120,140,.6); }
   .tab:focus-visible, button:focus-visible, input:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
@@ -360,13 +360,14 @@
   .cmu.obd-stale #page-rpm .rpm-scale,
   .cmu.obd-stale #page-rpm .rpm-bar,
   .cmu.obd-stale #page-rpm .rpm-read,
+  .cmu.obd-stale #page-rpm2 .cyber,
   .cmu.obd-stale #page-circuit .circuit-grid,
   .cmu.obd-stale #page-scanner .dtc-row,
   .cmu.obd-stale #page-scanner .scan-list,
   .cmu.obd-stale #page-fuel .fuel-grid{
     filter:grayscale(.92); opacity:.48;
   }
-  .gauge-grid, .rpm-scale, .rpm-bar, .rpm-read,
+  .gauge-grid, .rpm-scale, .rpm-bar, .rpm-read, .cyber,
   .circuit-grid, .dtc-row, .scan-list, .fuel-grid{ transition:filter .3s, opacity .3s; }
   .warn-cell.stale{ border-style:dashed; border-color:rgba(154,166,204,.65); background:rgba(120,128,150,.13); }
   .warn-cell.stale .warn-label{ color:var(--muted); }
@@ -488,6 +489,64 @@
   .shift-msg.flash{ font-size:42px; color:#ff7286; animation:blink .28s steps(2,start) infinite; }
   @keyframes blink{ to{ visibility:hidden; } }
   @media (prefers-reduced-motion: reduce){ .shift-msg.flash{ animation:none; } }
+
+
+  /* ---------- rpm bar 2: miatoff 2077 첫 번째 프리뷰 스타일 ----------
+     검은 배경 + 노란 세그먼트 바/GEAR 박스. 프리뷰 맨 윗줄의 노란 헤더 바
+     글자는 넣지 않는다. */
+  #page-rpm2{ background:#000; padding:10px 14px 14px; }
+  .rpm2-page{ display:flex; flex-direction:column; height:100%; gap:8px; }
+  .cyber{
+    --cyber:#fcee0a;
+    flex:1; min-height:0; display:flex; flex-direction:column;
+    padding:12px 18px 10px; color:var(--cyber);
+    font-family:"Barlow Condensed","Noto Sans KR",sans-serif;
+    background:
+      repeating-linear-gradient(0deg, rgba(252,238,10,.035) 0 1px, transparent 1px 4px),
+      #000;
+    border:1.5px solid rgba(252,238,10,.65);
+    clip-path:polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  }
+  .cyber.shifting{ border-color:#ff2a3c; }
+  .cyber-top{ display:flex; justify-content:space-between; align-items:baseline; gap:14px; }
+  .cyber-label{ font-size:16px; font-weight:700; letter-spacing:.22em; white-space:nowrap; }
+  .cyber-rpm-num{ font-size:32px; font-weight:700; line-height:1; white-space:nowrap; }
+  .cyber-rpm-num small{ font-size:15px; letter-spacing:.14em; margin-left:5px; }
+  .cyber-bar{ display:flex; gap:3px; height:52px; margin-top:7px; }
+  .cyber-seg{ flex:1; background:rgba(252,238,10,.13); transform:skewX(-12deg); }
+  .cyber-seg.on{ background:var(--cyber); box-shadow:0 0 10px rgba(252,238,10,.55); }
+  .cyber-seg.on.red{ background:#ff2a3c; box-shadow:0 0 12px rgba(255,42,60,.8); }
+  .cyber-scale{
+    display:flex; justify-content:space-between; padding:3px 2px 0;
+    font-size:21px; font-weight:600; line-height:1.1;
+  }
+  .cyber-scale span.hot{ color:#ff4655; }
+  .cyber-main{
+    flex:1; min-height:0; margin-top:2px;
+    display:grid; grid-template-columns:1.12fr 1.08fr 148px; gap:24px; align-items:center;
+  }
+  .cyber-speed .cyber-label{ display:block; }
+  .cyber-speed-num{ font-size:104px; font-weight:700; font-style:italic; line-height:.92; color:#fff; white-space:nowrap; }
+  .cyber-speed-num small{ font-size:22px; font-style:normal; letter-spacing:.16em; color:var(--cyber); margin-left:8px; }
+  .cyber-meters{ display:flex; flex-direction:column; gap:20px; min-width:0; }
+  .cyber-meter-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .cyber-meter-val{ font-size:26px; font-weight:700; line-height:1; color:#fff; white-space:nowrap; }
+  .cyber-meter-val small{ font-size:15px; color:var(--cyber); margin-left:3px; }
+  .cyber-track{
+    height:15px; margin-top:5px; background:rgba(252,238,10,.14);
+    transform:skewX(-12deg); overflow:hidden;
+  }
+  .cyber-fill{ height:100%; width:0%; background:var(--cyber); box-shadow:0 0 9px rgba(252,238,10,.5); }
+  .cyber-fill.hot{ background:#ff2a3c; box-shadow:0 0 10px rgba(255,42,60,.75); }
+  .cyber-gear{
+    background:var(--cyber); color:#000; text-align:center; padding:7px 0 10px;
+    clip-path:polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+  }
+  .cyber-gear .cyber-label{ display:block; color:#000; }
+  .cyber-gear-num{ font-size:94px; font-weight:700; font-style:italic; line-height:.95; }
+  .cyber.shifting .cyber-gear{ background:#ff2a3c; color:#fff; animation:blink .28s steps(2,start) infinite; }
+  .cyber.shifting .cyber-gear .cyber-label{ color:#fff; }
+  @media (prefers-reduced-motion: reduce){ .cyber.shifting .cyber-gear{ animation:none; } }
 
   /* ---------- warning strip (수온·유온·촉매온·전압·타이어 최저압) ---------- */
   .warn-strip{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; flex:none; }
@@ -1298,6 +1357,41 @@
           </div>
         </section>
 
+        <!-- ===== rpm bar 2 (2077 스타일, 맨 윗줄 헤더 글자 없음) ===== -->
+        <section class="page" id="page-rpm2">
+          <div class="rpm2-page">
+            <div class="cyber" id="cyberPanel">
+              <div class="cyber-top">
+                <span class="cyber-label">RPM &times;1000</span>
+                <span class="cyber-rpm-num num"><span id="rpmVal3">750</span><small>RPM</small></span>
+              </div>
+              <div class="cyber-bar" id="cyberBar" aria-hidden="true"></div>
+              <div class="cyber-scale" id="cyberScale" aria-hidden="true"></div>
+              <div class="cyber-main">
+                <div class="cyber-speed">
+                  <span class="cyber-label">SPEED</span>
+                  <div class="cyber-speed-num num"><span id="speedVal3">0</span><small>KM/H</small></div>
+                </div>
+                <div class="cyber-meters">
+                  <div class="cyber-meter">
+                    <div class="cyber-meter-head"><span class="cyber-label">COOLANT</span><span class="cyber-meter-val num"><span id="cyberCoolantVal">--</span><small>&deg;C</small></span></div>
+                    <div class="cyber-track"><div class="cyber-fill" id="cyberCoolantFill"></div></div>
+                  </div>
+                  <div class="cyber-meter">
+                    <div class="cyber-meter-head"><span class="cyber-label">FUEL</span><span class="cyber-meter-val num"><span id="cyberFuelVal">--</span><small>%</small></span></div>
+                    <div class="cyber-track"><div class="cyber-fill" id="cyberFuelFill"></div></div>
+                  </div>
+                </div>
+                <div class="cyber-gear">
+                  <span class="cyber-label">GEAR</span>
+                  <div class="cyber-gear-num num" id="gearVal3">N</div>
+                </div>
+              </div>
+            </div>
+            <div class="warn-strip" data-warn-strip aria-label="위험 경고 정보: 수온, 유온, 촉매온, 전압, 타이어 최저 압력"></div>
+          </div>
+        </section>
+
         <!-- ===== circuit ===== -->
         <section class="page" id="page-circuit">
           <h2>서킷 · 랩 기록</h2>
@@ -1458,6 +1552,7 @@
       <button class="tab" role="tab" aria-selected="true" data-page="home">홈</button>
       <button class="tab" role="tab" aria-selected="false" data-page="gauge">게이지</button>
       <button class="tab" role="tab" aria-selected="false" data-page="rpm">RPM 바</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="rpm2">RPM 바 2</button>
       <button class="tab" role="tab" aria-selected="false" data-page="circuit">서킷 · 랩 기록</button>
       <button class="tab" role="tab" aria-selected="false" data-page="scanner">스캐너</button>
       <button class="tab" role="tab" aria-selected="false" data-page="fuel">연비 정보</button>
@@ -2057,7 +2152,7 @@
     { id:"apps", label:"애플리케이션", subs:["연비 정보","차량 상태 모니터","경고 안내"] },
     { id:"ent", label:"엔터테인먼트", subs:["라디오","USB","Bluetooth 오디오"] },
     { id:"comm", label:"커뮤니케이션", subs:["전화","연락처","메시지","통화 기록"] },
-    { id:"race", label:"Race", subs:["게이지","RPM 바","서킷 · 랩 기록","스캐너","연비 정보"] },
+    { id:"race", label:"Race", subs:["게이지","RPM 바","RPM 바 2","서킷 · 랩 기록","스캐너","연비 정보"] },
     { id:"settings", label:"설정", subs:["디스플레이","사운드","차량","기기","시스템"] }
   ];
   var homeIdx = 2; // 커뮤니케이션 selected at center by default
@@ -2445,6 +2540,19 @@
     $("shiftPointOut").textContent = S.shiftPoint.toLocaleString("ko-KR")+" rpm";
   }
   placeShiftMarker();
+
+  /* ---- RPM 바 2 (2077): 노란 세그먼트 40칸(칸당 200rpm, 0~8 눈금) ---- */
+  var CYBER_SEG = 40, cyberSegEls = [];
+  var cyberBar = $("cyberBar");
+  for(var ci=0;ci<CYBER_SEG;ci++){
+    var cs = document.createElement("div");
+    cs.className = "cyber-seg";
+    cyberBar.appendChild(cs); cyberSegEls.push(cs);
+  }
+  var cyberScaleHtml = "";
+  for(var cn=0;cn<=8;cn++)
+    cyberScaleHtml += '<span class="'+(cn>=7?"hot":"")+'">'+cn+"</span>";
+  $("cyberScale").innerHTML = cyberScaleHtml;
 
   /* ---------------- track list ---------------- */
   var trackList = $("trackList");
@@ -3143,7 +3251,7 @@
            노브 가운데 클릭/Enter(선택) · CMU 위 휠(돌리기) ·
            Shift+휠/가로 휠(밀기) · 노브 포커스 시 방향키.
      옆 콘솔 버튼: 홈 / 뒤로가기(Race에서는 홈 화면으로) / 네비(Race 게이지). */
-  var RACE_PAGES = ["gauge","rpm","circuit","scanner","fuel","settings"];
+  var RACE_PAGES = ["gauge","rpm","rpm2","circuit","scanner","fuel","settings"];
   var cmdKnob = $("cmdKnob"), cmdRotor = $("cmdRotor");
   var cmdAngle = 0;              /* 노브 표시 회전각 (누적) */
   var dialReady = false;
@@ -3385,7 +3493,7 @@
   }
   /* ★ 즐겨찾기: 현재 Race 화면 저장/해제, 홈에서는 저장된 화면으로 이동 */
   var favPage = null;
-  var RACE_LABELS = { gauge:"게이지", rpm:"RPM 바", circuit:"서킷 · 랩 기록",
+  var RACE_LABELS = { gauge:"게이지", rpm:"RPM 바", rpm2:"RPM 바 2", circuit:"서킷 · 랩 기록",
                       scanner:"스캐너", fuel:"연비 정보", settings:"설정" };
   function favPaint(){
     var btn = $("cmdFavBtn");
@@ -3943,6 +4051,29 @@
     msg.textContent = shifting ? "▲ 시프트 업!"
       : (rpmRaw != null && rpmRaw >= S.shiftPoint-500 && gearNum>0 ? "시프트 준비…" : "");
     msg.classList.toggle("flash", shifting);
+
+    /* RPM 바 2: 같은 표시값(rpm·기어·속도·냉각수·연료 잔량)을 2077 스타일로 */
+    $("speedVal3").textContent = spd;
+    $("gearVal3").textContent = gearTxt;
+    $("rpmVal3").textContent = rpmTxt;
+    var cyberOn = rpmRaw == null ? 0 : Math.round(clamp(rpmRaw/8000,0,1)*CYBER_SEG);
+    for(var cj=0;cj<CYBER_SEG;cj++){
+      var cel = cyberSegEls[cj];
+      var ccls = "cyber-seg" + (cj < cyberOn ? " on" + (cj/CYBER_SEG >= 0.875 ? " red" : "") : "");
+      if(cel.className !== ccls) cel.className = ccls;
+    }
+    $("cyberPanel").classList.toggle("shifting", shifting);
+    var cyberCoolant = dispObd("coolantC", S.coolant);
+    $("cyberCoolantVal").textContent = cyberCoolant == null ? "--" : Math.round(cyberCoolant);
+    var cyberCoolantFill = $("cyberCoolantFill");
+    cyberCoolantFill.style.width =
+      (cyberCoolant == null ? 0 : clamp((cyberCoolant-40)/80*100,0,100)) + "%";
+    cyberCoolantFill.classList.toggle("hot", cyberCoolant != null && cyberCoolant >= 105);
+    var cyberFuel = dispObd("fuelPct", S.fuelLevel);
+    $("cyberFuelVal").textContent = cyberFuel == null ? "--" : Math.round(cyberFuel);
+    var cyberFuelFill = $("cyberFuelFill");
+    cyberFuelFill.style.width = (cyberFuel == null ? 0 : clamp(cyberFuel,0,100)) + "%";
+    cyberFuelFill.classList.toggle("hot", cyberFuel != null && cyberFuel < 15);
 
     // G meter — 몸이 받는 G 방향 매핑: 가속(gLong>0)이면 점이 아래로,
     // 감속·제동(gLong<0)이면 위로 간다. 횡방향도 같은 기준으로 좌우를 교체해
@@ -4543,6 +4674,7 @@
   ["분 ","m ","min ","min "],
   ["차량 일러스트:","Vehicle illustration:","Illustration du véhicule :","Ilustración del vehículo:"],
   ["Amazon 이미지","Amazon image","image Amazon","imagen de Amazon"],
+  ["RPM 바 2","RPM Bar 2","Barre RPM 2","Barra RPM 2"],
   ["RPM 바","RPM Bar","Barre RPM","Barra RPM"],
   ["게이지","Gauges","Jauges","Medidores"],
   ["스캐너","Scanner","Scanner","Escáner"],
