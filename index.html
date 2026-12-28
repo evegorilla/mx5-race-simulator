@@ -119,6 +119,51 @@
   .tab[aria-selected="true"]{ background:linear-gradient(180deg,#a3132b,var(--red-dark)); color:#fff; border-color:rgba(255,120,140,.6); }
   .tab:focus-visible, button:focus-visible, input:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
 
+  /* ---------- commander dial (화면 아래 노브 + CMU 위 마우스 휠) ---------- */
+  .dial-row{
+    position:relative; flex:none; display:flex; align-items:center; justify-content:center;
+    min-height:66px;
+  }
+  .commander{
+    position:absolute; right:0; top:50%; transform:translateY(-50%);
+    display:flex; align-items:center; gap:11px;
+  }
+  .cmd-knob{
+    position:relative; width:62px; height:62px; border-radius:50%; flex:none;
+    cursor:grab; touch-action:none; -webkit-tap-highlight-color:transparent; user-select:none;
+    background:radial-gradient(circle at 36% 30%, #3c424d, #14161c 72%);
+    box-shadow:0 12px 26px rgba(0,0,0,.65), inset 0 1px 2px rgba(255,255,255,.35), inset 0 -6px 12px rgba(0,0,0,.7);
+  }
+  .cmd-knob:active{ cursor:grabbing; }
+  .cmd-knob:focus-visible{ outline:2px solid var(--cyan); outline-offset:3px; }
+  .cmd-rotor{
+    position:absolute; inset:0; border-radius:50%; pointer-events:none;
+    background:
+      radial-gradient(circle, transparent 0 58%, rgba(0,0,0,.55) 78%, rgba(255,255,255,.16) 96%, transparent 100%),
+      repeating-conic-gradient(from 0deg, #4a505c 0deg 5deg, #191c22 5deg 10deg);
+    transition:transform .18s ease-out;
+    will-change:transform;
+  }
+  .cmd-knob.dragging .cmd-rotor{ transition:none; }
+  .cmd-notch{
+    position:absolute; top:4px; left:50%; width:7px; height:7px; margin-left:-3.5px;
+    border-radius:50%; background:#ff5c72; box-shadow:0 0 8px rgba(224,30,55,.95);
+  }
+  .cmd-cap{
+    position:absolute; inset:22%; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle at 36% 30%, #565e6a 0%, #2b3038 58%, #161a20 100%);
+    box-shadow:inset 0 2px 5px rgba(255,255,255,.3), inset 0 -6px 12px rgba(0,0,0,.65), 0 2px 6px rgba(0,0,0,.5);
+  }
+  .cmd-text{ line-height:1.35; }
+  .cmd-text b{ display:block; font-size:13px; font-weight:900; white-space:nowrap; }
+  .cmd-text span{ display:block; color:var(--muted); font-size:11.5px; font-weight:700; white-space:nowrap; }
+  @media (prefers-reduced-motion: reduce){ .cmd-rotor{ transition:none; } }
+  @media (max-width:1080px){
+    .dial-row{ flex-wrap:wrap; gap:8px 16px; min-height:0; }
+    .dial-row .tabs{ flex:1 1 100%; min-width:0; }
+    .commander{ position:static; transform:none; }
+  }
+
   .pages{ flex:1; position:relative; z-index:1; min-height:0; }
   .page{ display:none; height:100%; padding:14px 18px 20px; }
   .page.active{ display:block; }
@@ -847,6 +892,9 @@
     .bezel{ padding:6px; border-radius:14px; }
     .tabs{ gap:4px; }
     .tab{ padding:5px 10px; font-size:12.5px; min-height:28px; }
+    .dial-row{ min-height:50px; }
+    .cmd-knob{ width:48px; height:48px; }
+    .cmd-text span{ display:none; }
     .controls{
       display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:16px; align-items:center;
       padding:6px 12px 8px; border-radius:12px;
@@ -1216,15 +1264,28 @@
    </div>
   </div>
 
-  <nav class="tabs" role="tablist" aria-label="Race 화면 탭">
-    <button class="tab" role="tab" aria-selected="true" data-page="home">홈</button>
-    <button class="tab" role="tab" aria-selected="false" data-page="gauge">게이지</button>
-    <button class="tab" role="tab" aria-selected="false" data-page="rpm">RPM 바</button>
-    <button class="tab" role="tab" aria-selected="false" data-page="circuit">서킷 · 랩 기록</button>
-    <button class="tab" role="tab" aria-selected="false" data-page="scanner">스캐너</button>
-    <button class="tab" role="tab" aria-selected="false" data-page="fuel">연비 정보</button>
-    <button class="tab" role="tab" aria-selected="false" data-page="settings">설정</button>
-  </nav>
+  <div class="dial-row">
+    <nav class="tabs" role="tablist" aria-label="Race 화면 탭">
+      <button class="tab" role="tab" aria-selected="true" data-page="home">홈</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="gauge">게이지</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="rpm">RPM 바</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="circuit">서킷 · 랩 기록</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="scanner">스캐너</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="fuel">연비 정보</button>
+      <button class="tab" role="tab" aria-selected="false" data-page="settings">설정</button>
+    </nav>
+    <div class="commander">
+      <div class="cmd-text">
+        <b>커맨더 다이얼</b>
+        <span>돌리면 옆 아이콘·화면으로 이동</span>
+        <span>화면 위 마우스 휠도 됩니다</span>
+      </div>
+      <div class="cmd-knob" id="cmdKnob" tabindex="0" role="slider" aria-label="커맨더 다이얼 — 드래그하거나 마우스 휠로 돌리세요" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div class="cmd-rotor" id="cmdRotor"><span class="cmd-notch" aria-hidden="true"></span></div>
+        <div class="cmd-cap" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- ================= virtual controls ================= -->
   <section class="controls" aria-label="가상 주행 조작">
@@ -2361,6 +2422,97 @@
   });
   window.addEventListener("keyup", function(e){ keys[e.key] = false; });
 
+  /* ---------------- commander dial: 노브 드래그 + CMU 위 마우스 휠 ----------------
+     홈 메인: 다이얼 한 칸 = 옆 아이콘으로 캐러셀 회전 (끝에서 반대쪽으로 순환).
+     Race 화면: 게이지→RPM→서킷→스캐너→연비→설정 순환 (홈으로는 안 넘어감).
+     홈 내부 화면에서는 다이얼이 동작하지 않아 내부 목록 스크롤을 방해하지 않는다. */
+  var RACE_PAGES = ["gauge","rpm","circuit","scanner","fuel","settings"];
+  var cmdKnob = $("cmdKnob"), cmdRotor = $("cmdRotor");
+  var cmdAngle = 0; /* 노브 표시 회전각 (누적) */
+  function cmdPaint(){ cmdRotor.style.transform = "rotate(" + cmdAngle + "deg)"; }
+  function dialStep(dir){
+    if($("page-home").classList.contains("active")){
+      if(IN.menu) return false;
+      var hadFocus = document.activeElement && document.activeElement.classList &&
+        document.activeElement.classList.contains("home-item");
+      selectHome(homeIdx + dir, !!hadFocus);
+      return true;
+    }
+    var cur = document.querySelector('.tab[aria-selected="true"]');
+    var i = RACE_PAGES.indexOf(cur ? cur.dataset.page : "");
+    if(i < 0) return false;
+    showPage(RACE_PAGES[(i + dir + RACE_PAGES.length) % RACE_PAGES.length]);
+    return true;
+  }
+  function dialTurn(dir){ /* 한 칸 돌림: 노브 표시도 함께 회전 */
+    if(!dialStep(dir)) return false;
+    cmdAngle += dir * 30;
+    cmdPaint();
+    return true;
+  }
+
+  /* 마우스 휠: CMU 프레임(베젤) 위와 노브 위에서만.
+     슬라이더·스캐너 상세 패널 위, Ctrl+휠(확대)에서는 무시해 원래 동작을 지킨다.
+     한 노치 = 한 칸: 델타를 모아 임계값을 넘으면 한 칸만 움직이고,
+     짧은 쿨다운 동안 남은 델타(트랙패드 관성 등)를 버려 중복 이동을 막는다. */
+  var wheelAcc = 0, wheelLockUntil = 0;
+  function onDialWheel(e){
+    if(e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    if(t && t.closest && t.closest('input[type="range"], .scan-detail-backdrop')) return;
+    if($("page-home").classList.contains("active") && IN.menu) return;
+    var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if(!d) return;
+    if(e.deltaMode === 1) d *= 16;       /* 줄 단위 휠 */
+    else if(e.deltaMode === 2) d *= 400; /* 페이지 단위 휠 */
+    e.preventDefault();
+    var now = performance.now();
+    if(now < wheelLockUntil) return;
+    if((wheelAcc > 0) !== (d > 0)) wheelAcc = 0; /* 방향이 바뀌면 누적 초기화 */
+    wheelAcc += d;
+    if(Math.abs(wheelAcc) >= 40){
+      var dir = wheelAcc > 0 ? 1 : -1;
+      wheelAcc = 0;
+      wheelLockUntil = now + 110;
+      dialTurn(dir);
+    }
+  }
+  $("bezel").addEventListener("wheel", onDialWheel, { passive:false });
+  cmdKnob.addEventListener("wheel", onDialWheel, { passive:false });
+
+  /* 노브 드래그: 중심 기준 각도 변화 30°마다 한 칸 (시계 방향 = 다음) */
+  var cmdDrag = null;
+  function cmdPointerAngle(e){
+    var r = cmdKnob.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + r.height/2), e.clientX - (r.left + r.width/2)) * 180 / Math.PI;
+  }
+  cmdKnob.addEventListener("pointerdown", function(e){
+    cmdDrag = { id:e.pointerId, last:cmdPointerAngle(e), acc:0 };
+    cmdKnob.classList.add("dragging");
+    try{ cmdKnob.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  cmdKnob.addEventListener("pointermove", function(e){
+    if(!cmdDrag || e.pointerId !== cmdDrag.id) return;
+    var a = cmdPointerAngle(e);
+    var delta = a - cmdDrag.last;
+    if(delta > 180) delta -= 360;
+    else if(delta < -180) delta += 360;
+    cmdDrag.last = a;
+    cmdAngle += delta;
+    cmdPaint();
+    cmdDrag.acc += delta;
+    while(cmdDrag.acc >= 30){ cmdDrag.acc -= 30; dialStep(1); }
+    while(cmdDrag.acc <= -30){ cmdDrag.acc += 30; dialStep(-1); }
+  });
+  function cmdDragEnd(e){
+    if(!cmdDrag || e.pointerId !== cmdDrag.id) return;
+    cmdDrag = null;
+    cmdKnob.classList.remove("dragging");
+  }
+  cmdKnob.addEventListener("pointerup", cmdDragEnd);
+  cmdKnob.addEventListener("pointercancel", cmdDragEnd);
+
   /* ---------------- fuel graph ---------------- */
   function fuelInstant(){
     if(S.speed < 3) return 0;
@@ -2796,6 +2948,10 @@
 
   /* [한국어, English-US, Français-CN, Español-MX] — 긴 구부터 치환 */
   var DICT = [
+  ["커맨더 다이얼 — 드래그하거나 마우스 휠로 돌리세요","Commander dial — drag or use the mouse wheel to turn it","Molette de commande — faites-la glisser ou utilisez la molette de la souris","Dial de mando — arrástralo o gíralo con la rueda del ratón"],
+  ["돌리면 옆 아이콘·화면으로 이동","Turn to move to the next icon or screen","Tournez pour passer à l'icône ou à l'écran suivant","Gira para pasar al icono o la pantalla siguiente"],
+  ["화면 위 마우스 휠도 됩니다","Mouse wheel over the screen works too","La molette de la souris sur l'écran fonctionne aussi","La rueda del ratón sobre la pantalla también funciona"],
+  ["커맨더 다이얼","Commander Dial","Molette de commande","Dial de mando"],
   ["이 페이지는 컴퓨터에서 화면 구성을 미리 돌려보기 위한 오리지널 가상 시뮬레이터입니다.","This page is an original virtual simulator for previewing the screen layout on a computer.","Cette page est un simulateur virtuel original pour prévisualiser la mise en page à l'écran sur un ordinateur.","Esta página es un simulador virtual original para previsualizar el diseño de pantalla en una computadora."],
   ["실제 차량, Mazda Connect(CMU), OBD2와 연결되지 않으며 표시되는 모든 수치는 시뮬레이션 값입니다.","It is not connected to a real vehicle, Mazda Connect (CMU), or OBD2, and all values shown are simulated.","Il n'est connecté à aucun véhicule réel, Mazda Connect (CMU) ou OBD2, et toutes les valeurs affichées sont simulées.","No está conectado a un vehículo real, Mazda Connect (CMU) ni OBD2, y todos los valores mostrados son simulados."],
   ["서킷 레이아웃 데이터: © OpenStreetMap contributors (ODbL) — 실제 형상을 간소화해 사용","Circuit layout data: © OpenStreetMap contributors (ODbL) — simplified from the actual shapes","Données de tracé de circuit : © OpenStreetMap contributors (ODbL) — simplifiées à partir des formes réelles","Datos de trazado de circuitos: © OpenStreetMap contributors (ODbL) — simplificados de las formas reales"],
