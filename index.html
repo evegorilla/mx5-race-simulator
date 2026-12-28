@@ -1913,7 +1913,6 @@
     ["냉각수 온도","CoolantTemp", function(){ return Math.round(S.coolant)+" <small>°C</small>"; }],
     ["엔진오일 온도","OilTemp", function(){ return Math.round(S.oil)+" <small>°C</small>"; }],
     ["촉매 온도","CatalystTemp", function(){ return Math.round(S.catalyst)+" <small>°C</small>"; }],
-    ["배터리 전압","BatteryVoltage", function(){ return S.voltage.toFixed(1)+" <small>V</small>"; }],
     ["현재 기어","GearPosition", function(){ return S.gear===0 ? "N" : S.gear+" <small>단</small>"; }],
     ["조향각","SteeringAngle", function(){ return Math.round(S.steer*2.4)+" <small>°</small>"; }],
     ["횡 G","LateralG", function(){ return (S.gLat*S.gSens).toFixed(2)+" <small>G</small>"; }],
@@ -1922,7 +1921,7 @@
     ["RaceBox 경도","VirtualGPS_Lon", function(){ return virtualGps().lon.toFixed(4)+" <small>°</small>"; }],
     ["다음 S/F까지 거리","DistanceToStartFinish", function(){ return Math.round(virtualGps().toSF).toLocaleString("ko-KR")+" <small>m</small>"; }],
     ["연료 잔량","FuelLevel", function(){ return S.fuelLevel.toFixed(1)+" <small>%</small>"; }],
-    ["배터리 잔량","RaceBoxBattery", function(){ return Math.round(S.batteryLevel)+" <small>%</small>"; }],
+    ["배터리 전압","BatteryVoltage", function(){ return S.voltage.toFixed(1)+" <small>V</small>"; }],
     ["주행거리 (가상)","TripDistance", function(){ return S.tripKm.toFixed(2)+" <small>km</small>"; }]
   ];
   var scanList = $("scanList"), scanValEls = [];
