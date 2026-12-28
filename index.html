@@ -106,7 +106,7 @@
   .tab:focus-visible, button:focus-visible, input:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
 
   .pages{ flex:1; position:relative; z-index:1; min-height:0; }
-  .page{ display:none; height:100%; padding:14px 18px 16px; }
+  .page{ display:none; height:100%; padding:14px 18px 20px; }
   .page.active{ display:block; }
   .page h2{ margin:0 0 2px; font-size:21px; font-weight:900; letter-spacing:-.01em; }
   .page .sub{ color:var(--muted); font-size:12.5px; margin-bottom:9px; }
@@ -187,8 +187,8 @@
   .gauge-grid .speed-big{ font-size:52px; }
   .gauge-grid .gear-big{ font-size:38px; }
   .gauge-grid .rpm-line{ margin-top:5px; }
-  .gauge-grid .mini-rpm{ margin:3px 0 8px; }
-  .gauge-grid .temp-rows{ gap:5px 12px; }
+  .gauge-grid .mini-rpm{ margin:3px 0 6px; }
+  .gauge-grid .temp-rows{ gap:4px 12px; }
   .gauge-grid .temp-rows div{ padding-bottom:3px; }
   .card{
     background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:12px; padding:12px 14px;
@@ -280,11 +280,12 @@
   .temp-rows b.bad{ color:#ff5c72; }
 
   /* ---------- rpm page ---------- */
-  .rpm-page{ display:flex; flex-direction:column; justify-content:flex-start; height:100%; gap:8px; }
+  .rpm-page{ display:flex; flex-direction:column; justify-content:flex-start; height:100%; gap:7px; }
+  .rpm-page .page-head-row{ margin-bottom:0; }
   .rpm-page .warn-strip{ margin-top:auto; }
   .rpm-scale{ display:flex; justify-content:space-between; font-family:"Barlow Condensed",sans-serif; font-size:22px; font-weight:600; padding:0 2px; }
   .rpm-scale span.hot{ color:#ff5c72; }
-  .rpm-bar{ position:relative; display:flex; gap:3px; height:88px; align-items:stretch; }
+  .rpm-bar{ position:relative; display:flex; gap:3px; height:74px; align-items:stretch; }
   .seg{ flex:1; border-radius:3px; background:rgba(255,255,255,.10); transform:skewX(-8deg); }
   .seg.on{ background:linear-gradient(180deg,#b8ffd2,#37d67a); box-shadow:0 0 9px rgba(55,214,122,.55); }
   .seg.on.mid{ background:linear-gradient(180deg,#fff3a6,#ffd60a); box-shadow:0 0 9px rgba(255,214,10,.55); }
@@ -296,8 +297,8 @@
     font-size:11px; font-weight:900; letter-spacing:.12em; color:#fff;
   }
   .rpm-read{ position:relative; display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-  .rpm-read .speed-big{ font-size:86px; }
-  .rpm-read .gear-big{ font-size:56px; min-width:66px; padding:2px 16px 6px; }
+  .rpm-read .speed-big{ font-size:78px; }
+  .rpm-read .gear-big{ font-size:50px; min-width:66px; padding:2px 16px 6px; }
   /* 시프트 문구: RPM 바 아래 차속·기어 사이 빈 공간 정중앙에 크게 뜨는 오버레이 (맨 아래 경고 줄과 겹치지 않음) */
   .shift-msg{
     position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
@@ -348,7 +349,7 @@
   .tire.low b{ color:#ff5c72; }
 
   /* ---------- circuit page: 왼쪽 서킷 목록 : 오른쪽 맵·랩 정보 = 3:7 분할 (800x480 안) ---------- */
-  .circuit-grid{ display:grid; grid-template-columns:3fr 7fr; gap:14px; height:calc(100% - 58px); }
+  .circuit-grid{ display:grid; grid-template-columns:3fr 7fr; gap:14px; height:calc(100% - 62px); }
   .circuit-grid > *{ min-width:0; }
   .track-list{ display:flex; flex-direction:column; gap:7px; height:100%; }
   .track-btn{
@@ -437,7 +438,9 @@
   .pill-btn:disabled{ opacity:.45; cursor:not-allowed; }
 
   /* ---------- scanner ---------- */
-  .dtc-row{ display:grid; grid-template-columns:repeat(3,1fr) auto; gap:10px; margin-bottom:12px; align-items:stretch; }
+  #page-scanner.active{ display:flex; flex-direction:column; }
+  #page-scanner .sub{ margin-bottom:7px; }
+  .dtc-row{ display:grid; grid-template-columns:repeat(3,1fr) auto; gap:10px; margin-bottom:10px; align-items:stretch; flex:none; }
   .dtc{ background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:9px 14px; }
   .dtc .lb{ font-size:12px; color:var(--muted); font-weight:700; }
   .dtc .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:34px; line-height:1.1; color:var(--green); }
@@ -445,23 +448,24 @@
   .dtc .vl small{ font-size:13px; color:var(--muted); font-family:"Noto Sans KR",sans-serif; }
   /* 라이브 데이터: 한 줄에 두 개씩 2열로 나란히 (스크롤은 그대로) */
   .scan-list{
-    max-height:calc(100% - 118px); overflow-y:auto; border-top:1px solid var(--line);
+    flex:none; height:calc(6 * 40px + 1px); margin-bottom:2px;
+    overflow-y:auto; border-top:1px solid var(--line);
     scrollbar-width:thin; padding-right:4px;
     display:grid; grid-template-columns:1fr 1fr; column-gap:26px; align-content:start;
   }
   .scan-row{
     display:flex; justify-content:space-between; align-items:center; gap:10px;
-    padding:5px 4px; border-bottom:1px solid rgba(160,175,230,.18);
+    height:40px; padding:4px; border-bottom:1px solid rgba(160,175,230,.18);
     min-width:0;
   }
   .scan-row > div:first-child{ min-width:0; }
-  .scan-row .nm{ font-weight:800; font-size:14.5px; line-height:1.25; white-space:nowrap; }
-  .scan-row .code{ color:var(--muted); font-size:11px; line-height:1.2; font-family:ui-monospace,Menlo,monospace; white-space:nowrap; }
+  .scan-row .nm{ font-weight:800; font-size:14.5px; line-height:1.2; white-space:nowrap; }
+  .scan-row .code{ color:var(--muted); font-size:11px; line-height:1.15; font-family:ui-monospace,Menlo,monospace; white-space:nowrap; }
   .scan-row .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:23px; line-height:1.1; white-space:nowrap; flex:none; }
   .scan-row .vl small{ font-size:12.5px; color:var(--muted); }
 
   /* ---------- fuel ---------- */
-  .fuel-grid{ display:grid; grid-template-columns:1.6fr 1fr; gap:16px; height:calc(100% - 58px); }
+  .fuel-grid{ display:grid; grid-template-columns:1.6fr 1fr; gap:16px; height:calc(100% - 62px); }
   .fuel-canvas{ width:100%; height:calc(100% - 34px); display:block; }
   .fuel-avg{ text-align:center; display:flex; flex-direction:column; justify-content:center; }
   .fuel-avg .lb{ color:var(--muted); font-weight:700; font-size:13px; }
@@ -470,7 +474,7 @@
   .fuel-avg .inst{ color:var(--cyan); font-weight:800; font-size:16px; margin-top:6px; }
 
   /* ---------- settings ---------- */
-  .set-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; height:calc(100% - 58px); align-content:start; overflow-y:auto; scrollbar-width:thin; padding-right:4px; }
+  .set-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; height:calc(100% - 62px); align-content:start; overflow-y:auto; scrollbar-width:thin; padding-right:4px; }
   .set-block h3{ margin:0 0 9px; font-size:14px; font-weight:900; }
   .set-block .hint{ color:var(--muted); font-size:12px; margin-top:7px; line-height:1.55; }
   .lang-btn{
@@ -496,7 +500,7 @@
   .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .cmu.home-mode{ background:#000; }
   .cmu.home-mode .cmu-head{ display:none; }
-  #page-home{ padding:16px 22px 20px; background:#000; }
+  #page-home{ padding:16px 22px 24px; background:#000; }
   #page-home.active{ display:flex; flex-direction:column; }
   .home-status{
     display:flex; align-items:center; justify-content:flex-end; gap:10px;
@@ -774,7 +778,7 @@
   /* ---------- small portrait screens: 800x480 stage scales by width, page chrome below stays readable ---------- */
   @media (max-width:720px) and (orientation:portrait){
     body{ height:auto; overflow:visible; }
-    .wrap{ height:auto; min-height:100dvh; padding:12px 10px 20px; gap:10px; }
+    .wrap{ height:auto; min-height:100dvh; padding:12px 10px calc(34px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); gap:10px; }
     .topstrip{ display:flex; }
     .bezel{ flex:none; padding:8px; border-radius:16px; }
     .tabs{ flex-wrap:wrap; gap:5px; }
@@ -942,7 +946,7 @@
                 <div class="sub">시프트 포인트 <b class="num" id="shiftPointLabel" style="color:#fff">7,200</b> rpm 도달 시 화면 테두리와 함께 점멸합니다 (가상)</div>
               </div>
             </div>
-            <div style="margin-top:20px">
+            <div style="margin-top:10px">
               <div class="rpm-scale" id="rpmScale"></div>
               <div class="rpm-bar" id="rpmBar"><div class="shift-marker" id="shiftMarker"></div></div>
               <div class="rpm-line"><span>×1000 r/min</span><span><b class="num" id="rpmVal2">750</b> rpm</span></div>
