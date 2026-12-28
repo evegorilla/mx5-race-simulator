@@ -467,11 +467,22 @@
   /* ---------- fuel ---------- */
   .fuel-grid{ display:grid; grid-template-columns:1.6fr 1fr; gap:16px; height:calc(100% - 62px); }
   .fuel-canvas{ width:100%; height:calc(100% - 34px); display:block; }
-  .fuel-avg{ text-align:center; display:flex; flex-direction:column; justify-content:center; }
+  /* 오른쪽 열: 이번 주행(위) · 전체 주행(아래) 두 카드가 800x480 안에 함께 들어간다 */
+  .fuel-side{ display:flex; flex-direction:column; gap:12px; min-height:0; min-width:0; }
+  .fuel-avg{ text-align:center; display:flex; flex-direction:column; justify-content:center; flex:1.12; min-height:0; padding:8px 14px; }
   .fuel-avg .lb{ color:var(--muted); font-weight:700; font-size:13px; }
-  .fuel-avg .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:84px; line-height:1; }
-  .fuel-avg .vl small{ font-size:20px; color:var(--muted); }
-  .fuel-avg .inst{ color:var(--cyan); font-weight:800; font-size:16px; margin-top:6px; }
+  .fuel-avg .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:62px; line-height:1; }
+  .fuel-avg .vl small{ font-size:18px; color:var(--muted); }
+  .fuel-avg .inst{ color:var(--cyan); font-weight:800; font-size:15px; margin-top:4px; white-space:nowrap; }
+  .fuel-total{ text-align:center; display:flex; flex-direction:column; justify-content:center; flex:1; min-height:0; padding:8px 14px; }
+  .fuel-total-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .fuel-total .lb{ color:var(--muted); font-weight:700; font-size:13px; white-space:nowrap; }
+  .fuel-total .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:46px; line-height:1.05; }
+  .fuel-total .vl small{ font-size:16px; color:var(--muted); }
+  .fuel-total .rows{ color:var(--muted); font-size:13px; font-weight:700; white-space:nowrap; }
+  .fuel-total .rows .num{ color:#fff; font-size:16px; }
+  .fuel-reset{ min-height:30px; padding:3px 16px; font-size:13px; flex:none; }
+  .fuel-reset:hover{ border-color:#ff8fa0; color:#fff; }
 
   /* ---------- settings ---------- */
   .set-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; height:calc(100% - 62px); align-content:start; overflow-y:auto; scrollbar-width:thin; padding-right:4px; }
@@ -1024,11 +1035,21 @@
               <h3>순간 연비 그래프</h3>
               <canvas class="fuel-canvas" id="fuelCanvas" width="520" height="260" aria-label="순간 연비 그래프"></canvas>
             </div>
-            <div class="card fuel-avg">
-              <div class="lb">평균 (이번 주행)</div>
-              <div class="vl num"><span id="fuelAvg">--.-</span><small> km/L</small></div>
-              <div class="inst">순간 <span class="num" id="fuelInst">--.-</span> km/L</div>
-              <div class="inst" style="color:var(--muted);font-size:13px">주행거리(가상) <span class="num" id="tripDist">0.00</span> km · 연료 잔량 <span class="num" id="fuelLevel">--</span>%</div>
+            <div class="fuel-side">
+              <div class="card fuel-avg">
+                <div class="lb">평균 (이번 주행)</div>
+                <div class="vl num"><span id="fuelAvg">--.-</span><small> km/L</small></div>
+                <div class="inst">순간 <span class="num" id="fuelInst">--.-</span> km/L</div>
+                <div class="inst" style="color:var(--muted);font-size:13px">주행거리(가상) <span class="num" id="tripDist">0.00</span> km · 연료 잔량 <span class="num" id="fuelLevel">--</span>%</div>
+              </div>
+              <div class="card fuel-total">
+                <div class="fuel-total-head">
+                  <div class="lb">평균 (전체 주행)</div>
+                  <button class="pill-btn fuel-reset" id="totalResetBtn" type="button">리셋</button>
+                </div>
+                <div class="vl num"><span id="totalAvg">--.-</span><small> km/L</small></div>
+                <div class="rows">전체 거리 <span class="num" id="totalDist">0.0</span> km · 사용 연료 <span class="num" id="totalFuelUsed">0.0</span> L</div>
+              </div>
             </div>
           </div>
         </section>
@@ -1217,6 +1238,7 @@
     shiftPoint:7200, trackMode:true, trackIdx:0, // 기본 선택: 인제 스피디움 (목록 첫 번째)
     lapTime:0, lapDist:0, lapCount:0, recent:[], best:{}, sfFlashUntil:0,
     tripKm:0, fuelUsed:0, fuelLevel:72, fuelHist:[], fuelTimer:0, batteryLevel:86, // RaceBox 배터리 잔량 % (가상)
+    totalKm:1248.6, totalFuelUsed:96.4, // 전체 주행 누적 (가상 초기값) — 차량 리셋과 무관, 전체 리셋 버튼으로만 초기화
     obd:true, obdLastRx:performance.now(), // 미터박스 브리지 연결 상태 (가상)
     gps:true, gpsLastFix:performance.now(), // GPS 측위 상태 (가상)
     simTime:0
@@ -2014,6 +2036,12 @@
     Object.keys(S.tires).forEach(function(k){ S.tires[k].t = 34; });
     syncSliders(); setStatus("차량을 리셋했습니다 (가상)");
   });
+  /* 전체 주행 리셋: 전체 거리·사용 연료만 초기화하고 이번 주행은 그대로 둔다 */
+  $("totalResetBtn").addEventListener("click", function(){
+    S.totalKm = 0; S.totalFuelUsed = 0;
+    renderTotal();
+    setStatus("전체 주행 연비를 리셋했습니다 (가상) — 이번 주행은 그대로입니다");
+  });
   /* OBD 연결 토글: 끊으면 화면 값이 마지막 수신 상태로 고정되고 회색으로 죽는다.
      가상 차량 자체는 계속 달리므로 다시 연결하면 현재 값으로 점프해 재개된다. */
   var obdBtn = $("obdBtn");
@@ -2096,6 +2124,13 @@
     if(S.speed < 3) return 0;
     var load = S.throttle/100;
     return clamp(22 - load*15 - Math.max(0, S.speed-110)*0.045 + (S.brake>5?6:0), 2.5, 28);
+  }
+  /* 전체 주행 연비 표시 — 리셋 직후에도 바로 갱신되도록 render와 분리 */
+  function renderTotal(){
+    $("totalAvg").textContent = (S.totalFuelUsed>0.001 && S.totalKm>0.05)
+      ? (S.totalKm/S.totalFuelUsed).toFixed(1) : "--.-";
+    $("totalDist").textContent = S.totalKm.toLocaleString("ko-KR",{minimumFractionDigits:1, maximumFractionDigits:1});
+    $("totalFuelUsed").textContent = S.totalFuelUsed.toFixed(1);
   }
   function drawFuel(){
     var cv = $("fuelCanvas"), ctx = cv.getContext("2d");
@@ -2222,9 +2257,11 @@
     // distance / fuel
     var distKm = S.speed/3600 * dt;
     S.tripKm += distKm;
+    S.totalKm += distKm;
     var inst = fuelInstant();
     if(inst > 0 && distKm > 0){
       S.fuelUsed += distKm / inst;
+      S.totalFuelUsed += distKm / inst;
       S.fuelLevel = clamp(S.fuelLevel - (distKm/inst)/45*100, 0, 100);
     }
     if(S.gps) S.batteryLevel = clamp(S.batteryLevel - dt/600, 0, 100); // RaceBox 사용 중 천천히 소모
@@ -2343,6 +2380,7 @@
       ? (S.tripKm/S.fuelUsed).toFixed(1) : "--.-";
     $("tripDist").textContent = S.tripKm.toFixed(2);
     $("fuelLevel").textContent = S.fuelLevel.toFixed(0);
+    renderTotal();
 
     // inner screen live values
     var npFill = $("npFill");
