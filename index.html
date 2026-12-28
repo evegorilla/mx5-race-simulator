@@ -795,6 +795,14 @@
   }
 
   /* ---------- small portrait screens: 800x480 stage scales by width, page chrome below stays readable ---------- */
+  /* 영어·프랑스어·스페인어 라벨이 길어져도 800x480 무대 안에 들어가게 */
+  html:not([lang="ko"]) .tab{ padding:7px 10px; font-size:13px; }
+  html:not([lang="ko"]) .fastest-laps{ grid-template-columns:74px repeat(5,minmax(0,1fr)); }
+  html:not([lang="ko"]) .fastest-laps .fl-head{ white-space:normal; }
+  html:not([lang="ko"]) #page-scanner .pill-btn{ white-space:normal; }
+  html:not([lang="ko"]) .lap-stats .stat .lb{ font-size:10.5px; }
+  html:not([lang="ko"]) .warn-label{ font-size:12px; }
+  html:not([lang="ko"]) .scan-row .nm{ font-size:13.5px; }
   @media (max-width:720px) and (orientation:portrait){
     body{ height:auto; overflow:visible; }
     .wrap{ height:auto; min-height:100dvh; padding:12px 10px calc(34px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); gap:10px; }
@@ -1978,8 +1986,7 @@
   document.querySelectorAll(".lang-btn").forEach(function(b){
     b.addEventListener("click", function(){
       document.querySelectorAll(".lang-btn").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); });
-      $("langHint").textContent = b.textContent.trim() + " 선택됨" +
-        (b.dataset.lang!=="ko" ? " — 가상 화면 UI는 한국어로 유지됩니다" : "");
+      $("langHint").textContent = b.textContent.trim() + " 선택됨";
     });
   });
   var COLORS = [
@@ -2162,7 +2169,9 @@
       ctx.moveTo(padL, y); ctx.lineTo(W-6, y); ctx.stroke();
       ctx.fillStyle = "#9aa6cc"; ctx.fillText(String(v), 8, y+4);
     });
-    ctx.fillStyle = "#9aa6cc"; ctx.fillText("km/L", 4, padT+2);
+    /* 단위 km/L는 y축 숫자(28)와 겹치지 않게 반대쪽 오른쪽 위에 표시 (두 그래프 공통) */
+    ctx.fillStyle = "#9aa6cc";
+    ctx.fillText("km/L", W-6-ctx.measureText("km/L").width, padT+2);
     var maxN = 60;
     var bw = (W - padL - 10) / maxN;
     var hasData = false;
@@ -2182,18 +2191,20 @@
       ctx.beginPath(); ctx.moveTo(padL, ay); ctx.lineTo(W-6, ay); ctx.stroke();
       ctx.setLineDash([]); ctx.lineWidth = 1;
       ctx.fillStyle = "#ffb020";
-      var avgLabel = "평균 " + avg.toFixed(1);
+      var avgWord = {ko:"평균",en:"Avg",fr:"Moy.",es:"Prom."}[document.documentElement.dataset.lang||"ko"] || "평균";
+      var avgLabel = avgWord + " " + avg.toFixed(1);
       ctx.fillText(avgLabel, W-6-ctx.measureText(avgLabel).width, Math.max(padT+10, ay-4));
     }
     if(!hasData){
       ctx.fillStyle = "#9aa6cc"; ctx.font = "13px 'Noto Sans KR', sans-serif";
-      var empty = "주행하면 그래프가 표시됩니다";
+      var empty = {ko:"주행하면 그래프가 표시됩니다",en:"Drive to see the graph",fr:"Conduisez pour voir le graphique",es:"Conduce para ver el gráfico"}[document.documentElement.dataset.lang||"ko"];
       ctx.fillText(empty, padL + (W-padL-ctx.measureText(empty).width)/2, padT + (H-padT-padB)/2 + 4);
       ctx.font = "11px 'Noto Sans KR', sans-serif";
     }
     ctx.fillStyle = "#9aa6cc";
-    ctx.fillText("60초 전", padL+2, H-5);
-    var label = "현재";
+    var agoLabel = {ko:"60초 전",en:"60s ago",fr:"il y a 60 s",es:"hace 60 s"}[document.documentElement.dataset.lang||"ko"];
+    ctx.fillText(agoLabel, padL+2, H-5);
+    var label = {ko:"현재",en:"Now",fr:"Actuel",es:"Ahora"}[document.documentElement.dataset.lang||"ko"];
     ctx.fillText(label, W-6-ctx.measureText(label).width, H-5);
   }
   function drawFuel(){
@@ -2202,6 +2213,7 @@
     drawFuelGraph($("fuelCanvasTrip"), S.fuelHist, tripAvg, "#a9c6ff", "#3b5bdb");
     drawFuelGraph($("fuelCanvasTotal"), S.totalFuelHist, totalAvg, "#8ff0b6", "#1d9e57");
   }
+  window.__drawFuel = drawFuel;
 
   /* ---------------- simulation ---------------- */
   function autoDrive(dt){
@@ -2512,6 +2524,464 @@
   window.addEventListener("orientationchange", fit);
   if(window.ResizeObserver) new ResizeObserver(fit).observe(bezel);
   fit();
+})();
+</script>
+<script>
+/* ================= i18n: 언어 선택 실제 적용 =================
+   원본 UI 문자열은 한국어 그대로 두고, 선택한 언어로 텍스트 노드·aria-label·title·alt를
+   치환한다. 동적으로 다시 그려지는 문자열(상태 메시지·홈 내부 화면·스캐너 값 등)도
+   MutationObserver가 같은 사전으로 즉시 번역하므로 어느 탭에서도 적용이 유지된다.
+   한국어 원본은 노드별로 보관해 언어를 오가도 원문으로 정확히 돌아간다. */
+(function(){
+  "use strict";
+  var LANG_NAME = { ko:"한국어 - KR", en:"English - US", fr:"Français - CN", es:"Español - MX" };
+  var HTML_LANG = { ko:"ko", en:"en-US", fr:"fr-CA", es:"es-MX" };
+  var TITLE = { ko:"Race 가상 시뮬레이터", en:"Race Virtual Simulator",
+                fr:"Simulateur virtuel Race", es:"Simulador virtual Race" };
+  var state = { lang:"ko" };           /* 선택 언어 상태 (기본 한국어-KR, 세션 동안 유지) */
+  window.__raceLangState = state;
+
+  /* [한국어, English-US, Français-CN, Español-MX] — 긴 구부터 치환 */
+  var DICT = [
+  ["이 페이지는 컴퓨터에서 화면 구성을 미리 돌려보기 위한 오리지널 가상 시뮬레이터입니다.","This page is an original virtual simulator for previewing the screen layout on a computer.","Cette page est un simulateur virtuel original pour prévisualiser la mise en page à l'écran sur un ordinateur.","Esta página es un simulador virtual original para previsualizar el diseño de pantalla en una computadora."],
+  ["실제 차량, Mazda Connect(CMU), OBD2와 연결되지 않으며 표시되는 모든 수치는 시뮬레이션 값입니다.","It is not connected to a real vehicle, Mazda Connect (CMU), or OBD2, and all values shown are simulated.","Il n'est connecté à aucun véhicule réel, Mazda Connect (CMU) ou OBD2, et toutes les valeurs affichées sont simulées.","No está conectado a un vehículo real, Mazda Connect (CMU) ni OBD2, y todos los valores mostrados son simulados."],
+  ["서킷 레이아웃 데이터: © OpenStreetMap contributors (ODbL) — 실제 형상을 간소화해 사용","Circuit layout data: © OpenStreetMap contributors (ODbL) — simplified from the actual shapes","Données de tracé de circuit : © OpenStreetMap contributors (ODbL) — simplifiées à partir des formes réelles","Datos de trazado de circuitos: © OpenStreetMap contributors (ODbL) — simplificados de las formas reales"],
+  ["의 흰색 MX-5 ND 로드스터 탑뷰 (앞이 위로 오도록 회전·크롭, 배경 투명 처리) · 참고 도면:","— top view of a white MX-5 ND roadster (rotated/cropped front-up, background made transparent) · reference drawing:","— vue de dessus d'un roadster MX-5 ND blanc (tourné/recadré avant vers le haut, fond transparent) · dessin de référence :","— vista superior de un roadster MX-5 ND blanco (girado/recortado con el frente hacia arriba, fondo transparente) · dibujo de referencia:"],
+  ["위에서 본 흰색 Mazda MX-5 ND 로드스터 일러스트, 앞부분이 위를 향함","Illustration of a white Mazda MX-5 ND roadster seen from above, front pointing up","Illustration d'un roadster Mazda MX-5 ND blanc vu de dessus, avant vers le haut","Ilustración de un roadster Mazda MX-5 ND blanco visto desde arriba, con el frente hacia arriba"],
+  ["측위 대기 — 위치·랩 타이밍이 마지막 측위에서 멈춤. 재연결하면 이어서 측정","Waiting for GPS fix — position and lap timing are paused at the last fix. Reconnect to resume.","Attente du signal GPS — la position et le chronométrage sont en pause au dernier point. Reconnectez pour reprendre.","Esperando señal GPS — la posición y el cronometraje están en pausa en el último punto. Reconecta para continuar."],
+  ["RaceBox Mini 25Hz · 기준 좌표 WGS84 · 형상은 OSM 레이아웃 간소화 · 위치는 시뮬레이션 값","RaceBox Mini 25Hz · WGS84 reference coordinates · shape simplified from OSM layout · position is simulated","RaceBox Mini 25Hz · coordonnées de référence WGS84 · forme simplifiée du tracé OSM · position simulée","RaceBox Mini 25Hz · coordenadas de referencia WGS84 · forma simplificada del trazado OSM · posición simulada"],
+  ["— 기본은 흰색 차량 그대로 표시되고, 다른 색을 고르면 차체에 틴트와 글로우가 적용됩니다.","— by default the white car is shown as-is; picking another color applies a tint and glow to the body.","— par défaut, la voiture blanche s'affiche telle quelle; choisir une autre couleur applique une teinte et un halo à la carrosserie.","— por defecto el auto blanco se muestra tal cual; elegir otro color aplica un tinte y un brillo a la carrocería."],
+  ["가상 신호값입니다. 실제 차량 코드 조회·삭제 기능은 없습니다.","Virtual signal values. No real vehicle code reading or clearing.","Valeurs de signal virtuelles. Aucune lecture ni effacement de codes réels.","Valores de señal virtuales. Sin lectura ni borrado de códigos reales."],
+  ["전체 주행 연비를 리셋했습니다 (가상) — 이번 주행은 그대로입니다","Overall fuel economy reset (virtual) — this trip is unchanged","Consommation totale réinitialisée (virtuel) — ce trajet est inchangé","Consumo total restablecido (virtual) — este viaje no cambia"],
+  ["OBDLink MX+ 끊김 (가상) — 게이지 값이 마지막 수신 상태로 고정됩니다","OBDLink MX+ disconnected (virtual) — gauge values are frozen at the last received state","OBDLink MX+ déconnecté (virtuel) — les valeurs des jauges sont figées au dernier état reçu","OBDLink MX+ desconectado (virtual) — los valores se congelan en el último estado recibido"],
+  ["RaceBox Mini 끊김 (가상) — 측위 대기, 랩 타이밍이 일시정지됩니다","RaceBox Mini disconnected (virtual) — waiting for GPS, lap timing is paused","RaceBox Mini déconnecté (virtuel) — attente du GPS, chronométrage en pause","RaceBox Mini desconectado (virtual) — esperando GPS, cronometraje en pausa"],
+  ["수동 조작 중 — 자동주행을 다시 켜려면 위 버튼을 누르세요","Manual control — press the button above to turn auto drive back on","Contrôle manuel — appuyez sur le bouton ci-dessus pour réactiver la conduite auto","Control manual — pulsa el botón de arriba para reactivar la conducción automática"],
+  ["자동주행 ON — 슬라이더를 움직이면 수동으로 전환됩니다","Auto drive ON — moving a slider switches to manual","Conduite auto ACTIVÉE — bouger un curseur passe en manuel","Conducción automática ACTIVADA — mover un control pasa a manual"],
+  ["OBDLink MX+ 연결됨 (가상) — 데이터 수신을 재개합니다","OBDLink MX+ connected (virtual) — resuming data reception","OBDLink MX+ connecté (virtuel) — reprise de la réception des données","OBDLink MX+ conectado (virtual) — reanudando la recepción de datos"],
+  ["RaceBox Mini 연결됨 (가상) — 25Hz 위성 측위를 재개합니다","RaceBox Mini connected (virtual) — resuming 25Hz satellite positioning","RaceBox Mini connecté (virtuel) — reprise du positionnement satellite 25Hz","RaceBox Mini conectado (virtual) — reanudando el posicionamiento satelital de 25Hz"],
+  ["Bluetooth 핸즈프리 연결됨 · iPhone (가상) · 신호 양호","Bluetooth hands-free connected · iPhone (virtual) · good signal","Mains libres Bluetooth connecté · iPhone (virtuel) · bon signal","Manos libres Bluetooth conectado · iPhone (virtual) · buena señal"],
+  ["위험 경고 정보: 수온, 유온, 촉매온, 전압, 타이어 최저 압력","Warning info: water temp, oil temp, catalyst temp, voltage, lowest tire pressure","Infos d'alerte : temp. eau, temp. huile, temp. catalyseur, tension, pression de pneu la plus basse","Información de avisos: temp. agua, temp. aceite, temp. catalizador, voltaje, presión mínima de neumático"],
+  ["서킷 실제 레이아웃과 스타트/피니시 라인, 가상 차량 위치","Actual circuit layout and start/finish line, virtual vehicle position","Tracé réel du circuit et ligne de départ/arrivée, position du véhicule virtuel","Trazado real del circuito y línea de salida/meta, posición del vehículo virtual"],
+  ["가상 화면 설정 · 실제 CMU에는 적용되지 않습니다","Virtual screen settings · not applied to the real CMU","Réglages d'écran virtuel · non appliqués au CMU réel","Ajustes de pantalla virtual · no se aplican al CMU real"],
+  ["자동주행 ON — 서킷 주행 패턴으로 달립니다","Auto drive ON — driving in a circuit pattern","Conduite auto ACTIVÉE — conduite selon un tracé de circuit","Conducción automática ACTIVADA — conduciendo en un patrón de circuito"],
+  ["수동 조작 — 슬라이더나 방향키로 운전하세요","Manual control — drive with the sliders or arrow keys","Contrôle manuel — conduisez avec les curseurs ou les flèches","Control manual — conduce con los controles o las flechas"],
+  ["MX-5 ND 화면 참고 오리지널 재현","Original recreation inspired by the MX-5 ND screen","Reproduction originale inspirée de l'écran MX-5 ND","Recreación original inspirada en la pantalla del MX-5 ND"],
+  ["이번 주행 · 전체 주행 연비 (km/L) · 가상 계산값","This trip · overall fuel economy (km/L) · virtual values","Ce trajet · consommation totale (km/L) · valeurs virtuelles","Este viaje · consumo total (km/L) · valores virtuales"],
+  ["이번 주행 순간 연비 (km/L) · 가상 계산값","This trip instant fuel economy (km/L) · virtual values","Consommation instantanée de ce trajet (km/L) · valeurs virtuelles","Consumo instantáneo de este viaje (km/L) · valores virtuales"],
+  ["가상 차량 상태 · 실시간 시뮬레이션 값","Virtual vehicle status · live simulated values","État du véhicule virtuel · valeurs simulées en direct","Estado del vehículo virtual · valores simulados en vivo"],
+  ["참고 버전 표기 · 실제 Mazda 소프트웨어 아님","Reference version label · not real Mazda software","Étiquette de version de référence · pas un vrai logiciel Mazda","Etiqueta de versión de referencia · no es software real de Mazda"],
+  ["· RaceBox Mini 기준 좌표 포함 (가상 주행)","· Includes RaceBox Mini reference coordinates (virtual drive)","· Coordonnées de référence RaceBox Mini incluses (conduite virtuelle)","· Incluye coordenadas de referencia RaceBox Mini (conducción virtual)"],
+  ["선택됨 — 현재 랩을 처음부터 측정합니다","selected — timing the current lap from the start","sélectionné — chronométrage du tour actuel depuis le début","seleccionado — cronometrando la vuelta actual desde el inicio"],
+  ["키패드로 번호를 입력하세요 (가상 통화)","Enter a number on the keypad (virtual call)","Entrez un numéro sur le clavier (appel virtuel)","Ingresa un número en el teclado (llamada virtual)"],
+  ["타이어 공기압 체크했어. 32psi 맞춰놨어.","Checked tire pressure. Set to 32 psi.","Pression des pneus vérifiée. Réglée à 32 psi.","Revisé la presión de los neumáticos. Ajustada a 32 psi."],
+  ["정기점검 예약이 확정되었습니다.","Your scheduled maintenance is confirmed.","Votre entretien programmé est confirmé.","Tu mantenimiento programado está confirmado."],
+  ["네 바퀴 모두 정상 범위입니다 (가상)","All four tires are in the normal range (virtual)","Les quatre pneus sont dans la plage normale (virtuel)","Los cuatro neumáticos están en el rango normal (virtual)"],
+  ["교환까지 약 4,200km 남았습니다 (가상)","About 4,200 km until replacement (virtual)","Environ 4 200 km avant le remplacement (virtuel)","Quedan unos 4.200 km para el reemplazo (virtual)"],
+  ["다음 점검 일정을 확인하세요 (가상)","Check your next maintenance schedule (virtual)","Vérifiez votre prochain entretien (virtuel)","Revisa tu próximo mantenimiento (virtual)"],
+  ["현재 켜진 경고등이 없습니다 (가상)","No warning lights are on (virtual)","Aucun voyant d'alerte allumé (virtuel)","No hay luces de aviso encendidas (virtual)"],
+  ["Race 설정 화면에서 바꿀 수 있습니다","You can change it on the Race settings screen","Vous pouvez le changer dans les réglages Race","Puedes cambiarlo en los ajustes de Race"],
+  ["빗물 감지 시 자동 작동 (가상)","Operates automatically when rain is detected (virtual)","Fonctionne automatiquement quand la pluie est détectée (virtuel)","Funciona automáticamente al detectar lluvia (virtual)"],
+  ["속도가 오르면 도어가 잠깁니다 (가상)","Doors lock as speed rises (virtual)","Les portes se verrouillent quand la vitesse augmente (virtuel)","Las puertas se bloquean al aumentar la velocidad (virtual)"],
+  ["잠금 해제 시 라이트 점등 (가상)","Lights turn on when unlocking (virtual)","Les phares s'allument au déverrouillage (virtuel)","Las luces se encienden al desbloquear (virtual)"],
+  ["잠금 시 방향지시등 점멸 (가상)","Turn signals flash when locking (virtual)","Les clignotants clignotent au verrouillage (virtuel)","Los intermitentes parpadean al bloquear (virtual)"],
+  ["rpm 도달 시 화면 테두리와 함께 점멸합니다 (가상)","rpm, the screen border flashes (virtual)","rpm, le bord de l'écran clignote (virtuel)","rpm, el borde de la pantalla parpadea (virtual)"],
+  ["이 회전수부터 RPM 바와 화면 테두리가 점멸합니다.","From this rpm, the RPM bar and screen border flash.","À partir de ce régime, la barre RPM et le bord de l'écran clignotent.","Desde este régimen, la barra RPM y el borde de la pantalla parpadean."],
+  ["점 이동과 표시 G값 배율입니다.","Multiplier for dot movement and displayed G values.","Multiplicateur du déplacement du point et des valeurs G affichées.","Multiplicador del movimiento del punto y de los valores G mostrados."],
+  ["수동 조작 중 — 방향키로 운전하세요","Manual control — drive with the arrow keys","Contrôle manuel — conduisez avec les flèches","Control manual — conduce con las flechas"],
+  ["(랩 측정도 함께 빨라집니다)","(lap timing speeds up too)","(le chronométrage accélère aussi)","(el cronometraje también se acelera)"],
+  ["(트랙 모드 OFF, 랩 기록 없음)","(track mode OFF, no lap recorded)","(mode circuit DÉSACTIVÉ, aucun tour enregistré)","(modo circuito DESACTIVADO, sin vuelta registrada)"],
+  ["RaceBox 측위 대기 — 랩 타이밍 일시정지","RaceBox waiting for GPS — lap timing paused","RaceBox en attente du GPS — chronométrage en pause","RaceBox esperando GPS — cronometraje en pausa"],
+  ["가상 경고 · 실제 차량 상태가 아닙니다","Virtual warnings · not the real vehicle status","Alertes virtuelles · pas l'état réel du véhicule","Avisos virtuales · no es el estado real del vehículo"],
+  ["가상 메시지 · 눌러서 내용 보기","Virtual messages · tap to view","Messages virtuels · touchez pour voir","Mensajes virtuales · toca para ver"],
+  ["오늘 드라이브 코스 정했어?","Did you pick today's drive route?","Tu as choisi l'itinéraire d'aujourd'hui ?","¿Elegiste la ruta de hoy?"],
+  ["음수 = 왼쪽, 양수 = 오른쪽","Negative = left, positive = right","Négatif = gauche, positif = droite","Negativo = izquierda, positivo = derecha"],
+  ["기기 시간과 동기화 (가상)","Synced with device time (virtual)","Synchronisé avec l'heure de l'appareil (virtuel)","Sincronizado con la hora del dispositivo (virtual)"],
+  ["실제 레이아웃, S/F 라인 표시","actual layout, S/F line shown","tracé réel, ligne S/F affichée","trazado real, línea S/F mostrada"],
+  ["랩 기록을 초기화했습니다 (가상)","Lap times reset (virtual)","Tours réinitialisés (virtuel)","Vueltas restablecidas (virtual)"],
+  ["차량을 리셋했습니다 (가상)","Vehicle reset (virtual)","Véhicule réinitialisé (virtuel)","Vehículo restablecido (virtual)"],
+  ["정지 중 — 브레이크 100%","Stopping — brake 100%","Arrêt en cours — frein 100 %","Deteniéndose — freno 100 %"],
+  ["🏁 S/F 통과 · 랩 완료","🏁 S/F crossing · lap complete","🏁 Passage S/F · tour terminé","🏁 Paso por S/F · vuelta completa"],
+  ["🏁 S/F 통과 —","🏁 S/F crossing —","🏁 Passage S/F —","🏁 Paso por S/F —"],
+  ["🏁 S/F 통과","🏁 S/F Crossing","🏁 Passage S/F","🏁 Paso por S/F"],
+  ["(가상 기록)","(virtual record)","(record virtuel)","(registro virtual)"],
+  ["마즈다 메인화면 가상 재현","Mazda main screen, virtual recreation","Écran principal Mazda, reproduction virtuelle","Pantalla principal de Mazda, recreación virtual"],
+  ["마즈다 메인화면 (가상)","Mazda main screen (virtual)","Écran principal Mazda (virtuel)","Pantalla principal de Mazda (virtual)"],
+  ["가상 Mazda Connect 화면","Virtual Mazda Connect screen","Écran Mazda Connect virtuel","Pantalla virtual de Mazda Connect"],
+  ["800×480 가상 화면","800×480 virtual screen","Écran virtuel 800×480","Pantalla virtual 800×480"],
+  ["실제 차량 · CMU 미연결","No real vehicle · CMU not connected","Aucun véhicule réel · CMU non connecté","Sin vehículo real · CMU no conectado"],
+  ["OBDLink MX+ 연결 상태","OBDLink MX+ connection status","État de connexion OBDLink MX+","Estado de conexión de OBDLink MX+"],
+  ["RaceBox Mini 연결 상태","RaceBox Mini connection status","État de connexion RaceBox Mini","Estado de conexión de RaceBox Mini"],
+  ["OBDLink MX+ 연결 끊기","Disconnect OBDLink MX+","Déconnecter OBDLink MX+","Desconectar OBDLink MX+"],
+  ["OBDLink MX+ 다시 연결","Reconnect OBDLink MX+","Reconnecter OBDLink MX+","Reconectar OBDLink MX+"],
+  ["RaceBox Mini 연결 끊기","Disconnect RaceBox Mini","Déconnecter RaceBox Mini","Desconectar RaceBox Mini"],
+  ["RaceBox Mini 다시 연결","Reconnect RaceBox Mini","Reconnecter RaceBox Mini","Reconectar RaceBox Mini"],
+  ["RaceBox 측위 대기","RaceBox Waiting for GPS","RaceBox en attente du GPS","RaceBox esperando GPS"],
+  ["스캐너 · 라이브 데이터","Scanner · Live Data","Scanner · Données en direct","Escáner · Datos en vivo"],
+  ["저장 코드 (Stored)","Stored Codes","Codes stockés (Stored)","Códigos guardados (Stored)"],
+  ["대기 코드 (Pending)","Pending Codes","Codes en attente (Pending)","Códigos pendientes (Pending)"],
+  ["영구 코드 (Permanent)","Permanent Codes","Codes permanents (Permanent)","Códigos permanentes (Permanent)"],
+  ["코드 지우기 (가상 · 비활성)","Clear Codes (virtual · disabled)","Effacer les codes (virtuel · désactivé)","Borrar códigos (virtual · desactivado)"],
+  ["가상 화면이라 비활성화됨","Disabled — virtual screen","Désactivé — écran virtuel","Desactivado — pantalla virtual"],
+  ["이번 주행 연비 그래프","This Trip Fuel Economy Graph","Graphique de consommation — ce trajet","Gráfico de consumo — este viaje"],
+  ["전체 주행 연비 그래프","Overall Fuel Economy Graph","Graphique de consommation totale","Gráfico de consumo total"],
+  ["RPM 바 · 시프트 알림","RPM Bar · Shift Alert","Barre RPM · Alerte de changement","Barra RPM · Alerta de cambio"],
+  ["서킷 · 랩 기록","Circuit · Lap Times","Circuit · Tours","Circuito · Vueltas"],
+  ["차량 상태 모니터","Vehicle Status Monitor","Moniteur d'état du véhicule","Monitor de estado del vehículo"],
+  ["Race 연비 정보 화면 열기","Open Race Fuel Economy screen","Ouvrir l'écran Consommation Race","Abrir la pantalla Consumo de Race"],
+  ["타이어 공기압 FL/FR","Tire Pressure FL/FR","Pression des pneus FL/FR","Presión de neumáticos FL/FR"],
+  ["타이어 공기압 RL/RR","Tire Pressure RL/RR","Pression des pneus RL/RR","Presión de neumáticos RL/RR"],
+  ["엔진오일 수명 (가상)","Engine Oil Life (virtual)","Durée de vie de l'huile moteur (virtuel)","Vida útil del aceite del motor (virtual)"],
+  ["다음 정기점검까지","Until next scheduled maintenance","Jusqu'au prochain entretien","Hasta el próximo mantenimiento"],
+  ["총 주행거리 (가상)","Total Distance (virtual)","Distance totale (virtuel)","Distancia total (virtual)"],
+  ["정비 예약 안내 (가상)","Service appointment (virtual)","Rendez-vous d'entretien (virtuel)","Cita de servicio (virtual)"],
+  ["서킷 영상 보내줘!","Send me the circuit video!","Envoie-moi la vidéo du circuit !","¡Envíame el video del circuito!"],
+  ["최근 통화 3일 전","Recent call 3 days ago","Appel récent il y a 3 jours","Llamada reciente hace 3 días"],
+  ["최근 통화 어제","Recent call yesterday","Appel récent hier","Llamada reciente ayer"],
+  ["수신 · 12분 03초","Incoming · 12 min 03 s","Entrant · 12 min 03 s","Entrante · 12 min 03 s"],
+  ["수신 · 4분 32초","Incoming · 4 min 32 s","Entrant · 4 min 32 s","Entrante · 4 min 32 s"],
+  ["발신 · 1분 08초","Outgoing · 1 min 08 s","Sortant · 1 min 08 s","Saliente · 1 min 08 s"],
+  ["오늘 오전 9:05","Today 9:05 AM","Aujourd'hui 9 h 05","Hoy 9:05 a. m."],
+  ["어제 오후 6:41","Yesterday 6:41 PM","Hier 18 h 41","Ayer 6:41 p. m."],
+  ["어제 오후 2:17","Yesterday 2:17 PM","Hier 14 h 17","Ayer 2:17 p. m."],
+  ["오전 9:12","9:12 AM","9 h 12","9:12 a. m."],
+  ["FM · 스테레오 (가상 수신)","FM · Stereo (virtual reception)","FM · Stéréo (réception virtuelle)","FM · Estéreo (recepción virtual)"],
+  ["iPhone (가상) 연결됨 · A2DP","iPhone (virtual) connected · A2DP","iPhone (virtuel) connecté · A2DP","iPhone (virtual) conectado · A2DP"],
+  ["Bluetooth 페어링 기기 (가상)","Bluetooth paired devices (virtual)","Appareils Bluetooth jumelés (virtuel)","Dispositivos Bluetooth emparejados (virtual)"],
+  ["Bluetooth 스피커 (가상)","Bluetooth Speaker (virtual)","Haut-parleur Bluetooth (virtuel)","Altavoz Bluetooth (virtual)"],
+  ["연결됨 · 전화 + 오디오","Connected · Phone + Audio","Connecté · Téléphone + Audio","Conectado · Teléfono + Audio"],
+  ["도어 잠금 알림","Door Lock Alert","Alerte de verrouillage des portes","Alerta de bloqueo de puertas"],
+  ["주행 중 자동 잠금","Auto Lock While Driving","Verrouillage auto en conduisant","Bloqueo automático al conducir"],
+  ["주간 / 야간 모드","Day / Night Mode","Mode jour / nuit","Modo día / noche"],
+  ["Race 배경 테마","Race Background Theme","Thème d'arrière-plan Race","Tema de fondo de Race"],
+  ["Race 설정 열기","Open Race Settings","Ouvrir les réglages Race","Abrir ajustes de Race"],
+  ["가상 오디오 설정","Virtual audio settings","Réglages audio virtuels","Ajustes de audio virtuales"],
+  ["가상 차량 설정","Virtual vehicle settings","Réglages du véhicule virtuel","Ajustes del vehículo virtual"],
+  ["가상 시스템 정보","Virtual system info","Infos système virtuelles","Información del sistema virtual"],
+  ["소프트웨어 버전","Software Version","Version du logiciel","Versión del software"],
+  ["설정 초기화 (가상)","Reset Settings (virtual)","Réinitialiser les réglages (virtuel)","Restablecer ajustes (virtual)"],
+  ["가상 통화 기록","Virtual call history","Historique d'appels virtuel","Historial de llamadas virtual"],
+  ["가상 플레이리스트","Virtual Playlist","Liste de lecture virtuelle","Lista de reproducción virtual"],
+  ["가상 연락처","Virtual contacts","Contacts virtuels","Contactos virtuales"],
+  ["개 · 눌러서 선택"," · tap to select"," · touchez pour sélectionner"," · toca para seleccionar"],
+  ["곡 · 눌러서 재생"," tracks · tap to play"," pistes · touchez pour lire"," pistas · toca para reproducir"],
+  ["에게 전화 (가상)",": Call (virtual)",": Appeler (virtuel)",": Llamar (virtual)"],
+  ["통화 중 (가상) ·","In call (virtual) ·","Appel en cours (virtuel) ·","Llamada en curso (virtual) ·"],
+  ["번호 입력","Enter number","Entrez le numéro","Ingresa el número"],
+  ["통화 종료","End Call","Terminer l'appel","Finalizar llamada"],
+  ["⌫ 지우기","⌫ Delete","⌫ Effacer","⌫ Borrar"],
+  ["◀◀ 탐색","◀◀ Seek","◀◀ Recherche","◀◀ Buscar"],
+  ["탐색 ▶▶","Seek ▶▶","Recherche ▶▶","Buscar ▶▶"],
+  ["이전 곡","Previous track","Piste précédente","Pista anterior"],
+  ["다음 곡","Next track","Piste suivante","Pista siguiente"],
+  ["재생/일시정지","Play/Pause","Lecture/Pause","Reproducir/Pausar"],
+  ["음악 · 토크","Music · Talk","Musique · Discussion","Música · Charla"],
+  ["뉴스 · 토크","News · Talk","Nouvelles · Discussion","Noticias · Charla"],
+  ["국악 · 문화","Traditional · Culture","Traditionnel · Culture","Tradicional · Cultura"],
+  ["클래식","Classical","Classique","Clásica"],
+  ["음악","Music","Musique","Música"],
+  ["즐겨찾기","Favorite","Favori","Favorito"],
+  ["안 읽음","Unread","Non lu","No leído"],
+  ["읽음","Read","Lu","Leído"],
+  ["부재중","Missed","Manqué","Perdida"],
+  ["월요일","Monday","Lundi","Lunes"],
+  ["어제","Yesterday","Hier","Ayer"],
+  ["김민준","Minjun Kim","Minjun Kim","Minjun Kim"],
+  ["이서연","Seoyeon Lee","Seoyeon Lee","Seoyeon Lee"],
+  ["박지훈","Jihoon Park","Jihoon Park","Jihoon Park"],
+  ["최유나","Yuna Choi","Yuna Choi","Yuna Choi"],
+  ["정도현","Dohyun Jung","Dohyun Jung","Dohyun Jung"],
+  ["한지민","Jimin Han","Jimin Han","Jimin Han"],
+  ["가상 시뮬레이터","Virtual Simulator","Simulateur virtuel","Simulador virtual"],
+  ["가상 차량 데이터","Virtual vehicle data","Données du véhicule virtuel","Datos del vehículo virtual"],
+  ["가상 주행 조작","Virtual Driving Controls","Commandes de conduite virtuelle","Controles de conducción virtual"],
+  ["Race 화면 탭","Race screen tabs","Onglets de l'écran Race","Pestañas de la pantalla Race"],
+  ["애플리케이션","Applications","Applications","Aplicaciones"],
+  ["엔터테인먼트","Entertainment","Divertissement","Entretenimiento"],
+  ["커뮤니케이션","Communication","Communication","Comunicación"],
+  ["메인 메뉴","Main menu","Menu principal","Menú principal"],
+  ["하위 메뉴","submenu","sous-menu","submenú"],
+  ["연비 정보","Fuel Economy","Consommation","Consumo"],
+  ["경고 안내","Warning Info","Infos d'alerte","Información de avisos"],
+  ["Bluetooth 오디오","Bluetooth Audio","Audio Bluetooth","Audio Bluetooth"],
+  ["통화 기록","Call History","Historique d'appels","Historial de llamadas"],
+  ["디스플레이","Display","Affichage","Pantalla"],
+  ["사운드","Sound","Son","Sonido"],
+  ["라디오","Radio","Radio","Radio"],
+  ["연락처","Contacts","Contacts","Contactos"],
+  ["메시지","Messages","Messages","Mensajes"],
+  ["기기","Devices","Appareils","Dispositivos"],
+  ["시스템","System","Système","Sistema"],
+  ["시스템 설정","System Settings","Réglages système","Ajustes del sistema"],
+  ["언어 선택","Language","Langue","Idioma"],
+  ["차량 색상 강조","Vehicle Color Accent","Accent de couleur du véhicule","Acento de color del vehículo"],
+  ["차량 색상","Vehicle color","Couleur du véhicule","Color del vehículo"],
+  ["배경 테마","Background Theme","Thème d'arrière-plan","Tema de fondo"],
+  ["스노우플레이크 화이트","Snowflake White","Blanc flocon de neige","Blanco copo de nieve"],
+  ["소울 레드 크리스탈","Soul Red Crystal","Rouge Soul cristal","Rojo Soul cristal"],
+  ["소울 레드 (구형)","Soul Red (older)","Rouge Soul (ancien)","Rojo Soul (anterior)"],
+  ["딥 크리스탈 블루","Deep Crystal Blue","Bleu cristal profond","Azul cristal profundo"],
+  ["폴리메탈 그레이","Polymetal Gray","Gris polymétal","Gris polimetal"],
+  ["세라믹 메탈릭","Ceramic Metallic","Céramique métallique","Cerámica metálica"],
+  ["머신 그레이","Machine Gray","Gris machine","Gris máquina"],
+  ["제트 블랙","Jet Black","Noir de jais","Negro azabache"],
+  ["소울 레드","Soul Red","Rouge Soul","Rojo Soul"],
+  ["네이비","Navy","Bleu marine","Azul marino"],
+  ["블랙","Black","Noir","Negro"],
+  ["G 미터 감도","G-Meter Sensitivity","Sensibilité du G-mètre","Sensibilidad del medidor G"],
+  ["시프트 포인트 rpm","Shift point rpm","Point de changement rpm","Punto de cambio rpm"],
+  ["시프트 포인트","Shift Point","Point de changement","Punto de cambio"],
+  ["▲ 시프트 업!","▲ SHIFT UP!","▲ MONTEZ DE RAPPORT !","▲ ¡SUBE DE MARCHA!"],
+  ["시프트 준비…","Get Ready to Shift…","Préparez le changement…","Prepárate para cambiar…"],
+  ["자동주행 중","Auto driving","Conduite auto","Conducción automática"],
+  ["수동 조작 중","Manual control","Contrôle manuel","Control manual"],
+  ["자동주행","Auto Drive","Conduite auto","Conducción automática"],
+  ["시뮬레이션 배속","Simulation speed","Vitesse de simulation","Velocidad de simulación"],
+  ["시뮬 배속","Sim Speed","Vitesse simu","Velocidad sim."],
+  ["정지 (브레이크)","Stop (Brake)","Arrêt (frein)","Detener (freno)"],
+  ["차량 리셋","Reset Vehicle","Réinitialiser le véhicule","Restablecer vehículo"],
+  ["조향 (좌 ↔ 우)","Steering (Left ↔ Right)","Direction (gauche ↔ droite)","Dirección (izquierda ↔ derecha)"],
+  ["누르고 있으면 가속","Hold to accelerate","Maintenir pour accélérer","Mantén para acelerar"],
+  ["누르고 있으면 제동","Hold to brake","Maintenir pour freiner","Mantén para frenar"],
+  ["조향 · 놓으면 중앙 복귀","Steer · release to center","Direction · relâcher pour centrer","Dirección · suelta para centrar"],
+  ["G 미터","G-Meter","G-mètre","Medidor G"],
+  ["타이어 온도 · 압력","Tire Temp · Pressure","Temp. pneus · Pression","Temp. neumáticos · Presión"],
+  ["FL 앞왼쪽","FL Front L","FL Av. G","FL Del. I"],
+  ["FR 앞오른쪽","FR Front R","FR Av. D","FR Del. D"],
+  ["RL 뒤왼쪽","RL Rear L","RL Arr. G","RL Tras. I"],
+  ["RR 뒤오른쪽","RR Rear R","RR Arr. D","RR Tras. D"],
+  ["차속 · 기어 · 온도","Speed · Gear · Temps","Vitesse · Rapport · Temp.","Velocidad · Marcha · Temp."],
+  ["엔진 회전수","Engine Speed","Régime moteur","Régimen del motor"],
+  ["차량 속도","Vehicle Speed","Vitesse du véhicule","Velocidad del vehículo"],
+  ["엔진 부하","Engine Load","Charge moteur","Carga del motor"],
+  ["스로틀 개도","Throttle Position","Position de l'accélérateur","Posición del acelerador"],
+  ["흡기 온도","Intake Air Temp","Temp. d'admission","Temp. de admisión"],
+  ["냉각수 온도","Coolant Temp","Temp. du liquide de refroid.","Temp. del refrigerante"],
+  ["엔진오일 온도","Engine Oil Temp","Temp. d'huile moteur","Temp. del aceite del motor"],
+  ["촉매 온도","Catalyst Temp","Temp. du catalyseur","Temp. del catalizador"],
+  ["현재 기어","Current Gear","Rapport actuel","Marcha actual"],
+  ["조향각","Steering Angle","Angle de direction","Ángulo de dirección"],
+  ["횡 G","Lateral G","G latéral","G lateral"],
+  ["종 G","Longitudinal G","G longitudinal","G longitudinal"],
+  ["RaceBox 위도","RaceBox Latitude","Latitude RaceBox","Latitud RaceBox"],
+  ["RaceBox 경도","RaceBox Longitude","Longitude RaceBox","Longitud RaceBox"],
+  ["다음 S/F까지 거리","Distance to Next S/F","Distance jusqu'au prochain S/F","Distancia al próximo S/F"],
+  ["연료 잔량","Fuel Level","Niveau de carburant","Nivel de combustible"],
+  ["배터리 전압","Battery Voltage","Tension de batterie","Voltaje de batería"],
+  ["주행거리 (가상)","Trip Distance (virtual)","Distance du trajet (virtuel)","Distancia del viaje (virtual)"],
+  ["주행거리(가상)","Trip (virtual)","Trajet (virtuel)","Viaje (virtual)"],
+  ["타이어 공기압","Tire Pressure","Pression des pneus","Presión de neumáticos"],
+  ["타이어 최저압","Tire Min","Pneu min","Neum. mín."],
+  ["주의 105° · 위험 112°","Caution 105° · Danger 112°","Alerte 105° · Danger 112°","Aviso 105° · Peligro 112°"],
+  ["주의 125° · 위험 135°","Caution 125° · Danger 135°","Alerte 125° · Danger 135°","Aviso 125° · Peligro 135°"],
+  ["주의 850° · 위험 950°","Caution 850° · Danger 950°","Alerte 850° · Danger 950°","Aviso 850° · Peligro 950°"],
+  ["주의 <12.0 · >14.8","Caution <12.0 · >14.8","Alerte <12,0 · >14,8","Aviso <12,0 · >14,8"],
+  ["주의 <28 · 위험 <25","Caution <28 · Danger <25","Alerte <28 · Danger <25","Aviso <28 · Peligro <25"],
+  ["수온","Water","Eau","Agua"],
+  ["유온","Oil","Huile","Aceite"],
+  ["촉매온","Catalyst","Catalyseur","Catalizador"],
+  ["냉각수","Coolant","Refroid.","Refrigerante"],
+  ["엔진오일","Engine Oil","Huile moteur","Aceite motor"],
+  ["촉매","Catalyst","Catalyseur","Catalizador"],
+  ["흡기","Intake","Admission","Admisión"],
+  ["전압","Voltage","Tension","Voltaje"],
+  ["배기","Exhaust","Échap.","Escape"],
+  ["배터리","Battery","Batterie","Batería"],
+  ["정상","OK","OK","OK"],
+  ["주의","Caution","Alerte","Aviso"],
+  ["위험","Danger","Danger","Peligro"],
+  ["수신 없음","No Signal","Aucun signal","Sin señal"],
+  ["감속","Braking","Freinage","Frenada"],
+  ["가속","Acceleration","Accélération","Aceleración"],
+  ["피크 횡","Peak lat.","Pic lat.","Pico lat."],
+  ["피크 종","Peak long.","Pic long.","Pico long."],
+  ["횡","Lat.","Lat.","Lat."],
+  ["종","Long.","Long.","Long."],
+  ["스로틀","Throttle","Accélérateur","Acelerador"],
+  ["브레이크","Brake","Frein","Freno"],
+  ["트랙 모드","Track Mode","Mode circuit","Modo circuito"],
+  ["· 선택:","· Selected:","· Sélection :","· Seleccionado:"],
+  ["인제 스피디움","Inje Speedium","Inje Speedium","Inje Speedium"],
+  ["태백 스피드웨이","Taebaek Speedway","Taebaek Speedway","Taebaek Speedway"],
+  ["에버랜드 스피드웨이","Everland Speedway","Everland Speedway","Everland Speedway"],
+  ["영암 KIC GP","Yeongam KIC GP","Yeongam KIC GP","Yeongam KIC GP"],
+  ["영암 KIC 상설","Yeongam KIC Permanent","Yeongam KIC Permanent","Yeongam KIC Permanente"],
+  ["S/F까지","To S/F","Jusqu'à S/F","Hasta S/F"],
+  ["랩 기록 초기화","Reset Lap Times","Réinitialiser les tours","Restablecer vueltas"],
+  ["현재 랩","Current Lap","Tour actuel","Vuelta actual"],
+  ["최고 랩","Best Lap","Meilleur tour","Mejor vuelta"],
+  ["총 랩 · 세션","Laps · Session","Tours · Session","Vueltas · Sesión"],
+  ["랩 진행률","Lap Progress","Progression du tour","Progreso de vuelta"],
+  ["빠른 랩 5, 빠른 순","Fastest 5 laps, fastest first","5 tours les plus rapides, du plus rapide au plus lent","5 vueltas más rápidas, de más rápida a más lenta"],
+  ["빠른 랩 5","Top 5 Laps","Top 5 tours","Top 5 vueltas"],
+  ["빠른 순","Fastest first","Du plus rapide au plus lent","De más rápida a más lenta"],
+  ["기록 없음","No records","Aucun record","Sin registros"],
+  ["중심","Center","Centre","Centro"],
+  ["개 · 가상","codes · virtual","codes · virtuel","códigos · virtual"],
+  ["평균 (이번 주행)","Average (This Trip)","Moyenne (ce trajet)","Promedio (este viaje)"],
+  ["평균 (전체 주행)","Average (Overall)","Moyenne (total)","Promedio (total)"],
+  ["평균 연비","Average Fuel Economy","Consommation moyenne","Consumo promedio"],
+  ["km · 연료 잔량","km · Fuel","km · Carburant","km · Nivel"],
+  ["km · 사용 연료","km · Used","km · Utilisé","km · Usado"],
+  ["전체 거리","Overall","Total","Total"],
+  ["순간","Instant","Instantané","Instantáneo"],
+  ["리셋","Reset","Réinitialiser","Restablecer"],
+  ["선택:","Selected:","Sélection :","Seleccionado:"],
+  ["선택됨","selected","sélectionné","seleccionado"],
+  ["웰컴 라이트","Welcome Light","Éclairage de bienvenue","Luz de bienvenida"],
+  ["자동 와이퍼","Auto Wipers","Essuie-glaces automatiques","Limpiaparabrisas automáticos"],
+  ["저음 (Bass)","Bass (Bass)","Graves (Bass)","Graves (Bass)"],
+  ["고음 (Treble)","Treble (Treble)","Aigus (Treble)","Agudos (Treble)"],
+  ["좌우 밸런스","Balance","Balance","Balance"],
+  ["밝기","Brightness","Luminosité","Brillo"],
+  ["대비","Contrast","Contraste","Contraste"],
+  ["볼륨","Volume","Volume","Volumen"],
+  ["주간","Day","Jour","Día"],
+  ["야간","Night","Nuit","Noche"],
+  ["자동","Auto","Auto","Automático"],
+  ["정기점검","Scheduled Maintenance","Entretien programmé","Mantenimiento programado"],
+  ["가상 일정","Virtual schedule","Horaire virtuel","Horario virtual"],
+  ["경고등","Warning Lights","Voyants d'alerte","Luces de aviso"],
+  ["안내","Info","Info","Info"],
+  ["없음","None","Aucun","Ninguno"],
+  ["페어링됨","Paired","Jumelé","Emparejado"],
+  ["연결됨","Connected","Connecté","Conectado"],
+  ["끊김","Disconnected","Déconnecté","Desconectado"],
+  ["마지막 수신","Last received","Dernier signal","Última señal"],
+  ["측위 대기","Waiting for GPS fix","Attente du signal GPS","Esperando señal GPS"],
+  ["위성","Sats","Sat.","Sat."],
+  ["초 전","s ago"," s"," s"],
+  ["분 ","m ","min ","min "],
+  ["차량 일러스트:","Vehicle illustration:","Illustration du véhicule :","Ilustración del vehículo:"],
+  ["Amazon 이미지","Amazon image","image Amazon","imagen de Amazon"],
+  ["RPM 바","RPM Bar","Barre RPM","Barra RPM"],
+  ["게이지","Gauges","Jauges","Medidores"],
+  ["스캐너","Scanner","Scanner","Escáner"],
+  ["전화","Phone","Téléphone","Teléfono"],
+  ["통화","Call","Appeler","Llamar"],
+  ["언어","Language","Langue","Idioma"],
+  ["시계","Clock","Horloge","Reloj"],
+  ["연결","Connect","Connecter","Conectar"],
+  ["차량","Vehicle","Véhicule","Vehículo"],
+  ["설정","Settings","Réglages","Ajustes"],
+  ["현재","Now","Actuel","Actual"],
+  ["홈","Home","Accueil","Inicio"],
+  ["가상","Virtual","Virtuel","Virtual"],
+  ["단","","",""],
+  ["위","","",""]
+  ];
+  DICT.sort(function(a,b){ return b[0].length - a[0].length; });
+  var IDX = { en:1, fr:2, es:3 };
+  var HANGUL = /[가-힣]/;
+
+  function tr(s){
+    if(state.lang === "ko" || !HANGUL.test(s)) return s;
+    var i = IDX[state.lang], out = s;
+    for(var k=0;k<DICT.length;k++){
+      var d = DICT[k];
+      if(out.indexOf(d[0]) >= 0) out = out.split(d[0]).join(d[i]);
+    }
+    return out;
+  }
+
+  var origText = new WeakMap(), origAttr = new WeakMap();
+  function processText(node){
+    var rec = origText.get(node);
+    if(!rec){
+      rec = { orig: node.data, applied: node.data };
+      origText.set(node, rec);
+    } else if(node.data !== rec.applied){
+      rec.orig = node.data;            /* 앱이 새로 쓴 원문(한국어)으로 갱신 */
+    }
+    var next = tr(rec.orig);
+    rec.applied = next;
+    if(node.data !== next) node.data = next;
+  }
+  function processAttr(el, name){
+    var val = el.getAttribute(name);
+    if(val == null) return;
+    var rec = origAttr.get(el);
+    if(!rec){ rec = {}; origAttr.set(el, rec); }
+    var r = rec[name];
+    if(!r){
+      if(!HANGUL.test(val)) return;
+      r = { orig: val, applied: val };
+      rec[name] = r;
+    } else if(val !== r.applied){
+      r.orig = val;
+    }
+    var next = tr(r.orig);
+    r.applied = next;
+    if(val !== next) el.setAttribute(name, next);
+  }
+  var ATTRS = ["aria-label","title","alt"];
+  function processEl(el){ for(var i=0;i<ATTRS.length;i++) processAttr(el, ATTRS[i]); }
+  function walk(root){
+    if(!root) return;
+    if(root.nodeType === 3){ processText(root); return; }
+    if(root.nodeType !== 1) return;
+    processEl(root);
+    var tw = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    var n;
+    while((n = tw.nextNode())){
+      if(n.nodeType === 3) processText(n); else processEl(n);
+    }
+  }
+
+  /* 동적 재렌더(상태 문구·홈 내부 화면·값 갱신)도 즉시 같은 언어로 */
+  var mo = new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var m = muts[i];
+      if(m.type === "characterData") processText(m.target);
+      else if(m.type === "attributes") processAttr(m.target, m.attributeName);
+      else for(var j=0;j<m.addedNodes.length;j++) walk(m.addedNodes[j]);
+    }
+  });
+  mo.observe(document.body, { subtree:true, childList:true, characterData:true,
+    attributes:true, attributeFilter:ATTRS });
+
+  function syncChips(){
+    /* 홈 > 설정 > 시스템의 언어 칩 하이라이트를 현재 언어와 맞춤 */
+    document.querySelectorAll('[data-act="choice"][data-k="lang"]').forEach(function(c){
+      var on = c.dataset.v === LANG_NAME[state.lang];
+      c.style.cssText = on
+        ? "background:linear-gradient(180deg,#b81530,var(--red-dark));border-color:#ff8fa0;color:#fff"
+        : "";
+    });
+  }
+
+  function apply(lang){
+    if(!LANG_NAME[lang]) return;
+    state.lang = lang;
+    document.documentElement.lang = HTML_LANG[lang];
+    document.documentElement.dataset.lang = lang;
+    document.title = TITLE[lang];
+    document.querySelectorAll(".lang-btn").forEach(function(b){
+      b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
+    });
+    var hint = document.getElementById("langHint");
+    if(hint) hint.textContent = LANG_NAME[lang] + " 선택됨";
+    walk(document.body);
+    syncChips();
+    if(window.__drawFuel) window.__drawFuel();   /* 연비 그래프 라벨도 즉시 */
+  }
+  window.__applyRaceLang = apply;
+
+  document.querySelectorAll(".lang-btn").forEach(function(b){
+    b.addEventListener("click", function(){ apply(b.dataset.lang); });
+  });
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var chip = t.closest('[data-act="choice"][data-k="lang"]');
+    if(chip){
+      for(var code in LANG_NAME) if(LANG_NAME[code] === chip.dataset.v) apply(code);
+      return;
+    }
+    if(t.closest('[data-act="reset-set"]')){ apply("ko"); return; }
+    setTimeout(syncChips, 0);   /* 홈 내부 화면이 다시 그려진 뒤 칩 동기화 */
+  });
+
+  apply(state.lang);            /* 기본 한국어-KR, 원본 문자열 등록 */
 })();
 </script>
 </body>
