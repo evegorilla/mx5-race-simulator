@@ -1017,6 +1017,44 @@
     font-family:ui-monospace,Menlo,monospace; font-size:11px; background:#1b2347;
     border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 6px;
   }
+  /* ---------- RaceLink 웹소켓 연결 (프레임 아래 컨트롤 영역) ---------- */
+  .ws-row{
+    display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px;
+    margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);
+  }
+  .ws-label{ font-size:13.5px; font-weight:900; white-space:nowrap; }
+  .ws-url{
+    flex:1 1 280px; min-width:0; min-height:40px;
+    background:rgba(8,12,32,.75); border:1px solid var(--line); border-radius:11px;
+    padding:8px 12px; color:var(--text);
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13.5px;
+  }
+  .ws-url:focus-visible{ outline:2px solid var(--cyan); outline-offset:2px; }
+  .ws-url:disabled{ opacity:.55; }
+  .ws-btn{ flex:none; }
+  .ws-btn.ws-on{ border-color:rgba(55,214,122,.7); color:#8ff0b6; }
+  .ws-btn.ws-connecting{ border-color:rgba(255,176,32,.8); color:#ffd98a; }
+  .ws-status{
+    display:inline-flex; align-items:center; gap:7px; flex-wrap:wrap;
+    font-size:12.5px; font-weight:800; color:var(--muted); white-space:nowrap;
+  }
+  .ws-dot{
+    width:9px; height:9px; border-radius:50%; flex:none;
+    background:var(--red); box-shadow:0 0 9px rgba(224,30,55,.85);
+  }
+  .ws-status.connecting{ color:#ffd98a; }
+  .ws-status.connecting .ws-dot{
+    background:var(--amber); box-shadow:0 0 9px rgba(255,176,32,.9);
+    animation:blink .55s steps(2,start) infinite;
+  }
+  .ws-status.on{ color:#8ff0b6; }
+  .ws-status.on .ws-dot{
+    background:var(--green); box-shadow:0 0 9px rgba(55,214,122,.95);
+    animation:obdpulse 1s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ws-status.connecting .ws-dot, .ws-status.on .ws-dot{ animation:none; }
+  }
   .foot{ color:var(--muted); font-size:11.5px; line-height:1.55; text-align:center; flex:none; }
 
   /* ---------- short screens: everything fits, no page scroll ---------- */
@@ -1055,6 +1093,10 @@
     .slider-block label output{ font-size:15px; }
     .slider-block input[type="range"]{ height:20px; min-height:20px; width:100%; }
     .slider-block .keys{ display:none; }
+    .ws-row{ grid-column:1 / -1; margin-top:6px; padding-top:7px; gap:6px 8px; }
+    .ws-label{ font-size:12px; }
+    .ws-url{ min-height:30px; padding:4px 10px; font-size:12.5px; }
+    .ws-status{ font-size:11.5px; }
   }
   @media (max-height:520px){
     .controls-head{ display:none; }
@@ -1089,6 +1131,8 @@
     .slider-block label output{ font-size:19px; }
     .slider-block input[type="range"]{ height:36px; min-height:36px; }
     .slider-block .keys{ display:block; }
+    .ws-url{ flex-basis:200px; min-height:44px; }
+    .ws-status{ white-space:normal; }
     .foot{ display:block; }
   }
 </style>
@@ -1099,7 +1143,7 @@
     <h1><span class="race">Race</span> 가상 시뮬레이터</h1>
     <div class="badges">
       <span class="badge warn">800×480 가상 화면</span>
-      <span class="badge">실제 차량 · CMU 미연결</span>
+      <span class="badge" id="liveBadge">실제 차량 · CMU 미연결</span>
       <span class="badge">MX-5 ND 화면 참고 오리지널 재현</span>
     </div>
   </div>
@@ -1112,7 +1156,7 @@
         <span class="home" aria-hidden="true">⌂</span>
         <span class="divider" aria-hidden="true"></span>
         <span class="title"><span class="flag" aria-hidden="true"></span>Race</span>
-        <span class="virt">가상</span>
+        <span class="virt" id="virtPill">가상</span>
         <span class="spacer"></span>
         <div class="obd-ind" data-obd-ind role="status" aria-label="OBDLink MX+ 연결 상태">
           <span class="obd-dot" aria-hidden="true"></span>
@@ -1185,7 +1229,7 @@
           <div class="page-head-row">
             <div>
               <h2>Race 게이지</h2>
-              <div class="sub">가상 차량 데이터 · <span id="gaugeMode">자동주행 중</span></div>
+              <div class="sub"><span id="gaugeSrc">가상 차량 데이터</span> · <span id="gaugeMode">자동주행 중</span></div>
             </div>
           </div>
           <div class="gauge-grid">
@@ -1469,6 +1513,16 @@
       <button class="ctl-btn obd-on" id="obdBtn" aria-pressed="true">OBDLink MX+ 연결 끊기</button>
       <button class="ctl-btn gps-on" id="gpsBtn" aria-pressed="true">RaceBox Mini 연결 끊기</button>
     </div>
+    <div class="ws-row">
+      <label class="ws-label" for="wsUrl">RaceLink 웹소켓</label>
+      <input class="ws-url" id="wsUrl" type="text" inputmode="url" autocomplete="off"
+             autocapitalize="off" spellcheck="false"
+             value="ws://192.168.53.20:8766/live" aria-label="RaceLink 웹소켓 연결 주소">
+      <button class="ctl-btn ws-btn" id="wsBtn" aria-pressed="false">연결</button>
+      <span class="ws-status" id="wsStatus" role="status">
+        <span class="ws-dot" aria-hidden="true"></span><span id="wsStatusText">끊김 · 수신 0.0 Hz · 마지막 수신 --</span>
+      </span>
+    </div>
     <div class="sliders">
       <div class="slider-block">
         <label for="throttleSlider">스로틀 <output id="throttleOut">0%</output></label>
@@ -1490,7 +1544,7 @@
 
   <p class="foot">
     이 페이지는 컴퓨터에서 화면 구성을 미리 돌려보기 위한 오리지널 가상 시뮬레이터입니다.<br>
-    실제 차량, Mazda Connect(CMU), OBD2와 연결되지 않으며 표시되는 모든 수치는 시뮬레이션 값입니다.<br>서킷 레이아웃 데이터: © OpenStreetMap contributors (ODbL) — 실제 형상을 간소화해 사용<br>차량 일러스트: <a href="https://m.media-amazon.com/images/I/51uIajy0OrL._AC_UF894,1000_QL80_.jpg" target="_blank" rel="noopener" style="color:var(--cyan)">Amazon 이미지</a>의 흰색 MX-5 ND 로드스터 탑뷰 (앞이 위로 오도록 회전·크롭, 배경 투명 처리) · 참고 도면: <a href="https://getoutlines.com/vectors/car/mazda/preview/Mazda-MX-5-ND-Roadster-2015.png" target="_blank" rel="noopener" style="color:var(--cyan)">getoutlines.com</a>
+    RaceLink 웹소켓에 연결하면 타이어·GPS·G미터와 OBD 채널(rpm·속도·스로틀·기어·냉각수·전압 등)은 수신값으로 표시되고, 아직 오지 않은 채널은 --로 표시됩니다. 연결이 끊기면 가상 데이터로 돌아갑니다. 오일·촉매 온도 등 수신 채널이 없는 수치는 시뮬레이션 값입니다.<br>서킷 레이아웃 데이터: © OpenStreetMap contributors (ODbL) — 실제 형상을 간소화해 사용<br>차량 일러스트: <a href="https://m.media-amazon.com/images/I/51uIajy0OrL._AC_UF894,1000_QL80_.jpg" target="_blank" rel="noopener" style="color:var(--cyan)">Amazon 이미지</a>의 흰색 MX-5 ND 로드스터 탑뷰 (앞이 위로 오도록 회전·크롭, 배경 투명 처리) · 참고 도면: <a href="https://getoutlines.com/vectors/car/mazda/preview/Mazda-MX-5-ND-Roadster-2015.png" target="_blank" rel="noopener" style="color:var(--cyan)">getoutlines.com</a>
   </p>
 </main>
 
@@ -1545,7 +1599,10 @@
       cum.push(total);
     }
     var d = proj.map(function(p,i){ return (i===0?"M":"L")+p.x.toFixed(1)+" "+p.y.toFixed(1); }).join(" ") + " Z";
-    var g = { proj:proj, cum:cum, totalLen:total, pathD:d };
+    /* mx·my(미터 좌표)와 투영 파라미터는 RaceLink 실제 GPS 좌표를 같은 맵에 찍고
+       S/F까지 남은 거리를 서킷 경로 기준으로 재는 데 쓴다 */
+    var g = { proj:proj, cum:cum, totalLen:total, pathD:d,
+              mx:mx, my:my, kx:kx, ky:ky, scale:scale, ox:ox, oy:oy, minX:minX, minY:minY };
     geomCache[t.id]=g;
     return g;
   }
@@ -1593,6 +1650,145 @@
      60초마다 그 시점의 전체 평균이 이어 붙으며, 전체 리셋 때 함께 비워진다. */
   for(var ti=0; ti<60; ti++)
     S.totalFuelHist.push(12.95 + Math.sin(ti*0.35)*0.28 + Math.sin(ti*0.11+1)*0.18);
+
+  /* ---------------- RaceLink 웹소켓 실시간 수신 ----------------
+     RaceLink가 ws://<IP>:8766/live 로 live.txt와 같은 key=value 줄 형식의
+     텍스트 프레임을 push한다. 연결 중에는 타이어 압력(bar→psi)/온도,
+     GPS 위치·속도, G미터(racebox_gx=종, racebox_gy=횡)와 obd_* 채널
+     (rpm·속도·스로틀·기어·냉각수·흡기·전압 등 수신된 채널만 옴)을
+     게이지/RPM 바/스캐너/경고 스트립에 수신값으로 표시하고,
+     OBDLink MX+/RaceBox Mini 표시도 수신 상태에 맞춘다. 채널별로 아직 받은
+     값이 없으면 가상값으로 채우지 않고 -- 로 둔다(수신 채널이 없는
+     오일·촉매 온도 등은 가상값 유지). 연결이 끊기면(자동 재연결
+     없음) 가상 데이터로 그대로 돌아간다. 모르는 키는 무시한다. */
+  var LIVE = {
+    ws:null, state:"off", /* off | connecting | on */
+    gen:0, connectTimer:0,
+    lastRxAt:0, rxTimes:[], seq:null,
+    tires:{ FL:{t:null,p:null}, FR:{t:null,p:null}, RL:{t:null,p:null}, RR:{t:null,p:null} },
+    tireRxAt:0, obdConnected:null,
+    lat:null, lon:null, speedKmh:null, heading:null, fix:null, sats:null, gpsRxAt:0,
+    gx:null, gy:null, gz:null, yawDps:null, battery:null,
+    raceboxConnected:null, raceboxAgeMs:null, raceboxRxAt:0,
+    /* obd_* 채널 (수신된 채널만 옴, 없으면 null) */
+    obd:{ rpm:null, speedKmh:null, throttlePct:null, gear:null, clutch:null,
+          steerDeg:null, brakeBar:null, gLat:null, gLong:null, yawDps:null,
+          loadPct:null, coolantC:null, iatC:null, outsideC:null,
+          fuelPct:null, tripKm:null, econL100:null, voltageV:null },
+    obdRxAt:0
+  };
+  function liveOn(){ return LIVE.state === "on"; }
+  function resetLiveData(){
+    ["FL","FR","RL","RR"].forEach(function(k){ LIVE.tires[k].t = null; LIVE.tires[k].p = null; });
+    LIVE.tireRxAt = 0; LIVE.obdConnected = null;
+    LIVE.lat = LIVE.lon = LIVE.speedKmh = LIVE.heading = LIVE.fix = LIVE.sats = null;
+    LIVE.gpsRxAt = 0;
+    LIVE.gx = LIVE.gy = LIVE.gz = LIVE.yawDps = LIVE.battery = null;
+    LIVE.raceboxConnected = null; LIVE.raceboxAgeMs = null; LIVE.raceboxRxAt = 0;
+    Object.keys(LIVE.obd).forEach(function(k){ LIVE.obd[k] = null; });
+    LIVE.obdRxAt = 0;
+    LIVE.seq = null; LIVE.lastRxAt = 0; LIVE.rxTimes = [];
+  }
+  /* 최근 2초 수신 프레임 도착 간격 기준 Hz — 연결 직후에도 바로 실제 속도가
+     나오고, 수신이 멈추면 경과 시간만큼 자연히 0으로 떨어진다 */
+  function liveHz(now){
+    var cut = now - 2000;
+    while(LIVE.rxTimes.length && LIVE.rxTimes[0] < cut) LIVE.rxTimes.shift();
+    var n = LIVE.rxTimes.length;
+    if(n < 2) return 0;
+    return (n - 1) / Math.max((now - LIVE.rxTimes[0]) / 1000, 0.001);
+  }
+  function fmtAge(ms){
+    if(!ms && ms !== 0) return "--";
+    var sec = Math.max(0, ms / 1000);
+    return sec < 60 ? sec.toFixed(1) + "초 전"
+      : Math.floor(sec/60) + "분 " + Math.floor(sec%60) + "초 전";
+  }
+  /* 표시용 타이어: 연결 중이면 수신값(없는 채널은 null), 아니면 가상값 */
+  function dispTire(k){
+    if(liveOn()) return LIVE.tires[k];
+    return S.tires[k];
+  }
+  function dispSpeedKmh(){
+    if(liveOn()) return LIVE.obd.speedKmh != null ? LIVE.obd.speedKmh : LIVE.speedKmh;
+    return S.speed;
+  }
+  /* 표시용 OBD 채널: 연결 중이면 수신값(없으면 null), 아니면 가상값 */
+  function dispObd(key, virtualVal){
+    if(liveOn()) return LIVE.obd[key];
+    return virtualVal;
+  }
+  /* 표시용 G (S.gLat/gLong 규약): racebox_gx=종방향(가속 +), racebox_gy=횡방향.
+     횡 수치 표시는 -gLat 이므로 gy가 그대로 횡 수치로 나온다.
+     RaceBox 값이 없으면 obd_glat/obd_glong으로 채운다. */
+  function dispG(){
+    if(liveOn()) return {
+      lat: LIVE.gy != null ? -LIVE.gy
+        : (LIVE.obd.gLat != null ? -LIVE.obd.gLat : null),
+      long: LIVE.gx != null ? LIVE.gx : LIVE.obd.gLong
+    };
+    return { lat:S.gLat, long:S.gLong };
+  }
+  /* 실제 GPS 좌표를 선택 서킷 맵 좌표로 투영하고, S/F까지 남은 거리는
+     가장 가까운 서킷 구간을 기준으로 경로를 따라 잰다.
+     서킷에서 1.5km 넘게 떨어져 있으면 남은 거리는 -- (toSF null). */
+  function liveGpsOnTrack(){
+    var t = TRACKS[S.trackIdx], g = trackGeom(t);
+    var mx = (LIVE.lon - t.pts[0][1]) * g.kx;
+    var my = -(LIVE.lat - t.pts[0][0]) * g.ky;
+    var x = g.ox + (mx - g.minX) * g.scale;
+    var y = g.oy + (my - g.minY) * g.scale;
+    var bestD2 = Infinity, bestAlong = 0;
+    for(var i=0;i<t.pts.length;i++){
+      var ax = g.mx[i], ay = g.my[i];
+      var bx = g.mx[(i+1)%t.pts.length], by = g.my[(i+1)%t.pts.length];
+      var dx = bx-ax, dy = by-ay;
+      var seg2 = dx*dx + dy*dy;
+      var f = seg2 > 0 ? clamp(((mx-ax)*dx + (my-ay)*dy) / seg2, 0, 1) : 0;
+      var px = ax + dx*f, py = ay + dy*f;
+      var d2 = (mx-px)*(mx-px) + (my-py)*(my-py);
+      if(d2 < bestD2){
+        bestD2 = d2;
+        bestAlong = g.cum[i] + Math.sqrt(seg2) * f;
+      }
+    }
+    var toSF = Math.sqrt(bestD2) <= 1500
+      ? (g.totalLen - bestAlong) / g.totalLen * t.dist : null;
+    return { lat:LIVE.lat, lon:LIVE.lon, x:x, y:y, toSF:toSF,
+             onMap: x >= 0 && x <= 100 && y >= 0 && y <= 64 };
+  }
+  /* 표시용 GPS: 연결 중이면 수신 좌표(측위 없으면 valid=false), 아니면 가상 위치 */
+  function dispGps(){
+    if(!liveOn()){
+      var v = virtualGps();
+      v.valid = true; v.onMap = true;
+      return v;
+    }
+    if(LIVE.lat == null || LIVE.lon == null || LIVE.fix === 0)
+      return { valid:false, lat:null, lon:null, x:null, y:null, toSF:null, onMap:false };
+    var r = liveGpsOnTrack();
+    r.valid = true;
+    return r;
+  }
+  /* 연결 중 OBDLink 표시: 타이어/obd_* 수신이 신선하면(10초) 연결됨,
+     데이터가 없으면 obd_connected 키 값으로 판단한다 */
+  function liveObdOn(now){
+    var last = Math.max(LIVE.tireRxAt, LIVE.obdRxAt);
+    if(last > 0 && now - last < 10000) return true;
+    if(LIVE.obdConnected != null) return LIVE.obdConnected;
+    return false;
+  }
+  /* 연결 중 RaceBox 표시: racebox_connected=0이거나 수신 나이(racebox_age_ms)가
+     3초를 넘으면 끊김, 측위(fix)가 없으면 측위 대기(끊김 표시) */
+  function liveGpsOn(now){
+    if(LIVE.raceboxConnected === false) return false;
+    if(LIVE.raceboxAgeMs != null && LIVE.raceboxAgeMs > 3000) return false;
+    if(LIVE.fix != null) return LIVE.fix >= 1 && LIVE.lat != null && LIVE.lon != null;
+    if(LIVE.raceboxConnected === true) return LIVE.lat != null && LIVE.lon != null;
+    return LIVE.lat != null && LIVE.lon != null;
+  }
+  function effObd(now){ return liveOn() ? liveObdOn(now) : S.obd; }
+  function effGps(now){ return liveOn() ? liveGpsOn(now) : S.gps; }
 
   /* ---- G미터 흔적 (comet tail): 지난 위치를 일정 간격으로 찍어 두고
      나이 들수록 작아지고 옅어지며 사라진다. DOM 풀 재사용이라 프레임당 할당 없음.
@@ -1644,7 +1840,7 @@
   function hiLevel(v, caution, danger){ return v>=danger ? 2 : v>=caution ? 1 : 0; }
   var WARN_ITEMS = [
     { key:"coolant", label:"수온", sub:"냉각수", unit:"°C", limit:"주의 105° · 위험 112°",
-      get:function(){ return S.coolant; }, fmt:function(v){ return Math.round(v); },
+      get:function(){ return dispObd("coolantC", S.coolant); }, fmt:function(v){ return Math.round(v); },
       level:function(v){ return hiLevel(v,105,112); } },
     { key:"oil", label:"유온", sub:"엔진오일", unit:"°C", limit:"주의 125° · 위험 135°",
       get:function(){ return S.oil; }, fmt:function(v){ return Math.round(v); },
@@ -1653,22 +1849,24 @@
       get:function(){ return S.catalyst; }, fmt:function(v){ return Math.round(v); },
       level:function(v){ return hiLevel(v,850,950); } },
     { key:"voltage", label:"전압", sub:"배터리", unit:"V", limit:"주의 <12.0 · >14.8",
-      get:function(){ return S.voltage; }, fmt:function(v){ return v.toFixed(1); },
+      get:function(){ return dispObd("voltageV", S.voltage); }, fmt:function(v){ return v.toFixed(1); },
       level:function(v){ return (v<11.5||v>15.2) ? 2 : (v<12.0||v>14.8) ? 1 : 0; } },
     { key:"tire", label:"타이어 최저압", sub:"", unit:"psi", limit:"주의 <28 · 위험 <25",
       get:function(){
         var m = null;
         ["FL","FR","RL","RR"].forEach(function(k){
-          if(!m || S.tires[k].p < m.p) m = { pos:k, p:S.tires[k].p };
+          var p = dispTire(k).p;
+          if(p != null && (!m || p < m.p)) m = { pos:k, p:p };
         });
-        return m.p;
+        return m ? m.p : null;
       },
       subText:function(){
         var m = null;
         ["FL","FR","RL","RR"].forEach(function(k){
-          if(!m || S.tires[k].p < m.p) m = { pos:k, p:S.tires[k].p };
+          var p = dispTire(k).p;
+          if(p != null && (!m || p < m.p)) m = { pos:k, p:p };
         });
-        return m.pos;
+        return m ? m.pos : "";
       },
       fmt:function(v){ return v.toFixed(1); },
       level:function(v){ return v<25 ? 2 : v<28 ? 1 : 0; } }
@@ -1694,8 +1892,9 @@
   var WARN_STATE = ["정상","주의","위험"];
   function renderWarnings(){
     warnCells.forEach(function(w){
-      if(!S.obd){
-        /* 끊긴 동안은 값·등급을 마지막 수신 상태로 두고 '수신 없음'으로 표시 */
+      /* 가상 OBD가 끊긴 동안(실시간 연결 중이 아닐 때)은 값·등급을 마지막
+         수신 상태로 두고 '수신 없음'으로 표시 */
+      if(!S.obd && !liveOn()){
         if(w.cell.dataset.level !== "stale"){
           w.cell.dataset.level = "stale";
           w.cell.classList.remove("caution","danger");
@@ -1704,7 +1903,20 @@
         }
         return;
       }
-      var v = w.item.get(), lv = w.item.level(v);
+      var v = w.item.get();
+      if(v == null || !isFinite(v)){
+        /* 실시간 연결 중인데 아직 그 채널 수신이 없음 (예: 타이어) */
+        if(w.valueEl.firstChild.nodeValue !== "--") w.valueEl.firstChild.nodeValue = "--";
+        if(w.subEl.textContent !== "") w.subEl.textContent = "";
+        if(w.cell.dataset.level !== "stale"){
+          w.cell.dataset.level = "stale";
+          w.cell.classList.remove("caution","danger");
+          w.cell.classList.add("stale");
+          w.stateEl.textContent = "수신 없음";
+        }
+        return;
+      }
+      var lv = w.item.level(v);
       var txt = w.item.fmt(v);
       if(w.valueEl.firstChild.nodeValue !== txt) w.valueEl.firstChild.nodeValue = txt;
       var sub = w.item.subText ? w.item.subText() : w.item.sub;
@@ -1722,7 +1934,8 @@
   /* ---- 블루투스 아이콘 (모든 헤더 시계 왼쪽): OBDLink MX+·RaceBox Mini
      둘 다 연결이면 녹색, 하나라도 끊기면 빨간색 깜빡임 (.bt-ind.off) ---- */
   function renderBt(){
-    var on = S.obd && S.gps;
+    var now = performance.now();
+    var on = effObd(now) && effGps(now);
     var label = on ? "블루투스 연결됨" : "블루투스 끊김";
     document.querySelectorAll("[data-bt-ind]").forEach(function(ind){
       ind.classList.toggle("off", !on);
@@ -1740,19 +1953,30 @@
   function renderObd(now, force){
     if(!force && now - obdPaintAt < 200) return;
     obdPaintAt = now;
-    var ageSec = Math.max(0, (now - S.obdLastRx) / 1000);
+    var on = effObd(now);
     var txt, meta;
-    if(S.obd){
+    if(liveOn()){
+      /* RaceLink 수신 상태 기준: 타이어 수신이 있으면 실제 수신 Hz,
+         없거나 오래됐으면 수신 대기/마지막 타이어 수신 경과 */
+      if(on){
+        txt = "OBDLink MX+ 연결됨";
+        meta = liveHz(now).toFixed(1) + " Hz";
+      } else {
+        txt = "OBDLink MX+ 끊김";
+        var obdLast = Math.max(LIVE.tireRxAt, LIVE.obdRxAt);
+        meta = obdLast > 0
+          ? "마지막 수신 " + fmtAge(now - obdLast)
+          : "수신 대기";
+      }
+    } else if(S.obd){
       txt = "OBDLink MX+ 연결됨";
       meta = (10 + Math.sin(now/700) * 0.4).toFixed(1) + " Hz";
     } else {
       txt = "OBDLink MX+ 끊김";
-      meta = "마지막 수신 " + (ageSec < 60
-        ? ageSec.toFixed(1) + "초 전"
-        : Math.floor(ageSec/60) + "분 " + Math.floor(ageSec%60) + "초 전");
+      meta = "마지막 수신 " + fmtAge(now - S.obdLastRx);
     }
     obdInds.forEach(function(ind){
-      ind.classList.toggle("off", !S.obd);
+      ind.classList.toggle("off", !on);
       var t = ind.querySelector(".obd-txt"), m = ind.querySelector(".obd-meta");
       if(t.textContent !== txt) t.textContent = txt;
       if(m.textContent !== meta) m.textContent = meta;
@@ -1767,32 +1991,49 @@
   function renderGps(now, force){
     if(!force && now - gpsPaintAt < 250) return;
     gpsPaintAt = now;
+    var on = effGps(now);
     var txt, meta;
-    if(S.gps){
+    if(liveOn()){
+      /* RaceLink 수신 상태 기준: 실제 위성 수·수신 Hz, 측위 없으면 측위 대기 */
+      if(on){
+        txt = "RaceBox Mini 연결됨";
+        meta = "위성 " + (LIVE.sats == null ? "--" : Math.round(LIVE.sats)) +
+               " · " + Math.round(liveHz(now)) + "Hz";
+      } else {
+        txt = "RaceBox Mini 끊김";
+        meta = LIVE.raceboxConnected === false ? "기기 끊김 · 측위 대기"
+          : "측위 대기" + (LIVE.sats == null ? "" : " · 위성 " + Math.round(LIVE.sats));
+      }
+    } else if(S.gps){
       var sats = clamp(Math.round(11.5 + Math.sin(now/17000)*1.8 + Math.sin(now/7300)*0.9), 9, 14);
       txt = "RaceBox Mini 연결됨";
       meta = "위성 " + sats + " · 25Hz";
     } else {
-      var ageSec = Math.max(0, (now - S.gpsLastFix) / 1000);
       txt = "RaceBox Mini 끊김";
-      meta = "측위 대기 · " + (ageSec < 60
-        ? ageSec.toFixed(1) + "초 전"
-        : Math.floor(ageSec/60) + "분 " + Math.floor(ageSec%60) + "초 전");
+      meta = "측위 대기 · " + fmtAge(now - S.gpsLastFix);
     }
     gpsInds.forEach(function(ind){
-      ind.classList.toggle("off", !S.gps);
+      ind.classList.toggle("off", !on);
       var t = ind.querySelector(".gps-txt"), m = ind.querySelector(".gps-meta");
       if(t.textContent !== txt) t.textContent = txt;
       if(m.textContent !== meta) m.textContent = meta;
     });
     /* 서킷 화면: 끊긴 동안 마지막 측위 위치에서 멈췄음을 표시 (OBD 끊김 중에도 갱신) */
-    $("gpsWaitBadge").classList.toggle("show", !S.gps);
-    $("lapPauseNote").classList.toggle("show", !S.gps);
-    $("gpsBox").classList.toggle("lost", !S.gps);
+    $("gpsWaitBadge").classList.toggle("show", !on);
+    $("lapPauseNote").classList.toggle("show", !on);
+    $("gpsBox").classList.toggle("lost", !on);
     var note = $("gpsNote");
     if(GPS_NOTE_ON === null) GPS_NOTE_ON = note.textContent;
-    var noteTxt = S.gps ? GPS_NOTE_ON
-      : "측위 대기 — 위치·랩 타이밍이 마지막 측위에서 멈춤. 재연결하면 이어서 측정";
+    var noteTxt;
+    if(liveOn()){
+      noteTxt = "RaceBox Mini 실시간 수신 · 기준 좌표 WGS84" +
+        (LIVE.battery == null ? "" : " · 배터리 " + Math.round(LIVE.battery) + "%") +
+        (LIVE.heading == null ? "" : " · 방위 " + Math.round(LIVE.heading) + "°");
+      if(!on) noteTxt = "측위 대기 — RaceLink 수신값에 유효한 GPS 위치가 없습니다";
+    } else {
+      noteTxt = S.gps ? GPS_NOTE_ON
+        : "측위 대기 — 위치·랩 타이밍이 마지막 측위에서 멈춤. 재연결하면 이어서 측정";
+    }
     if(note.textContent !== noteTxt) note.textContent = noteTxt;
     renderBt();
   }
@@ -2302,24 +2543,29 @@
 
   /* ---------------- scanner rows ---------------- */
   var SCAN = [
-    ["엔진 회전수","EngineSpeed", function(){ return Math.round(S.rpm).toLocaleString("ko-KR")+" <small>rpm</small>"; }],
-    ["차량 속도","VehicleSpeed", function(){ return S.speed.toFixed(1)+" <small>km/h</small>"; }],
-    ["엔진 부하","CalculatedLoad", function(){ return Math.round(clamp(S.throttle*0.92 + (S.rpm>3000?8:0),0,100))+" <small>%</small>"; }],
-    ["스로틀 개도","ThrottlePosition", function(){ return Math.round(S.throttle)+" <small>%</small>"; }],
-    ["흡기 온도","DR_IntakeAirTemp", function(){ return Math.round(S.intake)+" <small>°C</small>"; }],
-    ["냉각수 온도","CoolantTemp", function(){ return Math.round(S.coolant)+" <small>°C</small>"; }],
+    ["엔진 회전수","EngineSpeed", function(){ var v = dispObd("rpm", S.rpm); return (v == null ? "--" : Math.round(v).toLocaleString("ko-KR"))+" <small>rpm</small>"; }],
+    ["차량 속도","VehicleSpeed", function(){ var v = dispSpeedKmh(); return (v == null ? "--.-" : v.toFixed(1))+" <small>km/h</small>"; }],
+    ["엔진 부하","CalculatedLoad", function(){ var v = dispObd("loadPct", clamp(S.throttle*0.92 + (S.rpm>3000?8:0),0,100)); return (v == null ? "--" : Math.round(v))+" <small>%</small>"; }],
+    ["스로틀 개도","ThrottlePosition", function(){ var v = dispObd("throttlePct", S.throttle); return (v == null ? "--" : Math.round(v))+" <small>%</small>"; }],
+    ["흡기 온도","DR_IntakeAirTemp", function(){ var v = dispObd("iatC", S.intake); return (v == null ? "--" : Math.round(v))+" <small>°C</small>"; }],
+    ["냉각수 온도","CoolantTemp", function(){ var v = dispObd("coolantC", S.coolant); return (v == null ? "--" : Math.round(v))+" <small>°C</small>"; }],
     ["엔진오일 온도","OilTemp", function(){ return Math.round(S.oil)+" <small>°C</small>"; }],
     ["촉매 온도","CatalystTemp", function(){ return Math.round(S.catalyst)+" <small>°C</small>"; }],
-    ["현재 기어","GearPosition", function(){ return S.gear===0 ? "N" : S.gear+" <small>단</small>"; }],
-    ["조향각","SteeringAngle", function(){ return Math.round(S.steer*2.4)+" <small>°</small>"; }],
-    ["횡 G","LateralG", function(){ var v = -S.gLat*S.gSens; if(Math.abs(v) < 0.005) v = 0; return v.toFixed(2)+" <small>G</small>"; }],
-    ["종 G","LongitudinalG", function(){ return (S.gLong*S.gSens).toFixed(2)+" <small>G</small>"; }],
-    ["RaceBox 위도","VirtualGPS_Lat", function(){ return virtualGps().lat.toFixed(4)+" <small>°</small>"; }],
-    ["RaceBox 경도","VirtualGPS_Lon", function(){ return virtualGps().lon.toFixed(4)+" <small>°</small>"; }],
-    ["다음 S/F까지 거리","DistanceToStartFinish", function(){ return Math.round(virtualGps().toSF).toLocaleString("ko-KR")+" <small>m</small>"; }],
-    ["연료 잔량","FuelLevel", function(){ return S.fuelLevel.toFixed(1)+" <small>%</small>"; }],
-    ["배터리 전압","BatteryVoltage", function(){ return S.voltage.toFixed(1)+" <small>V</small>"; }],
-    ["주행거리 (가상)","TripDistance", function(){ return S.tripKm.toFixed(2)+" <small>km</small>"; }]
+    ["현재 기어","GearPosition", function(){ var v = dispObd("gear", S.gear===0 ? "N" : String(S.gear)); return v == null ? "--" : (v === "N" || v === "R" ? v : v+" <small>단</small>"); }],
+    ["조향각","SteeringAngle", function(){ var v = dispObd("steerDeg", S.steer*2.4); return (v == null ? "--" : Math.round(v))+" <small>°</small>"; }],
+    ["횡 G","LateralG", function(){ var g = dispG(); if(g.lat == null) return "-- <small>G</small>"; var v = -g.lat*S.gSens; if(Math.abs(v) < 0.005) v = 0; return v.toFixed(2)+" <small>G</small>"; }],
+    ["종 G","LongitudinalG", function(){ var g = dispG(); return (g.long == null ? "--" : (g.long*S.gSens).toFixed(2))+" <small>G</small>"; }],
+    ["RaceBox 위도","VirtualGPS_Lat", function(){ var p = dispGps(); return (p.valid ? p.lat.toFixed(4) : "--.----")+" <small>°</small>"; }],
+    ["RaceBox 경도","VirtualGPS_Lon", function(){ var p = dispGps(); return (p.valid ? p.lon.toFixed(4) : "---.----")+" <small>°</small>"; }],
+    ["다음 S/F까지 거리","DistanceToStartFinish", function(){ var p = dispGps(); return (p.valid && p.toSF != null ? Math.round(p.toSF).toLocaleString("ko-KR") : "--")+" <small>m</small>"; }],
+    ["연료 잔량","FuelLevel", function(){ var v = dispObd("fuelPct", S.fuelLevel); return (v == null ? "--.-" : v.toFixed(1))+" <small>%</small>"; }],
+    ["배터리 전압","BatteryVoltage", function(){ var v = dispObd("voltageV", S.voltage); return (v == null ? "--.-" : v.toFixed(1))+" <small>V</small>"; }],
+    ["주행거리 (가상)","TripDistance", function(){ var v = dispObd("tripKm", S.tripKm); return (v == null ? "--.--" : v.toFixed(2))+" <small>km</small>"; }],
+    ["클러치","Clutch", function(){ var v = dispObd("clutch", 0); if(v == null) return "--"; return v > 1 ? Math.round(v)+" <small>%</small>" : (v >= 1 ? "눌림" : "놓음"); }],
+    ["브레이크 압력","BrakePressure", function(){ var v = dispObd("brakeBar", S.brake*1.1); return (v == null ? "--.-" : v.toFixed(1))+" <small>bar</small>"; }],
+    ["요레이트","YawRate", function(){ var v = liveOn() ? (LIVE.obd.yawDps != null ? LIVE.obd.yawDps : LIVE.yawDps) : S.gLat*28; return (v == null ? "--.-" : v.toFixed(1))+" <small>°/s</small>"; }],
+    ["외기 온도","OutsideTemp", function(){ var v = dispObd("outsideC", 24); return (v == null ? "--" : Math.round(v))+" <small>°C</small>"; }],
+    ["연비","FuelEconomy", function(){ var v = dispObd("econL100", null); if(liveOn()) return (v == null ? "--.-" : v.toFixed(1))+" <small>L/100km</small>"; var inst = fuelInstant(); return (inst > 0 ? (100/inst).toFixed(1) : "--.-")+" <small>L/100km</small>"; }]
   ];
   /* 항목별 상세 정보: [단위, 설명, 정상 범위(가상)] — SCAN과 같은 순서 */
   var SCAN_INFO = [
@@ -2340,7 +2586,12 @@
     ["m","서킷을 따라 스타트/피니시 라인까지 남은 거리입니다. 0이 되면 랩이 완료됩니다.","0 ~ 서킷 한 바퀴 길이 (가상)"],
     ["%","연료 탱크에 남은 연료 비율입니다.","0~100% · 낮으면 주유 필요 (가상)"],
     ["V","배터리와 충전 시스템 전압입니다. 주행 중에는 발전기가 충전합니다.","약 12.0~14.8 V · 그 밖은 주의 (가상)"],
-    ["km","이번 가상 주행에서 달린 거리입니다.","주행할수록 늘어남 (가상)"]
+    ["km","이번 가상 주행에서 달린 거리입니다.","주행할수록 늘어남 (가상)"],
+    ["눌림/놓음 · %","클러치 페달을 밟았는지, 또는 밟은 정도입니다.","놓음 · 변속 때 눌림"],
+    ["bar","브레이크 유압입니다. 페달을 세게 밟을수록 커집니다.","놓음 0 · 강한 제동 시 수십 bar 이상"],
+    ["°/s","차가 수직축을 중심으로 도는 속도입니다. 코너링 때 커집니다.","직진 약 0 · 코너링에서 커짐"],
+    ["°C","차 밖 공기 온도입니다.","계절·날씨에 따라 다름"],
+    ["L/100km","100km를 달리는 데 드는 연료량입니다. 낮을수록 연비가 좋습니다.","주행 조건에 따라 다름"]
   ];
   /* DTC 카드별 상세 정보: [이름, 코드, 단위, 설명, 정상 범위(가상)] — 지금은 전부 0개 */
   var DTC_INFO = [
@@ -2353,7 +2604,7 @@
      현재 값은 render()의 스캐너 갱신과 함께 실시간으로 따라가고,
      OBD가 끊기면 render()가 멈춰 마지막 수신 값으로 고정된 채 회색이 된다. */
   var scanDetailBackdrop = $("scanDetailBackdrop");
-  var scanDetailIdx = -1, scanDetailBtn = null;   /* 0~17: 라이브 항목, 100+: DTC 카드 */
+  var scanDetailIdx = -1, scanDetailBtn = null;   /* 0~22: 라이브 항목, 100+: DTC 카드 */
   function openScanDetail(idx, btn){
     var name, code, unit, desc, range, valueHtml;
     if(idx >= 100){
@@ -2484,13 +2735,19 @@
 
   /* ---------------- controls ---------------- */
   function setStatus(msg){ $("ctlStatus").textContent = msg; }
+  /* 게이지 상단 라벨: RaceLink 연결 중에는 실시간 수신임을 표시 */
+  function paintGaugeMode(){
+    $("gaugeSrc").textContent = liveOn() ? "RaceLink 실시간 데이터" : "가상 차량 데이터";
+    $("gaugeMode").textContent = liveOn() ? "수신 중"
+      : (S.auto ? "자동주행 중" : "수동 조작 중");
+  }
   var autoBtn = $("autoBtn");
   function setAuto(on, silent){
     S.auto = on;
     autoBtn.textContent = "자동주행 " + (on?"ON":"OFF");
     autoBtn.classList.toggle("on", on);
     autoBtn.setAttribute("aria-pressed", on?"true":"false");
-    $("gaugeMode").textContent = on ? "자동주행 중" : "수동 조작 중";
+    paintGaugeMode();
     if(!silent) setStatus(on ? "자동주행 ON — 서킷 주행 패턴으로 달립니다"
                              : "수동 조작 — 슬라이더나 방향키로 운전하세요");
   }
@@ -2527,7 +2784,8 @@
     obdBtn.classList.toggle("obd-on", on);
     obdBtn.classList.toggle("obd-off", !on);
     obdBtn.setAttribute("aria-pressed", on ? "true" : "false");
-    $("cmu").classList.toggle("obd-stale", !on);
+    /* 실시간 연결 중에는 가상 OBD 토글과 무관하게 화면을 죽이지 않는다 */
+    $("cmu").classList.toggle("obd-stale", !on && !liveOn());
     if(on){
       S.obdLastRx = performance.now();
       setStatus("OBDLink MX+ 연결됨 (가상) — 데이터 수신을 재개합니다");
@@ -2559,6 +2817,281 @@
   }
   gpsBtn.addEventListener("click", function(){ setGps(!S.gps); });
 
+  /* ---------------- RaceLink 웹소켓 클라이언트 ----------------
+     연결/해제는 사용자가 버튼으로만 한다 (자동 재연결 없음).
+     실패·끊김이면 상태만 끊김으로 표시하고 가상 데이터로 계속 동작한다. */
+  var wsUrlEl = $("wsUrl"), wsBtn = $("wsBtn"),
+      wsStatusEl = $("wsStatus"), wsStatusText = $("wsStatusText");
+  var WS_DEFAULT_URL = "ws://192.168.53.20:8766/live";
+  var BAR_TO_PSI = 14.5037738;
+  var TIRE_KEYS = ["FL","FR","RL","RR"]; /* TireP1~4 / TireT1~4 순서 */
+
+  function paintWs(){
+    var now = performance.now();
+    var label = LIVE.state === "on" ? "연결됨"
+      : LIVE.state === "connecting" ? "연결 중" : "끊김";
+    var age = LIVE.lastRxAt > 0 ? fmtAge(now - LIVE.lastRxAt) : "--";
+    var txt = label + " · 수신 " + liveHz(now).toFixed(1) + " Hz · 마지막 수신 " + age;
+    if(wsStatusText.textContent !== txt) wsStatusText.textContent = txt;
+    wsStatusEl.classList.toggle("on", LIVE.state === "on");
+    wsStatusEl.classList.toggle("connecting", LIVE.state === "connecting");
+    wsBtn.textContent = LIVE.state === "on" ? "해제"
+      : LIVE.state === "connecting" ? "연결 취소" : "연결";
+    wsBtn.classList.toggle("ws-on", LIVE.state === "on");
+    wsBtn.classList.toggle("ws-connecting", LIVE.state === "connecting");
+    wsBtn.setAttribute("aria-pressed", LIVE.state === "off" ? "false" : "true");
+    wsUrlEl.disabled = LIVE.state !== "off";
+    /* 상단 배지·헤더 알약도 실시간 여부를 따라간다 */
+    var badge = $("liveBadge");
+    var badgeTxt = LIVE.state === "on" ? "RaceLink 실시간 연결됨"
+      : LIVE.state === "connecting" ? "RaceLink 연결 중"
+      : "실제 차량 · CMU 미연결";
+    if(badge.textContent !== badgeTxt) badge.textContent = badgeTxt;
+    var pill = $("virtPill");
+    var pillTxt = liveOn() ? "실시간" : "가상";
+    if(pill.textContent !== pillTxt) pill.textContent = pillTxt;
+  }
+  /* 연결 상태가 바뀔 때 공통 정리: 표시 갱신 + 가상 화면 죽음 상태 복원 */
+  function wsStateChanged(){
+    paintWs();
+    paintGaugeMode();
+    $("cmu").classList.toggle("obd-stale", !S.obd && !liveOn());
+    renderWarnings();
+    renderObd(performance.now(), true);
+    renderGps(performance.now(), true);
+  }
+  function wsFinish(gen, msg){
+    if(gen !== LIVE.gen) return; /* 이미 취소/교체된 소켓의 늦은 이벤트 무시 */
+    clearTimeout(LIVE.connectTimer);
+    LIVE.ws = null;
+    LIVE.state = "off";
+    wsStateChanged();
+    if(msg) setStatus(msg);
+  }
+  function wsDisconnect(manual){
+    if(LIVE.state === "off") return;
+    var wasOn = LIVE.state === "on";
+    LIVE.gen++; /* 이후 도착하는 이 소켓의 이벤트는 무시 */
+    clearTimeout(LIVE.connectTimer);
+    var ws = LIVE.ws;
+    LIVE.ws = null;
+    LIVE.state = "off";
+    if(ws){
+      try{ ws.close(); }catch(e){ /* 이미 닫힌 소켓 */ }
+    }
+    wsStateChanged();
+    if(manual) setStatus(wasOn
+      ? "RaceLink 연결 해제 — 가상 데이터로 돌아갑니다"
+      : "RaceLink 연결 취소 — 가상 데이터로 계속 동작합니다");
+  }
+  function wsConnect(){
+    if(LIVE.state !== "off") return;
+    var url = wsUrlEl.value.trim();
+    if(!url) url = WS_DEFAULT_URL;
+    if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = "ws://" + url;
+    if(!/^wss?:\/\//i.test(url)){
+      setStatus("RaceLink 주소는 ws:// 또는 wss:// 로 시작해야 합니다");
+      return;
+    }
+    wsUrlEl.value = url;
+    resetLiveData();
+    LIVE.state = "connecting";
+    var gen = ++LIVE.gen;
+    var ws;
+    try{
+      ws = new WebSocket(url);
+    }catch(e){
+      LIVE.state = "off";
+      wsStateChanged();
+      setStatus("RaceLink 연결 실패 — 주소를 확인하세요: " + url);
+      return;
+    }
+    LIVE.ws = ws;
+    ws.binaryType = "arraybuffer";
+    wsStateChanged();
+    setStatus("RaceLink 연결 중… " + url);
+    /* 닿지 않는 주소에서 무한정 매달리지 않게 8초 제한 (자동 재연결은 없음) */
+    LIVE.connectTimer = setTimeout(function(){
+      if(gen !== LIVE.gen || LIVE.state !== "connecting") return;
+      LIVE.gen++;
+      LIVE.ws = null;
+      LIVE.state = "off";
+      try{ ws.close(); }catch(e){ /* 무시 */ }
+      wsStateChanged();
+      setStatus("RaceLink 연결 시간 초과 — 주소와 RaceLink 실행 여부를 확인하세요");
+    }, 8000);
+    ws.onopen = function(){
+      if(gen !== LIVE.gen) return;
+      clearTimeout(LIVE.connectTimer);
+      LIVE.state = "on";
+      clearGTrail();
+      wsStateChanged();
+      setStatus("RaceLink 연결됨 — 타이어·GPS·G·OBD 값을 실시간 수신값으로 표시합니다");
+    };
+    ws.onmessage = function(ev){
+      if(gen !== LIVE.gen) return;
+      if(typeof ev.data === "string"){ applyLiveFrame(ev.data); return; }
+      if(ev.data instanceof ArrayBuffer){
+        applyLiveFrame(new TextDecoder("utf-8").decode(ev.data));
+        return;
+      }
+      if(ev.data && typeof ev.data.text === "function"){
+        ev.data.text().then(function(t){
+          if(gen === LIVE.gen) applyLiveFrame(t);
+        }, function(){ /* 읽을 수 없는 프레임 무시 */ });
+      }
+    };
+    ws.onerror = function(){
+      /* 보통 onclose가 뒤따라 오므로 정리는 onclose에서 한다 */
+    };
+    ws.onclose = function(){
+      if(gen !== LIVE.gen) return;
+      var wasOn = LIVE.state === "on";
+      wsFinish(gen, wasOn
+        ? "RaceLink 연결이 끊겼습니다 — 가상 데이터로 계속 동작합니다"
+        : "RaceLink 연결 실패 — 주소와 RaceLink 실행 여부를 확인하세요 (https 페이지에서는 ws:// 연결이 브라우저에 막힐 수 있습니다)");
+    };
+  }
+  wsBtn.addEventListener("click", function(){
+    if(LIVE.state === "off") wsConnect();
+    else wsDisconnect(true);
+  });
+  wsUrlEl.addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); wsConnect(); }
+  });
+  /* 수신 Hz·마지막 수신 경과는 연결 여부와 무관하게 계속 갱신 */
+  setInterval(paintWs, 200);
+  paintWs();
+
+  /* key=value 줄 파싱. 아는 키만 반영하고 모르는 키는 무시한다.
+     값이 비정상 범위면 그 채널은 건드리지 않는다 (센서 없음 자리값 등). */
+  function applyLiveFrame(text){
+    var now = performance.now();
+    LIVE.lastRxAt = now;
+    LIVE.rxTimes.push(now);
+    var lines = String(text).split(/\r?\n/);
+    for(var i=0;i<lines.length;i++){
+      var line = lines[i].trim();
+      if(!line) continue;
+      var eq = line.indexOf("=");
+      if(eq <= 0) continue;
+      var key = line.slice(0, eq).trim().toLowerCase();
+      var raw = line.slice(eq + 1).trim();
+      var num = parseFloat(raw);
+      var hasNum = isFinite(num);
+      var m;
+      if((m = /^tirep([1-4])$/.exec(key))){
+        /* bar → psi. 0 이하는 센서 없음 자리값으로 보고 무시 */
+        if(hasNum && num > 0 && num <= 8){
+          LIVE.tires[TIRE_KEYS[+m[1]-1]].p = num * BAR_TO_PSI;
+          LIVE.tireRxAt = now;
+        }
+      } else if((m = /^tiret([1-4])$/.exec(key))){
+        if(hasNum && num >= -40 && num <= 220){
+          LIVE.tires[TIRE_KEYS[+m[1]-1]].t = num;
+          LIVE.tireRxAt = now;
+        }
+      } else if(key === "obd_connected" || key === "obdconnected"){
+        LIVE.obdConnected = raw === "1" || /^true$/i.test(raw);
+        if(LIVE.obdConnected) LIVE.tireRxAt = LIVE.tireRxAt || now;
+      } else if(key === "gps_lat"){
+        if(hasNum && num >= -90 && num <= 90 && num !== 0){
+          LIVE.lat = num; LIVE.gpsRxAt = now;
+        }
+      } else if(key === "gps_lon"){
+        if(hasNum && num >= -180 && num <= 180 && num !== 0){
+          LIVE.lon = num; LIVE.gpsRxAt = now;
+        }
+      } else if(key === "gps_speed_kmh"){
+        if(hasNum && num >= 0 && num <= 400){
+          LIVE.speedKmh = num; LIVE.gpsRxAt = now;
+        }
+      } else if(key === "gps_heading"){
+        if(hasNum && num >= 0 && num <= 360) LIVE.heading = num;
+      } else if(key === "gps_fix"){
+        if(hasNum && num >= 0 && num <= 9) LIVE.fix = Math.round(num);
+      } else if(key === "gps_sats"){
+        if(hasNum && num >= 0 && num <= 64) LIVE.sats = num;
+      } else if(key === "racebox_gx"){
+        if(hasNum && Math.abs(num) <= 10){
+          LIVE.gx = num; LIVE.raceboxRxAt = now;
+          S.peakLong = Math.max(S.peakLong, Math.abs(num));
+        }
+      } else if(key === "racebox_gy"){
+        if(hasNum && Math.abs(num) <= 10){
+          LIVE.gy = num; LIVE.raceboxRxAt = now;
+          S.peakLat = Math.max(S.peakLat, Math.abs(num));
+        }
+      } else if(key === "racebox_gz"){
+        if(hasNum && Math.abs(num) <= 10) LIVE.gz = num;
+      } else if(key === "racebox_yaw_dps"){
+        if(hasNum && Math.abs(num) <= 2000) LIVE.yawDps = num;
+      } else if(key === "racebox_battery"){
+        if(hasNum && num >= 0 && num <= 100){
+          LIVE.battery = num;
+          S.batteryLevel = num;
+        }
+      } else if(key === "racebox_connected"){
+        LIVE.raceboxConnected = raw === "1" || /^true$/i.test(raw);
+        LIVE.raceboxRxAt = now;
+      } else if(key === "racebox_age_ms"){
+        LIVE.raceboxAgeMs = hasNum && num >= 0 ? num : null;
+      } else if(key === "obd_rpm"){
+        if(hasNum && num >= 0 && num <= 10000){ LIVE.obd.rpm = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_speed_kmh"){
+        if(hasNum && num >= 0 && num <= 400){ LIVE.obd.speedKmh = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_throttle_pct"){
+        if(hasNum && num >= 0 && num <= 100){ LIVE.obd.throttlePct = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_gear"){
+        /* 0=N, -1=R, 1~8단. "N"/"R" 문자열도 받는다 */
+        if(/^[nr]$/i.test(raw)){ LIVE.obd.gear = raw.toUpperCase(); LIVE.obdRxAt = now; }
+        else if(hasNum && num >= -1 && num <= 8){
+          var gv = Math.round(num);
+          LIVE.obd.gear = gv === 0 ? "N" : gv === -1 ? "R" : String(gv);
+          LIVE.obdRxAt = now;
+        }
+      } else if(key === "obd_clutch"){
+        if(hasNum && num >= 0 && num <= 100){ LIVE.obd.clutch = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_steer_deg"){
+        if(hasNum && Math.abs(num) <= 720){ LIVE.obd.steerDeg = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_brake_bar"){
+        if(hasNum && num >= 0 && num <= 300){ LIVE.obd.brakeBar = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_glat"){
+        if(hasNum && Math.abs(num) <= 10){
+          LIVE.obd.gLat = num; LIVE.obdRxAt = now;
+          S.peakLat = Math.max(S.peakLat, Math.abs(num));
+        }
+      } else if(key === "obd_glong"){
+        if(hasNum && Math.abs(num) <= 10){
+          LIVE.obd.gLong = num; LIVE.obdRxAt = now;
+          S.peakLong = Math.max(S.peakLong, Math.abs(num));
+        }
+      } else if(key === "obd_yaw_dps"){
+        if(hasNum && Math.abs(num) <= 2000){ LIVE.obd.yawDps = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_load_pct"){
+        if(hasNum && num >= 0 && num <= 150){ LIVE.obd.loadPct = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_coolant_c"){
+        if(hasNum && num >= -40 && num <= 180){ LIVE.obd.coolantC = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_iat_c"){
+        if(hasNum && num >= -40 && num <= 150){ LIVE.obd.iatC = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_outside_c"){
+        if(hasNum && num >= -50 && num <= 80){ LIVE.obd.outsideC = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_fuel_pct"){
+        if(hasNum && num >= 0 && num <= 100){ LIVE.obd.fuelPct = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_trip_km"){
+        if(hasNum && num >= 0 && num <= 100000){ LIVE.obd.tripKm = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_econ_l100km"){
+        if(hasNum && num >= 0 && num <= 99){ LIVE.obd.econL100 = num; LIVE.obdRxAt = now; }
+      } else if(key === "obd_voltage_v"){
+        if(hasNum && num > 0 && num <= 20){ LIVE.obd.voltageV = num; LIVE.obdRxAt = now; }
+      } else if(key === "liveseq"){
+        if(hasNum) LIVE.seq = num;
+      }
+      /* 그 밖의 키는 무시 */
+    }
+    paintWs();
+  }
+
   var thrS = $("throttleSlider"), brkS = $("brakeSlider"), strS = $("steerSlider");
   function syncSliders(){
     thrS.value = Math.round(S.throttle); brkS.value = Math.round(S.brake); strS.value = Math.round(S.steer);
@@ -2579,6 +3112,8 @@
     var homeActive = $("page-home").classList.contains("active");
     /* CMU 안 슬라이더에 포커스가 있으면 방향키는 슬라이더 조절 (운전 키로 가로채지 않음) */
     if(e.target && e.target.closest && e.target.closest('#cmu input[type="range"]')) return;
+    /* 웹소켓 주소 입력 중에는 방향키·Enter를 운전 키로 가로채지 않음 */
+    if(e.target && e.target.closest && e.target.closest('input[type="text"], textarea, select')) return;
     if(homeActive && IN.menu && e.key==="Escape"){ closeInner(); return; }
     if(homeActive && !IN.menu && (e.key==="ArrowLeft" || e.key==="ArrowRight")){
       e.preventDefault();
@@ -3379,61 +3914,86 @@
     el.classList.toggle("bad", v>=bad);
   }
   function render(dtMs){
-    var spd = Math.round(S.speed), gearTxt = S.gear===0 ? "N" : String(S.gear);
+    /* 차속·기어·rpm: RaceLink 연결 중에는 obd_speed_kmh(없으면 gps_speed_kmh)·
+       obd_gear·obd_rpm 수신값, 아직 오지 않은 채널은 -- */
+    var spdRaw = dispSpeedKmh();
+    var spd = spdRaw == null ? "--" : Math.round(spdRaw);
+    var gearRaw = dispObd("gear", S.gear===0 ? "N" : String(S.gear));
+    var gearTxt = gearRaw == null ? "--" : gearRaw;
+    var rpmRaw = dispObd("rpm", S.rpm);
     $("speedVal").textContent = spd; $("speedVal2").textContent = spd;
     $("gearVal").textContent = gearTxt; $("gearVal2").textContent = gearTxt;
-    $("rpmVal").textContent = Math.round(S.rpm).toLocaleString("ko-KR");
-    $("rpmVal2").textContent = Math.round(S.rpm).toLocaleString("ko-KR");
-    $("miniRpmFill").style.width = clamp(S.rpm/9000*100,0,100)+"%";
+    var rpmTxt = rpmRaw == null ? "--" : Math.round(rpmRaw).toLocaleString("ko-KR");
+    $("rpmVal").textContent = rpmTxt;
+    $("rpmVal2").textContent = rpmTxt;
+    $("miniRpmFill").style.width = (rpmRaw == null ? 0 : clamp(rpmRaw/9000*100,0,100))+"%";
 
-    var onSegs = Math.round(clamp(S.rpm/9000,0,1)*SEG);
+    var onSegs = rpmRaw == null ? 0 : Math.round(clamp(rpmRaw/9000,0,1)*SEG);
     for(var i=0;i<SEG;i++){
       var el = segEls[i], frac = i/SEG;
       var cls = "seg";
       if(i < onSegs) cls += " on" + (frac>0.82 ? " red" : frac>0.68 ? " high" : frac>0.5 ? " mid" : "");
       if(el.className !== cls) el.className = cls;
     }
-    var shifting = S.rpm >= S.shiftPoint && S.gear>0 && S.gear<6;
+    var gearNum = gearRaw == null || gearRaw === "N" || gearRaw === "R"
+      ? 0 : parseInt(gearRaw, 10);
+    var shifting = rpmRaw != null && rpmRaw >= S.shiftPoint && gearNum>0 && gearNum<6;
     $("bezel").classList.toggle("shift-flash", shifting);
     var msg = $("shiftMsg");
-    msg.textContent = shifting ? "▲ 시프트 업!" : (S.rpm >= S.shiftPoint-500 && S.gear>0 ? "시프트 준비…" : "");
+    msg.textContent = shifting ? "▲ 시프트 업!"
+      : (rpmRaw != null && rpmRaw >= S.shiftPoint-500 && gearNum>0 ? "시프트 준비…" : "");
     msg.classList.toggle("flash", shifting);
 
     // G meter — 몸이 받는 G 방향 매핑: 가속(gLong>0)이면 점이 아래로,
     // 감속·제동(gLong<0)이면 위로 간다. 횡방향도 같은 기준으로 좌우를 교체해
     // 좌회전(S.gLat<0)이면 점이 오른쪽으로, 우회전(S.gLat>0)이면 왼쪽으로 간다.
     // 흔적도 같은 gx·gy를 쓰므로 함께 반전된다. 횡 수치 부호도 점 위치(오른쪽 +)에 맞춘다.
-    var gx = -clamp(S.gLat*S.gSens, -1.35, 1.35)/1.35 * 42;
-    var gy = clamp(S.gLong*S.gSens, -1.35, 1.35)/1.35 * 42;
+    // RaceLink 연결 중에는 racebox_gx(종)·racebox_gy(횡) 수신값, 아직 없으면 0/--.
+    var dg = dispG();
+    var gLatV = dg.lat == null ? 0 : dg.lat;
+    var gLongV = dg.long == null ? 0 : dg.long;
+    var gx = -clamp(gLatV*S.gSens, -1.35, 1.35)/1.35 * 42;
+    var gy = clamp(gLongV*S.gSens, -1.35, 1.35)/1.35 * 42;
     renderGTrail(gx, gy, dtMs || 16);
     $("gdot").style.transform = "translate("+gx+"px,"+gy+"px)";
-    var latDisp = -S.gLat*S.gSens;
+    var latDisp = -gLatV*S.gSens;
     if(Math.abs(latDisp) < 0.005) latDisp = 0;
-    $("gLat").textContent = latDisp.toFixed(2);
-    $("gLong").textContent = (S.gLong*S.gSens).toFixed(2);
+    $("gLat").textContent = dg.lat == null ? "--" : latDisp.toFixed(2);
+    $("gLong").textContent = dg.long == null ? "--" : (gLongV*S.gSens).toFixed(2);
     $("gPeakLat").textContent = (S.peakLat*S.gSens).toFixed(2);
     $("gPeakLong").textContent = (S.peakLong*S.gSens).toFixed(2);
 
-    // tires
+    // tires — RaceLink 연결 중에는 TireT(°C)·TireP(bar→psi 변환) 수신값
     ["FL","FR","RL","RR"].forEach(function(k){
-      var el = $("tire"+k), tire = S.tires[k];
-      el.querySelector("b").innerHTML = Math.round(tire.t)+"°C<br><span>"+tire.p.toFixed(1)+" psi</span>";
-      el.classList.toggle("hot", tire.t >= 92 || (tire.p < 28 && tire.p >= 25));
-      el.classList.toggle("low", tire.p < 25);
+      var el = $("tire"+k), tire = dispTire(k);
+      el.querySelector("b").innerHTML =
+        (tire.t == null ? "--" : Math.round(tire.t)) + "°C<br><span>" +
+        (tire.p == null ? "--" : tire.p.toFixed(1)) + " psi</span>";
+      el.classList.toggle("hot",
+        (tire.t != null && tire.t >= 92) ||
+        (tire.p != null && tire.p < 28 && tire.p >= 25));
+      el.classList.toggle("low", tire.p != null && tire.p < 25);
     });
 
-    // temps
+    // temps — 냉각수·흡기·전압·스로틀은 obd_* 수신값(없으면 --),
+    // 오일·촉매는 수신 채널이 없어 가상값 유지
+    var coolantV = dispObd("coolantC", S.coolant);
+    var iatV = dispObd("iatC", S.intake);
+    var voltageV = dispObd("voltageV", S.voltage);
+    var throttleV = dispObd("throttlePct", S.throttle);
     var tc = $("tCoolant"), to = $("tOil"), tk = $("tCatalyst");
-    tc.textContent = Math.round(S.coolant)+"°C"; tempClass(tc, S.coolant, 105, 112);
+    tc.textContent = coolantV == null ? "--°C" : Math.round(coolantV)+"°C";
+    if(coolantV == null){ tc.classList.remove("warn","bad"); }
+    else tempClass(tc, coolantV, 105, 112);
     to.textContent = Math.round(S.oil)+"°C";     tempClass(to, S.oil, 125, 135);
     tk.textContent = Math.round(S.catalyst)+"°C"; tempClass(tk, S.catalyst, 850, 950);
-    $("tIntake").textContent = Math.round(S.intake)+"°C";
+    $("tIntake").textContent = iatV == null ? "--°C" : Math.round(iatV)+"°C";
     var tv = $("tVoltage");
-    tv.textContent = S.voltage.toFixed(1)+" V";
-    var voltLv = WARN_ITEMS[3].level(S.voltage);
+    tv.textContent = voltageV == null ? "-- V" : voltageV.toFixed(1)+" V";
+    var voltLv = voltageV == null ? 0 : WARN_ITEMS[3].level(voltageV);
     tv.classList.toggle("warn", voltLv===1); tv.classList.toggle("bad", voltLv===2);
     renderWarnings();
-    $("tThrottle").textContent = Math.round(S.throttle)+"%";
+    $("tThrottle").textContent = throttleV == null ? "--%" : Math.round(throttleV)+"%";
 
     // lap + virtual GPS
     var track = TRACKS[S.trackIdx];
@@ -3460,11 +4020,22 @@
     var pct = clamp(S.lapDist/track.dist*100, 0, 100);
     $("lapFill").style.width = pct+"%";
     $("lapPct").textContent = Math.round(pct)+"%";
-    var gps = virtualGps();
-    $("gpsLive").textContent = fmtGps(gps.lat, gps.lon);
-    $("gpsToSF").textContent = Math.round(gps.toSF).toLocaleString("ko-KR") + " m";
+    /* GPS 위치: RaceLink 연결 중에는 수신 좌표를 맵에 투영, 측위 없으면 -- */
+    var gps = dispGps();
+    $("gpsLive").textContent = gps.valid ? fmtGps(gps.lat, gps.lon) : "--.----, ---.----";
+    $("gpsToSF").textContent = gps.valid && gps.toSF != null
+      ? Math.round(gps.toSF).toLocaleString("ko-KR") + " m" : "-- m";
     var dot = $("carDot");
-    if(dot){ dot.setAttribute("cx", gps.x.toFixed(1)); dot.setAttribute("cy", gps.y.toFixed(1)); }
+    if(dot){
+      if(gps.valid){
+        dot.style.display = "";
+        dot.setAttribute("cx", clamp(gps.x, 2, 98).toFixed(1));
+        dot.setAttribute("cy", clamp(gps.y, 2, 62).toFixed(1));
+        dot.style.opacity = gps.onMap ? "" : "0.45";
+      } else {
+        dot.style.display = "none";
+      }
+    }
     $("sfBadge").classList.toggle("show", performance.now() < S.sfFlashUntil);
 
     // scanner (상세 패널이 열려 있으면 현재 값도 함께 실시간 갱신)
@@ -3472,13 +4043,18 @@
     if(scanDetailIdx >= 0 && scanDetailIdx < SCAN.length)
       $("scanDetailValue").innerHTML = SCAN[scanDetailIdx][2]();
 
-    // fuel
-    var inst = fuelInstant();
+    // fuel — 순간 연비는 obd_econ_l100km(L/100km→km/L), 트립·잔량은 obd_trip_km/obd_fuel_pct
+    var econV = dispObd("econL100", null);
+    var inst = liveOn()
+      ? (econV != null && econV > 0 ? 100/econV : 0)
+      : fuelInstant();
     $("fuelInst").textContent = inst>0 ? inst.toFixed(1) : "--.-";
     $("fuelAvg").textContent = (S.fuelUsed>0.001 && S.tripKm>0.05)
       ? (S.tripKm/S.fuelUsed).toFixed(1) : "--.-";
-    $("tripDist").textContent = S.tripKm.toFixed(2);
-    $("fuelLevel").textContent = S.fuelLevel.toFixed(0);
+    var tripV = dispObd("tripKm", S.tripKm);
+    var fuelV = dispObd("fuelPct", S.fuelLevel);
+    $("tripDist").textContent = tripV == null ? "--.--" : tripV.toFixed(2);
+    $("fuelLevel").textContent = fuelV == null ? "--" : fuelV.toFixed(0);
     renderTotal();
 
     // inner screen live values
@@ -3495,15 +4071,16 @@
       callTimer.textContent = Math.floor(cs/60) + ":" + String(cs%60).padStart(2,"0");
     }
     if($("vsTireF")){
-      $("vsTireF").innerHTML = S.tires.FL.p.toFixed(1)+" / "+S.tires.FR.p.toFixed(1)+" <small>psi</small>";
-      $("vsTireR").innerHTML = S.tires.RL.p.toFixed(1)+" / "+S.tires.RR.p.toFixed(1)+" <small>psi</small>";
-      $("vsVolt").innerHTML = S.voltage.toFixed(1)+" <small>V</small>";
-      $("vsCool").innerHTML = Math.round(S.coolant)+" <small>°C</small>";
+      var psiTxt = function(k){ var p = dispTire(k).p; return p == null ? "--" : p.toFixed(1); };
+      $("vsTireF").innerHTML = psiTxt("FL")+" / "+psiTxt("FR")+" <small>psi</small>";
+      $("vsTireR").innerHTML = psiTxt("RL")+" / "+psiTxt("RR")+" <small>psi</small>";
+      $("vsVolt").innerHTML = (voltageV == null ? "--" : voltageV.toFixed(1))+" <small>V</small>";
+      $("vsCool").innerHTML = (coolantV == null ? "--" : Math.round(coolantV))+" <small>°C</small>";
       $("vsOil").innerHTML = Math.round(S.oil)+" <small>°C</small>";
     }
     if($("appTrip")){
-      $("appTrip").innerHTML = S.tripKm.toFixed(2)+" <small>km</small>";
-      $("appFuelLevel").innerHTML = S.fuelLevel.toFixed(0)+" <small>%</small>";
+      $("appTrip").innerHTML = (tripV == null ? "--.--" : tripV.toFixed(2))+" <small>km</small>";
+      $("appFuelLevel").innerHTML = (fuelV == null ? "--" : fuelV.toFixed(0))+" <small>%</small>";
     }
 
     syncSliders();
@@ -3517,12 +4094,13 @@
     // sub-step so 4x stays stable
     var steps = Math.max(1, Math.round(dt/0.016));
     for(var i=0;i<steps;i++) step(dt/steps);
-    if(S.obd){
-      S.obdLastRx = now;
+    if(S.obd || liveOn()){
+      if(S.obd) S.obdLastRx = now;
       render(rawDt * 1000);
     } else {
-      /* 끊긴 동안 화면 데이터는 그리지 않아 마지막 수신 값으로 고정.
-         아래 가상 조작 슬라이더만 계속 따라가고, OBD 표시의 경과 시간은 갱신된다. */
+      /* 가상 OBD가 끊긴 동안(실시간 연결 중이 아닐 때) 화면 데이터는 그리지 않아
+         마지막 수신 값으로 고정. 아래 가상 조작 슬라이더만 계속 따라가고,
+         OBD 표시의 경과 시간은 갱신된다. */
       syncSliders();
     }
     if(S.gps) S.gpsLastFix = now;
@@ -3584,6 +4162,49 @@
 
   /* [한국어, English-US, Français-CN, Español-MX] — 긴 구부터 치환 */
   var DICT = [
+  ["RaceLink 웹소켓에 연결하면 타이어·GPS·G미터와 OBD 채널(rpm·속도·스로틀·기어·냉각수·전압 등)은 수신값으로 표시되고, 아직 오지 않은 채널은 --로 표시됩니다. 연결이 끊기면 가상 데이터로 돌아갑니다. 오일·촉매 온도 등 수신 채널이 없는 수치는 시뮬레이션 값입니다.","When connected to the RaceLink WebSocket, tire, GPS, G-meter, and OBD channels (rpm, speed, throttle, gear, coolant, voltage, etc.) show received values, and channels not yet received show --. On disconnect they return to virtual data. Values with no received channel, such as oil and catalyst temp, are simulated.","Connecté au WebSocket RaceLink, les pneus, le GPS, le G-mètre et les canaux OBD (régime, vitesse, accélérateur, rapport, liquide de refroidissement, tension, etc.) affichent les valeurs reçues, et les canaux non encore reçus affichent --. À la déconnexion, retour aux données virtuelles. Les valeurs sans canal reçu, comme les températures d'huile et de catalyseur, sont simulées.","Al conectar con el WebSocket de RaceLink, los neumáticos, el GPS, el medidor G y los canales OBD (rpm, velocidad, acelerador, marcha, refrigerante, voltaje, etc.) muestran valores recibidos, y los canales aún no recibidos muestran --. Al desconectar vuelven a datos virtuales. Los valores sin canal recibido, como la temperatura del aceite y del catalizador, son simulados."],
+  ["RaceLink 연결 실패 — 주소와 RaceLink 실행 여부를 확인하세요 (https 페이지에서는 ws:// 연결이 브라우저에 막힐 수 있습니다)","RaceLink connection failed — check the address and that RaceLink is running (on an https page, the browser may block ws:// connections)","Échec de connexion RaceLink — vérifiez l'adresse et que RaceLink fonctionne (sur une page https, le navigateur peut bloquer les connexions ws://)","Fallo de conexión con RaceLink — revisa la dirección y que RaceLink esté en marcha (en una página https, el navegador puede bloquear conexiones ws://)"],
+  ["RaceLink 연결됨 — 타이어·GPS·G·OBD 값을 실시간 수신값으로 표시합니다","RaceLink connected — showing live received tire, GPS, G, and OBD values","RaceLink connecté — affichage des valeurs reçues en direct (pneus, GPS, G, OBD)","RaceLink conectado — mostrando valores recibidos en vivo (neumáticos, GPS, G, OBD)"],
+  ["RaceLink 연결이 끊겼습니다 — 가상 데이터로 계속 동작합니다","RaceLink disconnected — continuing with virtual data","RaceLink déconnecté — poursuite avec les données virtuelles","RaceLink desconectado — continúa con datos virtuales"],
+  ["RaceLink 연결 해제 — 가상 데이터로 돌아갑니다","RaceLink disconnected — back to virtual data","RaceLink déconnecté — retour aux données virtuelles","RaceLink desconectado — vuelta a datos virtuales"],
+  ["RaceLink 연결 취소 — 가상 데이터로 계속 동작합니다","RaceLink connection cancelled — continuing with virtual data","Connexion RaceLink annulée — poursuite avec les données virtuelles","Conexión con RaceLink cancelada — continúa con datos virtuales"],
+  ["RaceLink 연결 시간 초과 — 주소와 RaceLink 실행 여부를 확인하세요","RaceLink connection timed out — check the address and that RaceLink is running","Délai de connexion RaceLink dépassé — vérifiez l'adresse et que RaceLink fonctionne","Tiempo de conexión con RaceLink agotado — revisa la dirección y que RaceLink esté en marcha"],
+  ["RaceLink 주소는 ws:// 또는 wss:// 로 시작해야 합니다","The RaceLink address must start with ws:// or wss://","L'adresse RaceLink doit commencer par ws:// ou wss://","La dirección de RaceLink debe empezar por ws:// o wss://"],
+  ["RaceLink 연결 실패 — 주소를 확인하세요: ","RaceLink connection failed — check the address: ","Échec de connexion RaceLink — vérifiez l'adresse : ","Fallo de conexión con RaceLink — revisa la dirección: "],
+  ["측위 대기 — RaceLink 수신값에 유효한 GPS 위치가 없습니다","Waiting for GPS fix — no valid GPS position in the RaceLink data","Attente du signal GPS — aucune position GPS valide dans les données RaceLink","Esperando señal GPS — sin posición GPS válida en los datos de RaceLink"],
+  ["RaceBox Mini 실시간 수신 · 기준 좌표 WGS84","RaceBox Mini live · WGS84 reference coordinates","RaceBox Mini en direct · coordonnées de référence WGS84","RaceBox Mini en vivo · coordenadas de referencia WGS84"],
+  ["RaceLink 웹소켓 연결 주소","RaceLink WebSocket address","Adresse WebSocket RaceLink","Dirección WebSocket de RaceLink"],
+  ["RaceLink 실시간 연결됨","RaceLink Live Connected","RaceLink connecté en direct","RaceLink conectado en vivo"],
+  ["RaceLink 실시간 데이터","RaceLink live data","Données RaceLink en direct","Datos en vivo de RaceLink"],
+  ["RaceLink 연결 중… ","Connecting to RaceLink… ","Connexion à RaceLink… ","Conectando con RaceLink… "],
+  ["RaceLink 연결 중","Connecting to RaceLink","Connexion à RaceLink","Conectando con RaceLink"],
+  ["RaceLink 웹소켓","RaceLink WebSocket","WebSocket RaceLink","WebSocket de RaceLink"],
+  ["기기 끊김 · 측위 대기","Device disconnected · waiting for GPS","Appareil déconnecté · attente du GPS","Dispositivo desconectado · esperando GPS"],
+  ["연결 취소","Cancel","Annuler","Cancelar"],
+  ["연결 중","Connecting","Connexion","Conectando"],
+  ["수신 대기","Waiting for data","Attente de données","Esperando datos"],
+  ["수신 중","Receiving","Réception","Recibiendo"],
+  ["실시간","Live","Direct","En vivo"],
+  ["방위","Heading","Cap","Rumbo"],
+  ["해제","Disconnect","Déconnecter","Desconectar"],
+  ["수신","RX","RX","RX"],
+  ["클러치 페달을 밟았는지, 또는 밟은 정도입니다.","Whether the clutch pedal is pressed, or how far.","Si la pédale d'embrayage est enfoncée, ou à quel point.","Si el pedal del embrague está pisado, o cuánto."],
+  ["브레이크 유압입니다. 페달을 세게 밟을수록 커집니다.","Brake hydraulic pressure. It rises the harder you press the pedal.","Pression hydraulique de freinage. Elle augmente quand on appuie plus fort sur la pédale.","Presión hidráulica de freno. Sube cuanto más fuerte pisas el pedal."],
+  ["차가 수직축을 중심으로 도는 속도입니다. 코너링 때 커집니다.","How fast the car rotates around its vertical axis. It grows in cornering.","Vitesse de rotation de la voiture autour de son axe vertical. Elle augmente en virage.","Velocidad de giro del coche sobre su eje vertical. Crece en curva."],
+  ["100km를 달리는 데 드는 연료량입니다. 낮을수록 연비가 좋습니다.","Fuel used per 100 km. Lower is more economical.","Carburant consommé pour 100 km. Plus bas = plus économique.","Combustible usado por 100 km. Menor es más económico."],
+  ["놓음 0 · 강한 제동 시 수십 bar 이상","0 released · tens of bar or more under hard braking","0 relâché · des dizaines de bar ou plus en freinage fort","0 suelto · decenas de bar o más en frenada fuerte"],
+  ["직진 약 0 · 코너링에서 커짐","About 0 straight · grows in cornering","Environ 0 en ligne droite · augmente en virage","Cerca de 0 en recta · crece en curva"],
+  ["계절·날씨에 따라 다름","Varies with season and weather","Varie selon la saison et la météo","Varía con la estación y el clima"],
+  ["주행 조건에 따라 다름","Varies with driving conditions","Varie selon les conditions de conduite","Varía con las condiciones de conducción"],
+  ["눌림/놓음 · %","Pressed/released · %","Enfoncé/relâché · %","Pisado/suelto · %"],
+  ["놓음 · 변속 때 눌림","Released · pressed when shifting","Relâché · enfoncé au changement de rapport","Suelto · pisado al cambiar de marcha"],
+  ["브레이크 압력","Brake Pressure","Pression de freinage","Presión de freno"],
+  ["외기 온도","Outside Temp","Temp. extérieure","Temp. exterior"],
+  ["요레이트","Yaw Rate","Vitesse de lacet","Velocidad de guiñada"],
+  ["클러치","Clutch","Embrayage","Embrague"],
+  ["눌림","Pressed","Enfoncé","Pisado"],
+  ["놓음","Released","Relâché","Suelto"],
+  ["연비","Fuel Economy","Consommation","Consumo"],
   ["커맨더 다이얼 — 돌리면 항목 이동, 상하로 밀면 항목 이동, 좌우로 밀면 화면 전환, 가운데 누르면 선택","Commander dial — turn to move between items, push up/down to move between items, push left/right to switch screens, press the center to select","Molette de commande — tournez ou poussez haut/bas pour passer d'un élément à l'autre, poussez à gauche/droite pour changer d'écran, appuyez au centre pour sélectionner","Dial de mando — gira o empuja arriba/abajo para moverte entre elementos, empuja a izquierda/derecha para cambiar de pantalla, pulsa el centro para seleccionar"],
   ["돌리면 항목 · 가운데 선택","Turn: item · Center: select","Tourner : élément · Centre : sélectionner","Girar: elemento · Centro: seleccionar"],
   ["상하좌우로 밀면 이동·전환","Push up/down/left/right: move · switch","Pousser haut/bas/gauche/droite : déplacer · changer","Empujar arriba/abajo/izquierda/derecha: mover · cambiar"],
