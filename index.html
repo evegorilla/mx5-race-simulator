@@ -347,39 +347,47 @@
   .tire.low{ border-color:rgba(224,30,55,.9); }
   .tire.low b{ color:#ff5c72; }
 
-  /* ---------- circuit page ---------- */
-  .circuit-grid{ display:grid; grid-template-columns:1fr 1.15fr; gap:16px; height:calc(100% - 58px); }
-  .track-list{ display:flex; flex-direction:column; gap:7px; }
+  /* ---------- circuit page: 왼쪽 서킷 목록 : 오른쪽 맵·랩 정보 = 3:7 분할 (800x480 안) ---------- */
+  .circuit-grid{ display:grid; grid-template-columns:3fr 7fr; gap:14px; height:calc(100% - 58px); }
+  .circuit-grid > *{ min-width:0; }
+  .track-list{ display:flex; flex-direction:column; gap:7px; height:100%; }
   .track-btn{
-    display:flex; align-items:center; gap:12px; text-align:left; width:100%;
+    display:flex; align-items:center; gap:8px; text-align:left; width:100%; flex:1; min-height:44px;
     background:rgba(8,12,32,.5); border:1px solid var(--line); border-radius:10px;
-    padding:6px 12px; min-height:44px;
+    padding:6px 10px;
   }
-  .track-btn svg{ width:48px; height:32px; flex:none; }
+  .track-btn > span{ min-width:0; }
+  .track-btn svg{ width:40px; height:27px; flex:none; }
   .track-btn svg path{ fill:none; stroke:#cdd7ff; stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
-  .track-btn .nm{ font-weight:800; font-size:14.5px; line-height:1.2; white-space:nowrap; }
-  .track-btn .en{ color:var(--cyan); font-size:11px; font-weight:700; letter-spacing:.08em; white-space:nowrap; }
+  .track-btn .nm{ font-weight:800; font-size:13.5px; line-height:1.2; white-space:nowrap; }
+  .track-btn .en{ color:var(--cyan); font-size:10px; font-weight:700; letter-spacing:.04em; white-space:nowrap; }
   .track-btn[aria-pressed="true"]{ background:linear-gradient(90deg,#a3132b,#6d0a1d); border-color:#ff7286; }
   .track-btn[aria-pressed="true"] .en{ color:#ffc9d1; }
-  .card.lap-detail{ padding:10px 14px; }
+  .card.lap-detail{ padding:10px 14px; display:flex; flex-direction:column; gap:6px; height:100%; min-height:0; }
   .lap-detail .track-name{ font-size:20px; font-weight:900; display:flex; align-items:center; gap:10px; flex-wrap:nowrap; white-space:nowrap; }
   .lap-detail .track-name svg{ width:64px; height:42px; }
   .lap-detail .track-name svg path{ fill:none; stroke:#fff; stroke-width:4.5; stroke-linecap:round; stroke-linejoin:round; }
-  .lap-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 6px; }
-  .lap-stats .stat{ background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:5px 10px; white-space:nowrap; }
-  .lap-stats .stat .lb{ font-size:11.5px; color:var(--muted); font-weight:700; }
-  .lap-stats .stat .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:22px; line-height:1.12; white-space:nowrap; }
+  /* 오른쪽 70% 안: 지도 최대, GPS·버튼은 옆 열, 랩 통계·진행률은 아래 띠로 압축 */
+  .lap-main{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 158px; gap:10px; }
+  .lap-side{ display:flex; flex-direction:column; gap:6px; min-height:0; min-width:0; }
+  .lap-side .row-btns{ flex-direction:column; gap:6px; margin-top:0; }
+  .lap-side .pill-btn{ width:100%; padding:4px 8px; font-size:12px; min-height:30px; }
+  .lap-bottom{ display:grid; grid-template-columns:292px minmax(0,1fr); gap:10px; align-items:stretch; flex:none; }
+  .lap-progress-wrap{ min-width:0; display:flex; flex-direction:column; justify-content:center; gap:2px; }
+  .lap-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0; }
+  .lap-stats .stat{ background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:4px 8px; white-space:nowrap; min-width:0; }
+  .lap-stats .stat .lb{ font-size:11px; color:var(--muted); font-weight:700; }
+  .lap-stats .stat .vl{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:20px; line-height:1.12; white-space:nowrap; letter-spacing:-.01em; }
   .lap-stats .stat.best .vl{ color:var(--amber); }
-  .lap-progress{ height:8px; border-radius:5px; background:rgba(255,255,255,.12); overflow:hidden; margin:4px 0 3px; }
+  .lap-progress{ height:8px; border-radius:5px; background:rgba(255,255,255,.12); overflow:hidden; margin:2px 0; flex:none; }
   .lap-progress .fill{ height:100%; width:0%; background:linear-gradient(90deg,#37d67a,var(--cyan)); }
-  .recent-laps{ font-size:12px; color:var(--muted); margin-top:5px; line-height:1.45; }
-  .recent-laps b{ color:#fff; font-family:"Barlow Condensed",sans-serif; font-size:17px; }
-  .gps-row{ display:grid; grid-template-columns:138px minmax(0,1fr); gap:10px; margin:6px 0; align-items:stretch; }
+  .recent-laps{ font-size:11.5px; color:var(--muted); line-height:1.35; word-break:keep-all; }
+  .recent-laps b{ color:#fff; font-family:"Barlow Condensed",sans-serif; font-size:15px; }
   .track-map{
     background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px;
-    display:flex; align-items:center; justify-content:center; padding:4px; min-height:88px;
+    display:flex; align-items:center; justify-content:center; padding:4px; min-height:0; min-width:0;
   }
-  .track-map svg{ width:100%; height:auto; display:block; }
+  .track-map svg{ width:100%; height:100%; display:block; }
   .track-map .outline{ fill:none; stroke:#cdd7ff; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
   .track-map .sf-line{ stroke:#fff; stroke-width:3; stroke-linecap:butt; }
   .track-map .sf-line2{ stroke:#111; stroke-width:3; stroke-dasharray:1.8 1.8; stroke-linecap:butt; }
@@ -387,13 +395,13 @@
   .track-map .car-dot{ fill:var(--red); stroke:#fff; stroke-width:1.2; }
   .gps-box{
     background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:7px 10px;
-    font-size:12px; color:var(--muted); line-height:1.45; min-width:0;
+    font-size:12px; color:var(--muted); line-height:1.4; min-width:0; flex:1; min-height:0; overflow:hidden;
   }
-  .gps-box .gps-line{ display:flex; justify-content:space-between; gap:8px; flex-wrap:nowrap; align-items:baseline; }
-  .gps-box .gps-line > span{ white-space:nowrap; font-size:11.5px; }
-  .gps-box .gps-line b{ color:#fff; font-size:13.5px; white-space:nowrap; }
-  .gps-box .gps-live b{ color:var(--cyan); font-size:14px; }
-  .gps-box .gps-note{ font-size:10px; line-height:1.35; margin-top:3px; word-break:keep-all; }
+  .gps-box .gps-line{ display:flex; flex-direction:column; align-items:flex-start; gap:0; margin-bottom:4px; }
+  .gps-box .gps-line > span{ white-space:nowrap; font-size:11px; font-weight:700; }
+  .gps-box .gps-line b{ color:#fff; font-size:13px; white-space:nowrap; letter-spacing:-.01em; }
+  .gps-box .gps-live b{ color:var(--cyan); font-size:13.5px; }
+  .gps-box .gps-note{ font-size:9.5px; line-height:1.35; margin-top:3px; word-break:keep-all; }
   .sf-badge{
     display:none; font-size:12px; font-weight:900; color:#fff; background:var(--red);
     padding:3px 10px; border-radius:999px; letter-spacing:.03em; white-space:nowrap;
@@ -933,27 +941,33 @@
             <div class="track-list" id="trackList"></div>
             <div class="card lap-detail">
               <div class="track-name"><span id="lapTrackName">인제 스피디움</span><span class="len num" id="lapTrackLen">3.908 km</span><span class="sf-badge" id="sfBadge" role="status">🏁 S/F 통과</span><span class="gps-wait-badge" id="gpsWaitBadge" role="status">RaceBox 측위 대기</span></div>
-              <div class="gps-row">
+              <div class="lap-main">
                 <div class="track-map" id="trackMap" aria-label="서킷 실제 레이아웃과 스타트/피니시 라인, 가상 차량 위치"></div>
-                <div class="gps-box" id="gpsBox">
-                  <div class="gps-line"><span id="gpsRefLabel">기준 (S/F)</span><b class="num" id="gpsRef">38.002300, 128.291400</b></div>
-                  <div class="gps-line gps-live"><span>RaceBox Mini</span><b class="num" id="gpsLive">--.------, ---.------</b></div>
-                  <div class="gps-line"><span>S/F까지</span><b class="num" id="gpsToSF">-- m</b></div>
-                  <div class="gps-note" id="gpsNote">GPS 소스: RaceBox Mini (25Hz) · 형상은 OpenStreetMap 실제 레이아웃 간소화, 기준 좌표는 WGS84. 위치는 폴리라인 거리 보간 시뮬레이션 값입니다.</div>
+                <div class="lap-side">
+                  <div class="gps-box" id="gpsBox">
+                    <div class="gps-line"><span id="gpsRefLabel">기준 (S/F)</span><b class="num" id="gpsRef">38.0023, 128.2914</b></div>
+                    <div class="gps-line gps-live"><span>RaceBox Mini</span><b class="num" id="gpsLive">--.----, ---.----</b></div>
+                    <div class="gps-line"><span>S/F까지</span><b class="num" id="gpsToSF">-- m</b></div>
+                    <div class="gps-note" id="gpsNote">GPS: RaceBox Mini (25Hz) · 형상은 OpenStreetMap 실제 레이아웃 간소화, 기준 좌표 WGS84. 위치는 시뮬레이션 값입니다.</div>
+                  </div>
+                  <div class="row-btns">
+                    <button class="pill-btn on" id="trackModeBtn" aria-pressed="true">트랙 모드 ON</button>
+                    <button class="pill-btn" id="lapResetBtn">랩 기록 초기화</button>
+                  </div>
                 </div>
               </div>
-              <div class="lap-stats">
-                <div class="stat"><div class="lb">현재 랩</div><div class="vl num" id="lapCurrent">--:--.---</div></div>
-                <div class="stat best"><div class="lb">최고 랩</div><div class="vl num" id="lapBest">--:--.---</div></div>
-                <div class="stat"><div class="lb">총 랩 · 세션</div><div class="vl num"><span id="lapCount">0</span> · 1</div></div>
+              <div class="lap-bottom">
+                <div class="lap-stats">
+                  <div class="stat"><div class="lb">현재 랩</div><div class="vl num" id="lapCurrent">--:--.---</div></div>
+                  <div class="stat best"><div class="lb">최고 랩</div><div class="vl num" id="lapBest">--:--.---</div></div>
+                  <div class="stat"><div class="lb">총 랩 · 세션</div><div class="vl num"><span id="lapCount">0</span> · 1</div></div>
+                </div>
+                <div class="lap-progress-wrap">
+                  <div style="font-size:12px;color:var(--muted)">랩 진행률 <b class="num" id="lapPct" style="color:#fff;font-size:15px">0%</b><span class="lap-pause-note" id="lapPauseNote">RaceBox 측위 대기 — 랩 타이밍 일시정지</span></div>
+                  <div class="lap-progress"><div class="fill" id="lapFill"></div></div>
+                  <div class="recent-laps" id="recentLaps">최근 랩 기록 없음</div>
+                </div>
               </div>
-              <div style="font-size:12.5px;color:var(--muted)">랩 진행률 <b class="num" id="lapPct" style="color:#fff;font-size:15px">0%</b><span class="lap-pause-note" id="lapPauseNote">RaceBox 측위 대기 — 랩 타이밍 일시정지</span></div>
-              <div class="lap-progress"><div class="fill" id="lapFill"></div></div>
-              <div class="row-btns">
-                <button class="pill-btn on" id="trackModeBtn" aria-pressed="true">트랙 모드 ON</button>
-                <button class="pill-btn" id="lapResetBtn">랩 기록 초기화</button>
-              </div>
-              <div class="recent-laps" id="recentLaps">최근 랩 기록이 아직 없습니다. 자동주행으로 한 바퀴 돌려보세요.</div>
             </div>
           </div>
         </section>
@@ -1159,7 +1173,7 @@
       toSF: t.dist - (S.lapDist % t.dist)
     };
   }
-  function fmtGps(lat, lon){ return lat.toFixed(6) + ", " + lon.toFixed(6); }
+  function fmtGps(lat, lon){ return lat.toFixed(4) + ", " + lon.toFixed(4); }
 
   /* ---------------- state ---------------- */
   var S = {
@@ -1815,7 +1829,7 @@
         return (i+1)+". <b>"+fmtLap(r.time)+"</b> <span>("+r.track+")</span>";
       }).join(" · ");
     } else {
-      $("recentLaps").textContent = "최근 랩 기록이 아직 없습니다. 자동주행으로 한 바퀴 돌려보세요.";
+      $("recentLaps").textContent = "최근 랩 기록 없음";
     }
     Array.prototype.forEach.call(trackList.children, function(b, idx){
       b.setAttribute("aria-pressed", idx===S.trackIdx ? "true":"false");
@@ -1855,8 +1869,8 @@
     ["조향각","SteeringAngle", function(){ return Math.round(S.steer*2.4)+" <small>°</small>"; }],
     ["횡 G","LateralG", function(){ return (S.gLat*S.gSens).toFixed(2)+" <small>G</small>"; }],
     ["종 G","LongitudinalG", function(){ return (S.gLong*S.gSens).toFixed(2)+" <small>G</small>"; }],
-    ["RaceBox 위도","VirtualGPS_Lat", function(){ return virtualGps().lat.toFixed(6)+" <small>°</small>"; }],
-    ["RaceBox 경도","VirtualGPS_Lon", function(){ return virtualGps().lon.toFixed(6)+" <small>°</small>"; }],
+    ["RaceBox 위도","VirtualGPS_Lat", function(){ return virtualGps().lat.toFixed(4)+" <small>°</small>"; }],
+    ["RaceBox 경도","VirtualGPS_Lon", function(){ return virtualGps().lon.toFixed(4)+" <small>°</small>"; }],
     ["다음 S/F까지 거리","DistanceToStartFinish", function(){ return Math.round(virtualGps().toSF).toLocaleString("ko-KR")+" <small>m</small>"; }],
     ["연료 잔량","FuelLevel", function(){ return S.fuelLevel.toFixed(1)+" <small>%</small>"; }],
     ["주행거리 (가상)","TripDistance", function(){ return S.tripKm.toFixed(2)+" <small>km</small>"; }]
