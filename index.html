@@ -2645,8 +2645,6 @@
     else if(menu==="apps" && sub==="차량 상태 모니터"){
       h = '<h3>차량 상태 모니터</h3><div class="pane-sub">가상 차량 상태 · 실시간 시뮬레이션 값</div>' +
         '<div class="stat-grid">' +
-        '<div class="stat-box"><div class="lb">타이어 공기압 FL/FR</div><div class="vl num" id="vsTireF">'+S.tires.FL.p.toFixed(1)+' / '+S.tires.FR.p.toFixed(1)+' <small>psi</small></div></div>' +
-        '<div class="stat-box"><div class="lb">타이어 공기압 RL/RR</div><div class="vl num" id="vsTireR">'+S.tires.RL.p.toFixed(1)+' / '+S.tires.RR.p.toFixed(1)+' <small>psi</small></div></div>' +
         '<div class="stat-box"><div class="lb">배터리 전압</div><div class="vl num" id="vsVolt">'+S.voltage.toFixed(1)+' <small>V</small></div></div>' +
         '<div class="stat-box"><div class="lb">냉각수 온도</div><div class="vl num" id="vsCool">'+Math.round(S.coolant)+' <small>°C</small></div></div>' +
         '<div class="stat-box"><div class="lb">엔진오일 온도</div><div class="vl num" id="vsOil">'+Math.round(S.oil)+' <small>°C</small></div></div>' +
@@ -2657,7 +2655,6 @@
         '<div class="list-row"><span class="grow"><span class="nm">오일 수명</span><div class="ds">가상 계산값</div></span><span class="rt num" style="font-size:16px;color:#fff">68 %</span></div>' +
         '<div class="list-row"><span class="grow"><span class="nm">정비 시기</span><div class="ds">다음 점검 일정을 확인하세요 (가상)</div></span><span class="rt num" style="font-size:16px;color:#fff">4,200 km</span></div>' +
         '<h4 class="pane-sec">경고 안내</h4>' +
-        '<div class="list-row"><span class="grow"><span class="nm">타이어 공기압</span><div class="ds">네 바퀴 모두 정상 범위입니다 (가상)</div></span><span class="warn-chip ok">정상</span></div>' +
         '<div class="list-row"><span class="grow"><span class="nm">경고등</span><div class="ds">현재 켜진 경고등이 없습니다 (가상)</div></span><span class="warn-chip ok">없음</span></div>';
     }
     else if(menu==="apps" && (sub==="Apple CarPlay" || sub==="Android Auto")){
@@ -4647,10 +4644,7 @@
       var cs = Math.floor((performance.now() - IN.callStart)/1000);
       callTimer.textContent = Math.floor(cs/60) + ":" + String(cs%60).padStart(2,"0");
     }
-    if($("vsTireF")){
-      var psiTxt = function(k){ var p = dispTire(k).p; return p == null ? "--" : p.toFixed(1); };
-      $("vsTireF").innerHTML = psiTxt("FL")+" / "+psiTxt("FR")+" <small>psi</small>";
-      $("vsTireR").innerHTML = psiTxt("RL")+" / "+psiTxt("RR")+" <small>psi</small>";
+    if($("vsVolt")){
       $("vsVolt").innerHTML = (voltageV == null ? "--" : voltageV.toFixed(1))+" <small>V</small>";
       $("vsCool").innerHTML = (coolantV == null ? "--" : Math.round(coolantV))+" <small>°C</small>";
       $("vsOil").innerHTML = Math.round(S.oil)+" <small>°C</small>";
