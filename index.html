@@ -371,8 +371,9 @@
   .lap-main{ flex:1; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) 158px; gap:10px; }
   .lap-side{ display:flex; flex-direction:column; gap:6px; min-height:0; min-width:0; }
   .lap-side .row-btns{ flex-direction:column; gap:6px; margin-top:0; }
-  .lap-side .pill-btn{ width:100%; padding:4px 8px; font-size:12px; min-height:30px; }
-  .lap-bottom{ display:grid; grid-template-columns:292px minmax(0,1fr); gap:10px; align-items:stretch; flex:none; }
+  .lap-side .pill-btn{ width:100%; padding:2px 8px; font-size:12px; min-height:26px; }
+  .lap-bottom{ display:flex; flex-direction:column; gap:6px; flex:none; }
+  .lap-bottom-row{ display:grid; grid-template-columns:292px minmax(0,1fr); gap:10px; align-items:stretch; }
   .lap-progress-wrap{ min-width:0; display:flex; flex-direction:column; justify-content:center; gap:2px; }
   .lap-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:0; }
   .lap-stats .stat{ background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:4px 8px; white-space:nowrap; min-width:0; }
@@ -381,8 +382,26 @@
   .lap-stats .stat.best .vl{ color:var(--amber); }
   .lap-progress{ height:8px; border-radius:5px; background:rgba(255,255,255,.12); overflow:hidden; margin:2px 0; flex:none; }
   .lap-progress .fill{ height:100%; width:0%; background:linear-gradient(90deg,#37d67a,var(--cyan)); }
-  .recent-laps{ font-size:11.5px; color:var(--muted); line-height:1.35; word-break:keep-all; }
-  .recent-laps b{ color:#fff; font-family:"Barlow Condensed",sans-serif; font-size:15px; }
+  /* 빠른 랩 5: 선택 서킷 기록을 빠른 순으로 1~5위, 랩 번호·기록·최고 랩과의 차이 */
+  .fastest-laps{ display:grid; grid-template-columns:54px repeat(5,minmax(0,1fr)); gap:6px; align-items:stretch; }
+  .fastest-laps .fl-head{
+    display:flex; flex-direction:column; justify-content:center; gap:1px;
+    font-size:12px; font-weight:900; line-height:1.15; color:#fff; white-space:nowrap;
+  }
+  .fastest-laps .fl-head small{ font-size:9.5px; font-weight:700; color:var(--muted); }
+  .fastest-laps .fl-cell{
+    background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:9px;
+    padding:3px 7px 4px; min-width:0; white-space:nowrap; line-height:1.15;
+  }
+  .fastest-laps .fl-cell .fl-top{ display:flex; justify-content:space-between; gap:4px; font-size:10px; font-weight:900; color:var(--muted); }
+  .fastest-laps .fl-cell .fl-time{ font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:19px; color:#fff; letter-spacing:-.01em; }
+  .fastest-laps .fl-cell .fl-gap{ font-size:10px; font-weight:800; color:var(--cyan); }
+  .fastest-laps .fl-cell.first{ border-color:rgba(255,176,32,.85); background:rgba(255,176,32,.10); }
+  .fastest-laps .fl-cell.first .fl-top{ color:var(--amber); }
+  .fastest-laps .fl-cell.first .fl-time{ color:var(--amber); }
+  .fastest-laps .fl-cell.first .fl-gap{ color:var(--amber); }
+  .fastest-laps .fl-cell.empty{ opacity:.45; }
+  .fastest-laps .fl-cell.empty .fl-time{ color:var(--muted); }
   .track-map{
     background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px;
     display:flex; align-items:center; justify-content:center; padding:4px; min-height:0; min-width:0;
@@ -394,13 +413,13 @@
   .track-map .sf-label{ fill:#fff; font-size:6px; font-weight:900; letter-spacing:.04em; paint-order:stroke; stroke:rgba(8,12,32,.9); stroke-width:2.6px; }
   .track-map .car-dot{ fill:var(--red); stroke:#fff; stroke-width:1.2; }
   .gps-box{
-    background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:7px 10px;
+    background:rgba(8,12,32,.55); border:1px solid var(--line); border-radius:10px; padding:6px 9px;
     font-size:12px; color:var(--muted); line-height:1.4; min-width:0; flex:1; min-height:0; overflow:hidden;
   }
-  .gps-box .gps-line{ display:flex; flex-direction:column; align-items:flex-start; gap:0; margin-bottom:4px; }
-  .gps-box .gps-line > span{ white-space:nowrap; font-size:11px; font-weight:700; }
-  .gps-box .gps-line b{ color:#fff; font-size:13px; white-space:nowrap; letter-spacing:-.01em; }
-  .gps-box .gps-live b{ color:var(--cyan); font-size:13.5px; }
+  .gps-box .gps-line{ display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin-bottom:3px; }
+  .gps-box .gps-line > span{ white-space:nowrap; font-size:10.5px; font-weight:700; }
+  .gps-box .gps-line b{ color:#fff; font-size:12.5px; white-space:nowrap; letter-spacing:-.01em; }
+  .gps-box .gps-live b{ color:var(--cyan); font-size:12.5px; }
   .gps-box .gps-note{ font-size:9.5px; line-height:1.35; margin-top:3px; word-break:keep-all; }
   .sf-badge{
     display:none; font-size:12px; font-weight:900; color:#fff; background:var(--red);
@@ -945,10 +964,10 @@
                 <div class="track-map" id="trackMap" aria-label="서킷 실제 레이아웃과 스타트/피니시 라인, 가상 차량 위치"></div>
                 <div class="lap-side">
                   <div class="gps-box" id="gpsBox">
-                    <div class="gps-line"><span id="gpsRefLabel">기준 (S/F)</span><b class="num" id="gpsRef">38.0023, 128.2914</b></div>
-                    <div class="gps-line gps-live"><span>RaceBox Mini</span><b class="num" id="gpsLive">--.----, ---.----</b></div>
+                    <div class="gps-line"><span id="gpsRefLabel">S/F</span><b class="num" id="gpsRef">38.0023, 128.2914</b></div>
+                    <div class="gps-line gps-live"><span>현재</span><b class="num" id="gpsLive">--.----, ---.----</b></div>
                     <div class="gps-line"><span>S/F까지</span><b class="num" id="gpsToSF">-- m</b></div>
-                    <div class="gps-note" id="gpsNote">GPS: RaceBox Mini (25Hz) · 형상은 OpenStreetMap 실제 레이아웃 간소화, 기준 좌표 WGS84. 위치는 시뮬레이션 값입니다.</div>
+                    <div class="gps-note" id="gpsNote">RaceBox Mini 25Hz · 기준 좌표 WGS84 · 형상은 OSM 레이아웃 간소화 · 위치는 시뮬레이션 값</div>
                   </div>
                   <div class="row-btns">
                     <button class="pill-btn on" id="trackModeBtn" aria-pressed="true">트랙 모드 ON</button>
@@ -957,16 +976,18 @@
                 </div>
               </div>
               <div class="lap-bottom">
-                <div class="lap-stats">
-                  <div class="stat"><div class="lb">현재 랩</div><div class="vl num" id="lapCurrent">--:--.---</div></div>
-                  <div class="stat best"><div class="lb">최고 랩</div><div class="vl num" id="lapBest">--:--.---</div></div>
-                  <div class="stat"><div class="lb">총 랩 · 세션</div><div class="vl num"><span id="lapCount">0</span> · 1</div></div>
+                <div class="lap-bottom-row">
+                  <div class="lap-stats">
+                    <div class="stat"><div class="lb">현재 랩</div><div class="vl num" id="lapCurrent">--:--.---</div></div>
+                    <div class="stat best"><div class="lb">최고 랩</div><div class="vl num" id="lapBest">--:--.---</div></div>
+                    <div class="stat"><div class="lb">총 랩 · 세션</div><div class="vl num"><span id="lapCount">0</span> · 1</div></div>
+                  </div>
+                  <div class="lap-progress-wrap">
+                    <div style="font-size:12px;color:var(--muted)">랩 진행률 <b class="num" id="lapPct" style="color:#fff;font-size:15px">0%</b><span class="lap-pause-note" id="lapPauseNote">RaceBox 측위 대기 — 랩 타이밍 일시정지</span></div>
+                    <div class="lap-progress"><div class="fill" id="lapFill"></div></div>
+                  </div>
                 </div>
-                <div class="lap-progress-wrap">
-                  <div style="font-size:12px;color:var(--muted)">랩 진행률 <b class="num" id="lapPct" style="color:#fff;font-size:15px">0%</b><span class="lap-pause-note" id="lapPauseNote">RaceBox 측위 대기 — 랩 타이밍 일시정지</span></div>
-                  <div class="lap-progress"><div class="fill" id="lapFill"></div></div>
-                  <div class="recent-laps" id="recentLaps">최근 랩 기록 없음</div>
-                </div>
+                <div class="fastest-laps" id="fastestLaps" aria-label="빠른 랩 5, 빠른 순"></div>
               </div>
             </div>
           </div>
@@ -1374,7 +1395,7 @@
     var note = $("gpsNote");
     if(GPS_NOTE_ON === null) GPS_NOTE_ON = note.textContent;
     var noteTxt = S.gps ? GPS_NOTE_ON
-      : "RaceBox Mini 측위 대기 중 — 가상 위치와 랩 타이밍이 마지막 측위에서 멈췄습니다. 다시 연결하면 이어서 측정합니다.";
+      : "측위 대기 — 위치·랩 타이밍이 마지막 측위에서 멈춤. 재연결하면 이어서 측정";
     if(note.textContent !== noteTxt) note.textContent = noteTxt;
   }
 
@@ -1818,19 +1839,39 @@
     var t = TRACKS[S.trackIdx];
     $("lapTrackName").textContent = t.name;
     $("lapTrackLen").textContent = (t.dist/1000).toFixed(3) + " km";
-    $("gpsRefLabel").textContent = t.ref==="sf" ? "기준 (S/F)" : "기준 (중심)";
+    $("gpsRefLabel").textContent = t.ref==="sf" ? "S/F" : "중심";
     $("gpsRef").textContent = fmtGps(t.lat, t.lon);
     drawTrackMap();
     $("circuitSub").textContent = "트랙 모드 " + (S.trackMode?"ON":"OFF") + " · 선택: " + t.name + " · RaceBox Mini 기준 좌표 포함 (가상 주행)";
     $("lapBest").textContent = fmtLap(S.best[t.id]);
     $("lapCount").textContent = S.lapCount;
-    if(S.recent.length){
-      $("recentLaps").innerHTML = "최근 랩: " + S.recent.slice(0,3).map(function(r,i){
-        return (i+1)+". <b>"+fmtLap(r.time)+"</b> <span>("+r.track+")</span>";
-      }).join(" · ");
-    } else {
-      $("recentLaps").textContent = "최근 랩 기록 없음";
+    /* 빠른 랩 5: 선택한 서킷의 완료 랩만 빠른 순(오름차순)으로 5개.
+       동률이면 먼저 세운 랩이 앞. 차이는 1위(최고 랩) 기준. */
+    var fastest = S.recent
+      .filter(function(r){ return r.trackId === t.id; })
+      .slice()
+      .sort(function(a,b){ return (a.time - b.time) || (a.lap - b.lap); })
+      .slice(0,5);
+    var flHtml = '<div class="fl-head">빠른 랩 5<small>' +
+      (fastest.length ? "빠른 순" : "기록 없음") + '</small></div>';
+    for(var fi=0; fi<5; fi++){
+      var fr = fastest[fi];
+      if(fr){
+        var gap = fr.time - fastest[0].time;
+        var gapTxt = fi===0 ? "BEST" :
+          "+" + (gap >= 60 ? fmtLap(gap) : gap.toFixed(3));
+        flHtml += '<div class="fl-cell' + (fi===0 ? " first" : "") + '">' +
+          '<div class="fl-top"><span>' + (fi+1) + '위 · L' + fr.lap + '</span>' +
+          '<span class="fl-gap num">' + gapTxt + '</span></div>' +
+          '<div class="fl-time num">' + fmtLap(fr.time) + '</div></div>';
+      } else {
+        flHtml += '<div class="fl-cell empty">' +
+          '<div class="fl-top"><span>' + (fi+1) + '위 · --</span>' +
+          '<span class="fl-gap num">--</span></div>' +
+          '<div class="fl-time num">--:--.---</div></div>';
+      }
     }
+    $("fastestLaps").innerHTML = flHtml;
     Array.prototype.forEach.call(trackList.children, function(b, idx){
       b.setAttribute("aria-pressed", idx===S.trackIdx ? "true":"false");
     });
@@ -2197,7 +2238,7 @@
         if(S.trackMode){
           var t = S.lapTime;
           S.lapCount++;
-          S.recent.unshift({ time:t, track:track.name });
+          S.recent.unshift({ time:t, track:track.name, trackId:track.id, lap:S.lapCount });
           if(S.recent.length > 200) S.recent.length = 200;
           if(S.best[track.id]==null || t < S.best[track.id]) S.best[track.id] = t;
           S.lapTime = 0;
