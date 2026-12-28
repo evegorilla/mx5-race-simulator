@@ -113,12 +113,15 @@
   .page-head-row{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex:none; margin-bottom:9px; }
   .page-head-row .sub{ margin-bottom:0; }
 
-  /* ---------- OBD 연결 상태 표시 (게이지 · RPM 바 상단) ---------- */
+  /* ---------- OBD 연결 상태 표시 ----------
+     모든 페이지 공통: CMU 상단 헤더의 시계 왼쪽(홈 메인은 홈 상태줄의 시계 왼쪽)에
+     같은 자리로 뜬다. 게이지·RPM·서킷·스캐너·연비·설정·홈 내부 화면은 공통 헤더가,
+     홈 메인은 홈 상태줄이 담당하므로 어느 탭에서도 빠지지 않는다. */
   .obd-ind{
     display:flex; align-items:center; gap:8px; flex:none; white-space:nowrap;
-    padding:7px 14px; border-radius:999px;
+    padding:6px 13px; border-radius:999px;
     border:1.5px solid rgba(55,214,122,.65); background:rgba(55,214,122,.12);
-    font-size:14px; font-weight:900; color:#8ff0b6;
+    font-size:13.5px; font-weight:900; color:#8ff0b6;
   }
   .obd-ind .obd-dot{
     width:11px; height:11px; border-radius:50%; flex:none;
@@ -140,10 +143,15 @@
   .cmu.obd-stale #page-gauge .gauge-grid,
   .cmu.obd-stale #page-rpm .rpm-scale,
   .cmu.obd-stale #page-rpm .rpm-bar,
-  .cmu.obd-stale #page-rpm .rpm-read{
+  .cmu.obd-stale #page-rpm .rpm-read,
+  .cmu.obd-stale #page-circuit .circuit-grid,
+  .cmu.obd-stale #page-scanner .dtc-row,
+  .cmu.obd-stale #page-scanner .scan-list,
+  .cmu.obd-stale #page-fuel .fuel-grid{
     filter:grayscale(.92); opacity:.48;
   }
-  .gauge-grid, .rpm-scale, .rpm-bar, .rpm-read{ transition:filter .3s, opacity .3s; }
+  .gauge-grid, .rpm-scale, .rpm-bar, .rpm-read,
+  .circuit-grid, .dtc-row, .scan-list, .fuel-grid{ transition:filter .3s, opacity .3s; }
   .warn-cell.stale{ border-style:dashed; border-color:rgba(154,166,204,.65); background:rgba(120,128,150,.13); }
   .warn-cell.stale .warn-label{ color:var(--muted); }
   .warn-cell.stale .warn-value{ color:#9aa6cc; }
@@ -745,6 +753,11 @@
         <span class="title"><span class="flag" aria-hidden="true"></span>Race</span>
         <span class="virt">가상</span>
         <span class="spacer"></span>
+        <div class="obd-ind" data-obd-ind role="status" aria-label="OBD 연결 상태">
+          <span class="obd-dot" aria-hidden="true"></span>
+          <span class="obd-txt">OBD 연결됨</span>
+          <span class="obd-meta num">-- Hz</span>
+        </div>
         <span class="bt" aria-hidden="true">ᛒ</span>
         <span class="clock num" id="clock">--:--</span>
       </header>
@@ -756,6 +769,11 @@
           <h2 class="sr-only">마즈다 메인화면 (가상)</h2>
           <div id="homeMain">
           <div class="home-status">
+            <div class="obd-ind" data-obd-ind role="status" aria-label="OBD 연결 상태">
+              <span class="obd-dot" aria-hidden="true"></span>
+              <span class="obd-txt">OBD 연결됨</span>
+              <span class="obd-meta num">-- Hz</span>
+            </div>
             <span class="hs-icons" aria-hidden="true">
               <svg viewBox="0 0 30 24" fill="currentColor"><rect x="1" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="15" y="7" width="4" height="15" rx="1"/><rect x="22" y="3" width="4" height="19" rx="1" opacity=".3"/></svg>
               <svg viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="5" width="27" height="14" rx="3.5"/><rect x="4.5" y="8" width="17" height="8" rx="1.6" fill="currentColor" stroke="none"/><path d="M31.5 9.5v5" stroke-linecap="round"/></svg>
@@ -798,11 +816,6 @@
             <div>
               <h2>Race 게이지</h2>
               <div class="sub">가상 차량 데이터 · <span id="gaugeMode">자동주행 중</span></div>
-            </div>
-            <div class="obd-ind" data-obd-ind role="status" aria-label="OBD 연결 상태">
-              <span class="obd-dot" aria-hidden="true"></span>
-              <span class="obd-txt">OBD 연결됨</span>
-              <span class="obd-meta num">-- Hz</span>
             </div>
           </div>
           <div class="gauge-grid">
@@ -855,11 +868,6 @@
               <div>
                 <h2>RPM 바 · 시프트 알림</h2>
                 <div class="sub">시프트 포인트 <b class="num" id="shiftPointLabel" style="color:#fff">7,200</b> rpm 도달 시 화면 테두리와 함께 점멸합니다 (가상)</div>
-              </div>
-              <div class="obd-ind" data-obd-ind role="status" aria-label="OBD 연결 상태">
-                <span class="obd-dot" aria-hidden="true"></span>
-                <span class="obd-txt">OBD 연결됨</span>
-                <span class="obd-meta num">-- Hz</span>
               </div>
             </div>
             <div style="margin-top:20px">
