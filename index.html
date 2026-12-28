@@ -780,10 +780,10 @@
           <span class="obd-txt">OBD 연결됨</span>
           <span class="obd-meta num">-- Hz</span>
         </div>
-        <div class="gps-ind" data-gps-ind role="status" aria-label="GPS 연결 상태">
+        <div class="gps-ind" data-gps-ind role="status" aria-label="RaceBox Mini 연결 상태">
           <span class="gps-dot" aria-hidden="true"></span>
-          <span class="gps-txt">GPS 연결됨</span>
-          <span class="gps-meta num">위성 --개</span>
+          <span class="gps-txt">RaceBox 연결됨</span>
+          <span class="gps-meta num">위성 -- · 25Hz</span>
         </div>
         <span class="bt" aria-hidden="true">ᛒ</span>
         <span class="clock num" id="clock">--:--</span>
@@ -801,10 +801,10 @@
               <span class="obd-txt">OBD 연결됨</span>
               <span class="obd-meta num">-- Hz</span>
             </div>
-            <div class="gps-ind" data-gps-ind role="status" aria-label="GPS 연결 상태">
+            <div class="gps-ind" data-gps-ind role="status" aria-label="RaceBox Mini 연결 상태">
               <span class="gps-dot" aria-hidden="true"></span>
-              <span class="gps-txt">GPS 연결됨</span>
-              <span class="gps-meta num">위성 --개</span>
+              <span class="gps-txt">RaceBox 연결됨</span>
+              <span class="gps-meta num">위성 -- · 25Hz</span>
             </div>
             <span class="hs-icons" aria-hidden="true">
               <svg viewBox="0 0 30 24" fill="currentColor"><rect x="1" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="15" y="7" width="4" height="15" rx="1"/><rect x="22" y="3" width="4" height="19" rx="1" opacity=".3"/></svg>
@@ -923,14 +923,14 @@
           <div class="circuit-grid">
             <div class="track-list" id="trackList"></div>
             <div class="card lap-detail">
-              <div class="track-name"><span id="lapTrackName">인제 스피디움</span><span class="len num" id="lapTrackLen">3.908 km</span><span class="sf-badge" id="sfBadge" role="status">🏁 S/F 통과</span><span class="gps-wait-badge" id="gpsWaitBadge" role="status">GPS 측위 대기</span></div>
+              <div class="track-name"><span id="lapTrackName">인제 스피디움</span><span class="len num" id="lapTrackLen">3.908 km</span><span class="sf-badge" id="sfBadge" role="status">🏁 S/F 통과</span><span class="gps-wait-badge" id="gpsWaitBadge" role="status">RaceBox 측위 대기</span></div>
               <div class="gps-row">
                 <div class="track-map" id="trackMap" aria-label="서킷 실제 레이아웃과 스타트/피니시 라인, 가상 차량 위치"></div>
                 <div class="gps-box" id="gpsBox">
                   <div class="gps-line"><span id="gpsRefLabel">기준 (S/F)</span><b class="num" id="gpsRef">38.002300, 128.291400</b></div>
-                  <div class="gps-line gps-live"><span>가상 GPS</span><b class="num" id="gpsLive">--.------, ---.------</b></div>
+                  <div class="gps-line gps-live"><span>RaceBox Mini</span><b class="num" id="gpsLive">--.------, ---.------</b></div>
                   <div class="gps-line"><span>S/F까지</span><b class="num" id="gpsToSF">-- m</b></div>
-                  <div class="gps-note" id="gpsNote">형상은 OpenStreetMap 실제 레이아웃 간소화, 기준 좌표는 WGS84(중심/스타트 구간). 실시간 GPS는 폴리라인 거리 보간 시뮬레이션 값입니다.</div>
+                  <div class="gps-note" id="gpsNote">GPS 소스: RaceBox Mini (25Hz) · 형상은 OpenStreetMap 실제 레이아웃 간소화, 기준 좌표는 WGS84. 위치는 폴리라인 거리 보간 시뮬레이션 값입니다.</div>
                 </div>
               </div>
               <div class="lap-stats">
@@ -938,7 +938,7 @@
                 <div class="stat best"><div class="lb">최고 랩</div><div class="vl num" id="lapBest">--:--.---</div></div>
                 <div class="stat"><div class="lb">총 랩 · 세션</div><div class="vl num"><span id="lapCount">0</span> · 1</div></div>
               </div>
-              <div style="font-size:12.5px;color:var(--muted)">랩 진행률 <b class="num" id="lapPct" style="color:#fff;font-size:15px">0%</b><span class="lap-pause-note" id="lapPauseNote">GPS 측위 대기 — 랩 타이밍 일시정지</span></div>
+              <div style="font-size:12.5px;color:var(--muted)">랩 진행률 <b class="num" id="lapPct" style="color:#fff;font-size:15px">0%</b><span class="lap-pause-note" id="lapPauseNote">RaceBox 측위 대기 — 랩 타이밍 일시정지</span></div>
               <div class="lap-progress"><div class="fill" id="lapFill"></div></div>
               <div class="row-btns">
                 <button class="pill-btn on" id="trackModeBtn" aria-pressed="true">트랙 모드 ON</button>
@@ -1048,7 +1048,7 @@
       <button class="ctl-btn" id="stopBtn">정지 (브레이크)</button>
       <button class="ctl-btn" id="resetBtn">차량 리셋</button>
       <button class="ctl-btn obd-on" id="obdBtn" aria-pressed="true">OBD 연결 끊기</button>
-      <button class="ctl-btn gps-on" id="gpsBtn" aria-pressed="true">GPS 연결 끊기</button>
+      <button class="ctl-btn gps-on" id="gpsBtn" aria-pressed="true">RaceBox 연결 끊기</button>
     </div>
     <div class="sliders">
       <div class="slider-block">
@@ -1318,7 +1318,7 @@
     });
   }
 
-  /* ---- GPS 연결 표시: 연결 중엔 위성 수(9~14 천천히 변동)·HDOP, 끊기면 측위 대기 경과 ---- */
+  /* ---- RaceBox Mini 연결 표시: 연결 중엔 위성 수(9~14 천천히 변동)·25Hz, 끊기면 측위 대기 경과 ---- */
   var gpsInds = document.querySelectorAll("[data-gps-ind]");
   var gpsPaintAt = 0;
   var GPS_NOTE_ON = null; // 서킷 GPS 박스 기본 안내문 (최초 렌더 때 보관)
@@ -1328,12 +1328,11 @@
     var txt, meta;
     if(S.gps){
       var sats = clamp(Math.round(11.5 + Math.sin(now/17000)*1.8 + Math.sin(now/7300)*0.9), 9, 14);
-      var hdop = clamp(1.65 - (sats-9)*0.15 + Math.sin(now/9100)*0.08, 0.7, 1.7);
-      txt = "GPS 연결됨";
-      meta = "위성 " + sats + "개 · HDOP " + hdop.toFixed(1);
+      txt = "RaceBox 연결됨";
+      meta = "위성 " + sats + " · 25Hz";
     } else {
       var ageSec = Math.max(0, (now - S.gpsLastFix) / 1000);
-      txt = "GPS 끊김";
+      txt = "RaceBox 끊김";
       meta = "측위 대기 · " + (ageSec < 60
         ? ageSec.toFixed(1) + "초 전"
         : Math.floor(ageSec/60) + "분 " + Math.floor(ageSec%60) + "초 전");
@@ -1351,7 +1350,7 @@
     var note = $("gpsNote");
     if(GPS_NOTE_ON === null) GPS_NOTE_ON = note.textContent;
     var noteTxt = S.gps ? GPS_NOTE_ON
-      : "GPS 위성 측위 대기 중 — 가상 위치와 랩 타이밍이 마지막 측위에서 멈췄습니다. 다시 연결하면 이어서 측정합니다.";
+      : "RaceBox Mini 측위 대기 중 — 가상 위치와 랩 타이밍이 마지막 측위에서 멈췄습니다. 다시 연결하면 이어서 측정합니다.";
     if(note.textContent !== noteTxt) note.textContent = noteTxt;
   }
 
@@ -1798,7 +1797,7 @@
     $("gpsRefLabel").textContent = t.ref==="sf" ? "기준 (S/F)" : "기준 (중심)";
     $("gpsRef").textContent = fmtGps(t.lat, t.lon);
     drawTrackMap();
-    $("circuitSub").textContent = "트랙 모드 " + (S.trackMode?"ON":"OFF") + " · 선택: " + t.name + " · GPS 기준 좌표 포함 (가상 주행)";
+    $("circuitSub").textContent = "트랙 모드 " + (S.trackMode?"ON":"OFF") + " · 선택: " + t.name + " · RaceBox Mini 기준 좌표 포함 (가상 주행)";
     $("lapBest").textContent = fmtLap(S.best[t.id]);
     $("lapCount").textContent = S.lapCount;
     if(S.recent.length){
@@ -1846,8 +1845,8 @@
     ["조향각","SteeringAngle", function(){ return Math.round(S.steer*2.4)+" <small>°</small>"; }],
     ["횡 G","LateralG", function(){ return (S.gLat*S.gSens).toFixed(2)+" <small>G</small>"; }],
     ["종 G","LongitudinalG", function(){ return (S.gLong*S.gSens).toFixed(2)+" <small>G</small>"; }],
-    ["가상 GPS 위도","VirtualGPS_Lat", function(){ return virtualGps().lat.toFixed(6)+" <small>°</small>"; }],
-    ["가상 GPS 경도","VirtualGPS_Lon", function(){ return virtualGps().lon.toFixed(6)+" <small>°</small>"; }],
+    ["RaceBox 위도","VirtualGPS_Lat", function(){ return virtualGps().lat.toFixed(6)+" <small>°</small>"; }],
+    ["RaceBox 경도","VirtualGPS_Lon", function(){ return virtualGps().lon.toFixed(6)+" <small>°</small>"; }],
     ["다음 S/F까지 거리","DistanceToStartFinish", function(){ return Math.round(virtualGps().toSF).toLocaleString("ko-KR")+" <small>m</small>"; }],
     ["연료 잔량","FuelLevel", function(){ return S.fuelLevel.toFixed(1)+" <small>%</small>"; }],
     ["주행거리 (가상)","TripDistance", function(){ return S.tripKm.toFixed(2)+" <small>km</small>"; }]
@@ -1967,15 +1966,15 @@
   var gpsBtn = $("gpsBtn");
   function setGps(on){
     S.gps = on;
-    gpsBtn.textContent = on ? "GPS 연결 끊기" : "GPS 다시 연결";
+    gpsBtn.textContent = on ? "RaceBox 연결 끊기" : "RaceBox 다시 연결";
     gpsBtn.classList.toggle("gps-on", on);
     gpsBtn.classList.toggle("gps-off", !on);
     gpsBtn.setAttribute("aria-pressed", on ? "true" : "false");
     if(on){
       S.gpsLastFix = performance.now();
-      setStatus("GPS 연결됨 (가상) — 위성 측위를 재개합니다");
+      setStatus("RaceBox Mini 연결됨 (가상) — 25Hz 위성 측위를 재개합니다");
     } else {
-      setStatus("GPS 끊김 (가상) — 측위 대기, 랩 타이밍이 일시정지됩니다");
+      setStatus("RaceBox Mini 끊김 (가상) — 측위 대기, 랩 타이밍이 일시정지됩니다");
     }
     renderGps(performance.now(), true);
   }
