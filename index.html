@@ -1439,7 +1439,7 @@
           <span class="cmd-arrow right" aria-hidden="true">▶</span>
         </div>
         <button type="button" class="cmd-push" id="cmdPushR" data-push="1" aria-label="다이얼 오른쪽으로 밀기 — 다음 화면">▶</button>
-        <button type="button" class="cmd-console-btn" id="cmdBackBtn" aria-label="뒤로가기 — 이전 화면으로"><span class="cmd-ico" aria-hidden="true">↩</span><span>뒤로</span></button>
+        <button type="button" class="cmd-console-btn" id="cmdBackBtn" aria-label="뒤로가기 — Race에서는 홈 화면으로"><span class="cmd-ico" aria-hidden="true">↩</span><span>뒤로</span></button>
         <div class="cmd-vol">
           <div class="vol-knob" id="volKnob" tabindex="0" role="slider" aria-label="볼륨 노브 — 돌리면 음량 조절, 누르면 음소거" aria-valuemin="0" aria-valuemax="40" aria-valuenow="24">
             <div class="vol-rotor" id="volRotor"><span class="vol-notch" aria-hidden="true"></span></div>
@@ -1799,15 +1799,7 @@
 
   /* ---------------- tabs ---------------- */
   var tabs = document.querySelectorAll(".tab");
-  /* 뒤로가기 버튼용 화면 히스토리: showPage로 옮길 때마다 이전 화면을 쌓는다 */
-  var pageHistory = [], pageHistorySuppress = false;
   function showPage(name){
-    var curPage = document.querySelector(".page.active");
-    var curName = curPage ? curPage.id.replace("page-","") : null;
-    if(curName && curName !== name && !pageHistorySuppress){
-      pageHistory.push(curName);
-      if(pageHistory.length > 24) pageHistory.shift();
-    }
     tabs.forEach(function(t){ t.setAttribute("aria-selected", t.dataset.page===name ? "true":"false"); });
     document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
     $("page-"+name).classList.add("active");
@@ -2615,7 +2607,7 @@
      조작: 노브 원형 드래그(돌리기) · 노브 좌우 클릭/플릭 또는 ◀▶ 버튼(밀기) ·
            노브 가운데 클릭/Enter(선택) · CMU 위 휠(돌리기) ·
            Shift+휠/가로 휠(밀기) · 노브 포커스 시 방향키.
-     옆 콘솔 버튼: 홈 / 뒤로가기(이전 화면) / 네비(Race 게이지). */
+     옆 콘솔 버튼: 홈 / 뒤로가기(Race에서는 홈 화면으로) / 네비(Race 게이지). */
   var RACE_PAGES = ["gauge","rpm","circuit","scanner","fuel","settings"];
   var cmdKnob = $("cmdKnob"), cmdRotor = $("cmdRotor");
   var cmdAngle = 0;              /* 노브 표시 회전각 (누적) */
@@ -2817,14 +2809,21 @@
   function dialGoBack(){
     dialCancelAdjust();
     dialFlash($("cmdBackBtn"));
+    /* 스캐너 상세 정보가 열려 있으면 그것만 닫고 스캐너 화면에 남는다 */
     if(!$("scanDetailBackdrop").hidden){ closeScanDetail(); return; }
     if(dialPage() === "home" && IN.menu){ closeInner(); return; }
-    var prev = pageHistory.pop();
-    if(!prev){ dialRefresh(); return; }
-    pageHistorySuppress = true;
-    showPage(prev);
-    pageHistorySuppress = false;
-    dialRefresh();
+    /* Race 안에서는 어느 화면(게이지·RPM·서킷·스캐너·연비·설정)에서든
+       이전 Race 화면으로 한 칸씩 돌아가지 않고 홈 메인 화면으로 바로 나간다.
+       홈에서는 Race 아이콘이 가운데에 오도록 맞춰 둔다. */
+    if(RACE_PAGES.indexOf(dialPage()) >= 0){
+      if(IN.menu) closeInner();
+      selectHome(HOME.findIndex(function(x){ return x.id === "race"; }), false);
+      dialMem.home = homeIdx;
+      showPage("home");
+      dialRefresh();
+      return;
+    }
+    dialRefresh(); /* 홈 메인에서는 더 뒤로 갈 곳이 없다 */
   }
   function dialGoNav(){
     dialCancelAdjust();
@@ -3592,7 +3591,7 @@
   ["다이얼 오른쪽으로 밀기 — 다음 화면","Push dial right — next screen","Pousser la molette à droite — écran suivant","Empujar el dial a la derecha — pantalla siguiente"],
   ["커맨더 콘솔 버튼","Commander console buttons","Boutons de la console de commande","Botones de la consola de mando"],
   ["홈 — 메인 화면으로","Home — go to the main screen","Accueil — aller à l'écran principal","Inicio — ir a la pantalla principal"],
-  ["뒤로가기 — 이전 화면으로","Back — go to the previous screen","Retour — aller à l'écran précédent","Atrás — ir a la pantalla anterior"],
+  ["뒤로가기 — Race에서는 홈 화면으로","Back — from Race, go to the Home screen","Retour — depuis Race, aller à l'écran d'accueil","Atrás — desde Race, ir a la pantalla de inicio"],
   ["네비 — Race 게이지 열기","Nav — open the Race gauge","Nav — ouvrir la jauge Race","Nav — abrir el indicador Race"],
   ["뒤로가기","Back","Retour","Atrás"],
   ["음악 — 엔터테인먼트 열기","Music — open Entertainment","Musique — ouvrir le divertissement","Música — abrir Entretenimiento"],
