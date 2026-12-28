@@ -139,16 +139,16 @@
   .gmeter::before{ left:50%; top:4%; bottom:4%; width:1px; }
   .gmeter::after{ top:50%; left:4%; right:4%; height:1px; }
   .gdot{
-    position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px;
+    position:absolute; left:50%; top:50%; width:14.4px; height:14.4px; margin:-7.2px;
     border-radius:50%; background:radial-gradient(circle at 35% 32%, #ff8fa0, var(--red) 65%);
-    box-shadow:0 0 14px rgba(224,30,55,.9); z-index:2;
+    box-shadow:0 0 11px rgba(224,30,55,.9); z-index:2;
   }
   /* G미터 흔적: 지난 위치의 빨간 원이 작아지면서 옅어져 사라짐 (현재 점 아래 레이어).
-     기본 지름 자체가 현재 점(18px)의 70%인 12.6px라, 흔적이 원래 빨간 원보다
+     기본 지름 자체가 현재 점(14.4px)의 70%인 10.08px라, 흔적이 원래 빨간 원보다
      커지는 경우가 구조적으로 없다. JS scale은 여기서 1→0으로만 줄어든다. */
   .gtrail-layer{ position:absolute; inset:0; z-index:1; pointer-events:none; }
   .gtrail{
-    position:absolute; left:50%; top:50%; width:12.6px; height:12.6px; margin:-6.3px;
+    position:absolute; left:50%; top:50%; width:10.08px; height:10.08px; margin:-5.04px;
     border-radius:50%; background:radial-gradient(circle at 35% 32%, #ff8fa0, var(--red) 65%);
     box-shadow:0 0 5px rgba(224,30,55,.4); opacity:0;
     will-change:transform,opacity;
