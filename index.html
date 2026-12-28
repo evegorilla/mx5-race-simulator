@@ -855,7 +855,7 @@
     --off:0; --y:0px; --s:.45; --disc:clamp(92px,18cqw,158px);
     position:absolute; left:50%; top:46%; width:var(--disc); height:var(--disc);
     margin:0; padding:0; border:none; border-radius:50%; background:transparent;
-    transform:translate(-50%,-50%) translateX(calc(var(--off) * 19.5cqw)) translateY(var(--y)) scale(var(--s));
+    transform:translate(-50%,-50%) translateX(calc(var(--off) * 15.5cqw)) translateY(var(--y)) scale(var(--s));
     transition:transform .48s cubic-bezier(.32,.72,.24,1);
     -webkit-tap-highlight-color:transparent;
   }
@@ -879,17 +879,26 @@
     background:radial-gradient(circle, rgba(255,30,45,.85) 0%, rgba(220,0,30,.42) 42%, rgba(200,0,25,0) 70%);
     filter:blur(6px); transition:opacity .45s;
   }
-  .home-item svg{
-    position:absolute; left:50%; top:50%; width:47%; height:47%;
-    transform:translate(-50%,-50%); color:#dfe5ec; z-index:2;
-    filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));
+  /* 아이콘 테스트: 그림 없이 원 안에 한글 글자만 넣는다.
+     글자 크기는 원 지름(--disc) 비례라 가운데(원본 크기)에서 실제 비율로 테스트할 수 있고,
+     옆 원들은 캐러셀 축소 비율 그대로 작아진다. 6자 단어 기준 지름의 약 79% 폭. */
+  .home-item .home-word{
+    position:absolute; left:50%; top:50%; z-index:2;
+    transform:translate(-50%,-50%);
+    white-space:nowrap; font-weight:900; letter-spacing:-.03em; line-height:1;
+    font-size:calc(var(--disc) * .132); color:#eef2f7;
+    text-shadow:0 2px 4px rgba(0,0,0,.65);
     transition:color .35s;
+  }
+  .home-item[data-home="nav"] .home-word{ font-size:calc(var(--disc) * .155); }
+  .home-item[data-home="settings"] .home-word{ font-size:calc(var(--disc) * .26); letter-spacing:.02em; }
+  .home-item[data-home="race"] .home-word{
+    font-family:"Barlow Condensed","Noto Sans KR",sans-serif; font-style:italic;
+    font-size:calc(var(--disc) * .30); letter-spacing:.01em;
   }
   .home-item.selected .face::after{ opacity:1; }
   .home-item.selected .halo{ opacity:1; }
-  .home-item.selected svg{ color:#fff; }
-  .home-item .gear-hole{ fill:#23272e; transition:fill .35s; }
-  .home-item.selected .gear-hole{ fill:#c4001a; }
+  .home-item.selected .home-word{ color:#fff; }
   .home-item:focus-visible{ outline:2px solid #fff; outline-offset:5px; }
   .home-label{
     text-align:center; color:#fff; font-size:29px; font-weight:700; letter-spacing:.01em;
@@ -1260,25 +1269,29 @@
 
           <div class="home-carousel" id="homeMenu" role="listbox" aria-label="메인 메뉴">
             <svg class="home-arc" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 168 Q500 -30 1010 168"/></svg>
-            <button class="home-item" data-home="apps" role="option" aria-selected="false" aria-label="애플리케이션">
+            <button class="home-item" data-home="apps" role="option" aria-selected="false" aria-label="어플리케이션">
               <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.6"/><rect x="13.2" y="3.4" width="7.4" height="7.4" rx="1.6"/><rect x="3.4" y="13.2" width="7.4" height="7.4" rx="1.6"/><rect x="13.2" y="13.2" width="7.4" height="7.4" rx="1.6"/></svg>
+              <span class="home-word" aria-hidden="true">어플리케이션</span>
             </button>
             <button class="home-item" data-home="ent" role="option" aria-selected="false" aria-label="엔터테인먼트">
               <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.2 19.6V6.1c0-.5.3-.9.8-1l8.6-1.7c.6-.1 1.2.4 1.2 1v11.4c-1-.5-2.2-.4-3.1.3-1.3 1-1.6 2.9-.7 4.3.9 1.3 2.7 1.7 4.1.8 1-.6 1.5-1.8 1.3-2.9V4.9L12.4 7v10.8c-1-.5-2.2-.4-3.1.3-1.3 1-1.6 2.9-.7 4.3.9 1.3 2.7 1.7 4.1.8 1.2-.8 1.7-2.3 1.1-3.6-.6-1.3-2.1-1.9-3.6-1.4z" transform="translate(-1.6,-1.2) scale(1.05)"/></svg>
+              <span class="home-word" aria-hidden="true">엔터테인먼트</span>
             </button>
             <button class="home-item selected" data-home="comm" role="option" aria-selected="true" aria-label="커뮤니케이션">
               <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.4 21 3 13.6 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.24.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg>
+              <span class="home-word" aria-hidden="true">커뮤니케이션</span>
+            </button>
+            <button class="home-item" data-home="nav" role="option" aria-selected="false" aria-label="내비게이션">
+              <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
+              <span class="home-word" aria-hidden="true">내비게이션</span>
             </button>
             <button class="home-item" data-home="race" role="option" aria-selected="false" aria-label="Race">
               <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2S5.2 15.6 5.2 10a6.8 6.8 0 0 1 13.6 0c0 5.6-6.8 11.2-6.8 11.2z" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="10" r="2.7" fill="currentColor" stroke="none"/></svg>
+              <span class="home-word" aria-hidden="true">Race</span>
             </button>
             <button class="home-item" data-home="settings" role="option" aria-selected="false" aria-label="설정">
               <span class="halo" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(0 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(45 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(90 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(135 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(180 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(225 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(270 12 12)"/><rect x="10.9" y="2.6" width="2.2" height="4.4" rx="1" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="2.5" fill="#23272e" class="gear-hole"/></svg>
+              <span class="home-word" aria-hidden="true">설정</span>
             </button>
           </div>
 
@@ -2151,10 +2164,13 @@
   });
 
   /* ---------------- home main screen + inner screens (virtual) ---------------- */
+  /* 홈 원 6개: 순정 5개(어플리케이션·엔터테인먼트·커뮤니케이션·내비게이션·설정)
+     한글 글자 테스트 + Race(게이지 진입) 유지 */
   var HOME = [
-    { id:"apps", label:"애플리케이션", subs:["연비 정보","차량 상태 모니터","경고 안내"] },
+    { id:"apps", label:"어플리케이션", subs:["연비 정보","차량 상태 모니터","경고 안내"] },
     { id:"ent", label:"엔터테인먼트", subs:["라디오","USB","Bluetooth 오디오"] },
     { id:"comm", label:"커뮤니케이션", subs:["전화","연락처","메시지","통화 기록"] },
+    { id:"nav", label:"내비게이션", subs:["지도","목적지","경로 안내"] },
     { id:"race", label:"Race", subs:["게이지","RPM 바 1","RPM 바 2","서킷 · 랩 기록","스캐너","연비 정보"] },
     { id:"settings", label:"설정", subs:["디스플레이","사운드","차량","기기","시스템"] }
   ];
@@ -2164,11 +2180,11 @@
   function selectHome(idx, focusIt){
     homeIdx = (idx + HOME.length) % HOME.length;
     homeItems.forEach(function(el, i){
-      var off = ((i - homeIdx + 7) % HOME.length) - 2; // -2..2 around center
+      var off = ((i - homeIdx + 8) % HOME.length) - 2; // -2..3 around center (6개 전부 화면 안)
       var dist = Math.abs(off);
       el.style.setProperty("--off", off);
-      el.style.setProperty("--y", (dist===0 ? -14 : dist===1 ? 16 : 52) + "px");
-      el.style.setProperty("--s", dist===0 ? 1 : dist===1 ? .62 : .45);
+      el.style.setProperty("--y", (dist===0 ? -14 : dist===1 ? 16 : dist===2 ? 52 : 78) + "px");
+      el.style.setProperty("--s", dist===0 ? 1 : dist===1 ? .62 : dist===2 ? .45 : .36);
       el.style.zIndex = 10 - dist;
       el.classList.toggle("selected", i===homeIdx);
       el.setAttribute("aria-selected", i===homeIdx ? "true":"false");
@@ -2382,6 +2398,36 @@
           return '<div class="list-row"><span class="grow"><span class="nm">'+w[0]+'</span>' +
             '<div class="ds">'+w[1]+'</div></span><span class="warn-chip '+w[2]+'">'+w[3]+'</span></div>';
         }).join("");
+    }
+    else if(menu==="nav" && sub==="지도"){
+      h = '<h3>지도</h3><div class="pane-sub">가상 지도 · 실제 내비게이션이 아닙니다</div>' +
+        '<div class="stat-grid">' +
+        '<div class="stat-box"><div class="lb">현재 위치</div><div class="vl">가상 좌표</div></div>' +
+        '<div class="stat-box"><div class="lb">방위</div><div class="vl num">--°</div></div>' +
+        '<div class="stat-box"><div class="lb">GPS 상태</div><div class="vl">측위 대기</div></div></div>' +
+        '<div class="list-row"><span class="grow"><span class="nm">주변 도로</span><div class="ds">가상 지도 데이터 없음 · 글자 테스트용 화면</div></span></div>' +
+        '<div class="list-row"><span class="grow"><span class="nm">교통 정보</span><div class="ds">연결된 교통 정보가 없습니다 (가상)</div></span><span class="warn-chip info">안내</span></div>';
+    }
+    else if(menu==="nav" && sub==="목적지"){
+      var dests = [
+        ["집","저장된 목적지 (가상)","-- km"],
+        ["회사","저장된 목적지 (가상)","-- km"],
+        ["최근 목적지","기록 없음 (가상)",""]
+      ];
+      h = '<h3>목적지</h3><div class="pane-sub">가상 저장 목적지 · 실제 주소가 아닙니다</div>' +
+        dests.map(function(d){
+          return '<div class="list-row"><span class="grow"><span class="nm">'+d[0]+'</span>' +
+            '<div class="ds">'+d[1]+'</div></span>' +
+            (d[2] ? '<span class="rt num" style="font-size:16px;color:#fff">'+d[2]+'</span>' : "") + '</div>';
+        }).join("");
+    }
+    else if(menu==="nav" && sub==="경로 안내"){
+      h = '<h3>경로 안내</h3><div class="pane-sub">안내 중인 경로가 없습니다 (가상)</div>' +
+        '<div class="stat-grid">' +
+        '<div class="stat-box"><div class="lb">남은 거리</div><div class="vl num">-- <small>km</small></div></div>' +
+        '<div class="stat-box"><div class="lb">도착 예정</div><div class="vl num">--:--</div></div>' +
+        '<div class="stat-box"><div class="lb">다음 안내</div><div class="vl">없음</div></div></div>' +
+        '<div class="list-row"><span class="grow"><span class="nm">경로 재탐색</span><div class="ds">목적지를 설정하면 가상 경로가 표시됩니다</div></span><span class="warn-chip info">안내</span></div>';
     }
     else if(menu==="settings" && sub==="디스플레이"){
       h = '<h3>디스플레이</h3><div class="pane-sub">가상 화면 설정 · 실제 CMU에는 적용되지 않습니다</div>' +
@@ -4523,9 +4569,13 @@
   ["가상 차량 데이터","Virtual vehicle data","Données du véhicule virtuel","Datos del vehículo virtual"],
   ["가상 주행 조작","Virtual Driving Controls","Commandes de conduite virtuelle","Controles de conducción virtual"],
   ["Race 화면 탭","Race screen tabs","Onglets de l'écran Race","Pestañas de la pantalla Race"],
-  ["애플리케이션","Applications","Applications","Aplicaciones"],
+  ["어플리케이션","Applications","Applications","Aplicaciones"],
   ["엔터테인먼트","Entertainment","Divertissement","Entretenimiento"],
   ["커뮤니케이션","Communication","Communication","Comunicación"],
+  ["내비게이션","Navigation","Navigation","Navegación"],
+  ["경로 안내","Route Guidance","Guidage d'itinéraire","Guía de ruta"],
+  ["목적지","Destination","Destination","Destino"],
+  ["지도","Map","Carte","Mapa"],
   ["메인 메뉴","Main menu","Menu principal","Menú principal"],
   ["하위 메뉴","submenu","sous-menu","submenú"],
   ["연비 정보","Fuel Economy","Consommation","Consumo"],
@@ -4761,6 +4811,8 @@
 
   var origText = new WeakMap(), origAttr = new WeakMap();
   function processText(node){
+    /* 홈 원 안 글자는 한글 맞춤 테스트용이라 언어 설정과 무관하게 한글 그대로 둔다 */
+    if(node.parentElement && node.parentElement.closest(".home-word")) return;
     var rec = origText.get(node);
     if(!rec){
       rec = { orig: node.data, applied: node.data };
